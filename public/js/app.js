@@ -1031,6 +1031,7 @@
   }
   $("#imageScale").addEventListener("change",updateExportHint);
   let localTelegram=false;
+  const accessReady=window.FinnieAPI.request('/api/cv/access').then(s=>{ $("#logoutBtn").hidden=s.role==='guest';localTelegram=s.shareUpload===true;return true; }).catch(e=>{toast(e.message);return false;});
   async function doExportImage() {
     if(exporting||draftBusy)return;
     if(avatarBusy){toast("Ảnh đang xử lý, vui lòng thử lại.");return;}
@@ -1039,6 +1040,7 @@
     const form=$("#cvForm"),button=$("#submitBtn"),controls=[button,$("#imageFormat"),$("#imageScale"),$("#newCvBtn")];
     form.inert=true;controls.forEach(b=>b.disabled=true);button.setAttribute("aria-busy","true");
     try {
+      if(!await accessReady)throw new Error("Không kiểm tra được kết nối. Vui lòng tải lại trang.");
       const renderer=window.FinnieImageCV;
       try { await previewAvatar.decode(); } catch (_) { throw new Error("Ảnh chân dung không hợp lệ. Vui lòng đổi ảnh."); }
       if (!previewAvatar.naturalWidth || !previewAvatar.naturalHeight) throw new Error("Ảnh chân dung không hợp lệ. Vui lòng đổi ảnh.");
@@ -1068,8 +1070,8 @@
   }
   $("#submitBtn").addEventListener("click",doExportImage);
   $("#exportResult").addEventListener("close",()=>{const a=$("#publicDownload");if(a.dataset.url)URL.revokeObjectURL(a.dataset.url);delete a.dataset.url;a.removeAttribute("href");$("#publicImage").removeAttribute("src");});
-  window.FinnieAPI.request('/api/session').then(s=>{$("#adminLink").hidden=s.role!=="admin";localTelegram=s.shareUpload===true||s.telegram===true;}).catch(e=>toast(e.message));
-  $("#logoutBtn").addEventListener("click",async()=>{if(exporting||draftBusy||!await window.FinnieDialog.confirm({"title":"Đăng xuất","message":"Đăng xuất? Nội dung chưa lưu sẽ bị mất.","acceptText":"Đăng xuất","tone":"warning","icon":"logout"}))return;try{await window.FinnieAPI.request('/api/logout',{method:'POST'});location.assign('/login.html');}catch(e){toast(e.message);}});
+
+  $("#logoutBtn").addEventListener("click",async()=>{if(exporting||draftBusy||!await window.FinnieDialog.confirm({"title":"Đăng xuất","message":"Đăng xuất? Nội dung chưa lưu sẽ bị mất.","acceptText":"Đăng xuất","tone":"warning","icon":"logout"}))return;try{await window.FinnieAPI.request('/api/logout',{method:'POST'});location.assign('/');}catch(e){toast(e.message);}});
 
   /* Keep a fixed logical canvas width, without changing its actual resolution. */
   (function initPaperFit() {

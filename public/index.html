@@ -56,7 +56,7 @@
         <span class="text-[10px] font-semibold uppercase tracking-[0.18em] text-pu-300">CREATE-CV</span>
       </span>
     </a>
-    <div class="ml-auto flex items-center gap-2"><a id="adminLink" href="/admin" class="v5-nav" hidden>Kho hồ sơ</a><button type="button" id="logoutBtn" class="v5-nav">Đăng xuất</button>
+    <div class="ml-auto flex items-center gap-2"><a id="adminLink" href="/admin" class="v5-nav">Admin</a><button type="button" id="logoutBtn" class="v5-nav" hidden>Đăng xuất</button>
       <span class="hidden items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-pu-100 ring-1 ring-white/15 sm:inline-flex">
         <svg class="h-3.5 w-3.5"><use href="#i-user"></use></svg>
         Ứng tuyển trực tuyến
@@ -292,7 +292,7 @@
       </div>
 
       <div class="submit-bar">
-        <div class="image-export-options"><label for="imageFormat">Định dạng</label><select id="imageFormat" aria-label="Định dạng ảnh"><option value="png">PNG · Sắc nét</option><option value="jpg">JPG · Nhẹ</option></select><label for="imageScale">Độ phân giải</label><select id="imageScale" aria-label="Độ phân giải"><option value="1">1024 px</option><option value="2" selected>2048 px · HD</option><option value="4">4096 px · 4K</option></select></div><p id="exportHint" class="export-hint" role="status"></p><div class="submit-bar-inner">
+        <div class="image-export-options"><label for="imageFormat">Định dạng</label><select id="imageFormat" aria-label="Định dạng ảnh"><option value="png">PNG · Sắc nét</option><option value="jpg">JPG · Nhẹ</option></select><label for="imageScale">Độ phân giải</label><select id="imageScale" aria-label="Độ phân giải"><option value="1">1024 px</option><option value="2" selected>2048 px · HD</option><option value="4">4096 px · 4K</option></select></div><p id="exportHint" class="export-hint" role="status"></p><p class="export-hint">Khi xuất ảnh, thông tin hồ sơ sẽ được gửi và lưu vào kho tuyển dụng FINNIE HR. Chỉ gửi dữ liệu bạn được phép cung cấp.</p><div class="submit-bar-inner">
           <div class="step-controls"><button type="button" class="step-prev" id="prevStepBtn" disabled>‹ Quay lại</button><button type="button" class="step-next" id="nextStepBtn">Tiếp theo ›</button></div>
           <button class="btn-export" type="button" id="submitBtn">
             <svg class="ico"><use href="#i-download"></use></svg>

@@ -24,3 +24,5 @@ bridge.local.env
 *.sqlite*
 *.enc
 backup*.sql
+
+render.local.env

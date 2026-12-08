@@ -1,5 +1,7 @@
 # FINNIE HR — Checklist triển khai online
 
+**Nếu dùng Render Free, xem `RENDER-SETUP.md` trước.** Phần Connector bên dưới là hướng dẫn VPS/host có ổ đĩa bền vững và SMTP; không áp dụng nguyên văn cho Render Free.
+
 **Chưa triển khai lên tài khoản thật.** Cần một môi trường staging riêng, dùng thông tin giả. Không đưa dữ liệu ứng viên thật vào khi còn mục FAIL hoặc chưa xác nhận. Các bước dưới dùng CLI, không yêu cầu sửa giao diện. Tài khoản Cloudflare Free có giới hạn CPU 10ms/lượt, có thể không đủ cho xử lý ảnh và nhiều thao tác; cần đo trên staging và cân nhắc Workers Paid (không hạ bảo mật để chạy Free). D1, R2, Drive và Node Connector có hạn mức/chi phí riêng.
 
 ## 1 — Cloudflare và source

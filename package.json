@@ -18,8 +18,7 @@
     "render:setup": "node scripts/setup-render.mjs",
     "bridge:local": "node --env-file=bridge.local.env scripts/bridge-server.mjs",
     "preflight": "node scripts/preflight.mjs",
-    "bridge:install": "npm install --prefix telegram-local --omit=dev --ignore-scripts --no-audit --no-fund",
-    "gmail:owner": "node scripts/setup-owner-email.mjs"
+    "bridge:install": "npm install --prefix telegram-local --omit=dev --ignore-scripts --no-audit --no-fund"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

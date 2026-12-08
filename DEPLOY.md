@@ -29,12 +29,12 @@ Dịch vụ Node.js riêng để dùng Telegram cá nhân, Gmail SMTP và băm m
 ## 4 — Deploy staging
 - Tạo Worker/D1/R2 staging tách khỏi production nếu đã có dữ liệu. Đảm bảo binding/secret của môi trường test đúng và folder Drive test riêng; không dùng chung một kho thật để thử ngưỡng 2. Giữ tên Worker khớp cấu hình.
 - `npx wrangler deploy --secrets-file secrets.local.json` hoặc, nếu CLI không hỗ trợ, deploy rồi `npx wrangler secret bulk secrets.local.json`. Không đưa URL công khai cho HR đến khi đã cấu hình xong. Nếu cập nhật secret sau đó dùng secret bulk; không commit secret.
-- Mở URL HTTPS được cấp, đăng nhập admin bằng mật khẩu mạnh từ bước 1. Kiểm tra cookie Secure, không dùng mật khẩu local. Cấu hình Telegram và Gmail trong Admin sau khi deploy; cấu hình local không tự chuyển. Sử dụng API ID/Hash riêng của bạn, QR/mã điện thoại, lưu người nhận được phép. Gmail cần bật xác minh hai bước Google, tạo app password rồi xác minh email trong tab Khôi phục.
+- Mở URL HTTPS được cấp, đăng nhập admin bằng mật khẩu mạnh từ bước 1. Kiểm tra cookie Secure, không dùng mật khẩu local. Cấu hình Telegram trong Admin và Gmail theo GMAIL-SETUP.md sau khi deploy; cấu hình local không tự chuyển. Sử dụng API ID/Hash riêng của bạn, QR/mã điện thoại, lưu người nhận được phép. Gmail cần bật xác minh hai bước Google, tạo app password rồi xác minh email trong tab Khôi phục.
 - Đổi mật khẩu admin, tạo mã khôi phục, bật 2FA. Lưu mã offline. Reset khẩn cấp chủ hệ thống: `node scripts/reset-admin.mjs --cloud` tạo admin-reset.local.sql, chạy `npx wrangler d1 execute finnie-hr-v6 --remote --file admin-reset.local.sql` với đúng database sau migration, xóa SQL an toàn sau khi dùng. Dùng mật khẩu ngẫu nhiên vừa in. Thao tác reset chủ máy chủ sẽ tắt 2FA và vô hiệu mã cũ. Giữ dữ liệu/khóa CV.
 
 ## 5 — UAT bắt buộc trước khi mở sử dụng thật
 - [ ] Đăng nhập, đăng xuất, sai mật khẩu, tài khoản staff không đọc/sửa kho HR; thử mở URL ảnh khi không có session.
-- [ ] Thử đổi username/mật khẩu, 2FA, mã dự phòng dùng một lần, đăng xuất phiên cũ; thử khôi phục email bằng tài khoản test. Đảm bảo mật khẩu mạnh hoạt động, theo dõi CPU Workers.
+- [ ] Thử khôi phục mật khẩu qua Gmail đã thiết lập, mã một lần và đăng xuất phiên Admin cũ bằng tài khoản test. Đảm bảo mật khẩu mạnh hoạt động, theo dõi CPU Workers.
 - [ ] Thử thiếu ảnh, họ tên, vị trí, ngày sinh, giới tính, quốc tịch, dân tộc, điện thoại, email/Telegram, tỉnh, Word/Excel và kinh nghiệm. Chọn Đại học/Cao đẳng để xác nhận năm/trường/chuyên ngành/xếp loại bắt buộc.
 - [ ] Thử lưu/khôi phục bản nháp và sai mật khẩu; Hủy/ESC không ghi đè; tạo CV mới.
 - [ ] Xuất PNG/JPG ở 1024/2048/4096, kiểm tra tên file, banner và độ dài bố cục. Ảnh chia sẻ che đủ 3 trường; ảnh HR chỉ giữ SĐT. Không nhập thông tin nhạy cảm vào mô tả tự do.

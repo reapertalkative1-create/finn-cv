@@ -13,7 +13,7 @@ MAX_R2_BYTES = "1000000000"
 [[d1_databases]]
 binding = "DB"
 database_name = "finnie-hr-v6"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "7e76f994-1a95-4820-809e-622333445918"
 migrations_dir = "migrations"
 [[r2_buckets]]
 binding = "CV_BUCKET"

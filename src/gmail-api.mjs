@@ -19,7 +19,28 @@ export async function sendGmailApi(e,{email},code,purpose,transport=fetch){
  if(!r.ok)throw Error(r.status===401||r.status===403?'EMAIL_API_AUTH':r.status===429?'EMAIL_API_LIMIT':'EMAIL_API_SEND');
  let result;try{result=await r.json();}catch{throw Error('EMAIL_API_SEND');}if(!result?.id)throw Error('EMAIL_API_SEND');
 }
+// Apps Script is an alternative HTTPS mail transport. The Web App pins the
+// destination to the owner's Gmail, and the Worker must match that address.
+const scriptUrlPattern=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
+export const scriptMailConfigured=e=>scriptUrlPattern.test(e.FINNIE_MAIL_URL||'')&&/^[a-f0-9]{64}$/i.test(e.FINNIE_MAIL_TOKEN||'')&&emailPattern.test(e.GMAIL_SENDER||'');
+export async function sendAppsScript(e,{email},code,purpose,transport=fetch){
+ if(!scriptMailConfigured(e)||email!==e.GMAIL_SENDER.toLowerCase()||!/^[0-9]{8}$/.test(code||'')||purpose!=='reset')throw Error('EMAIL_SCRIPT_CONFIG');
+ const signal=AbortSignal.timeout(25000);
+ const request=async(url,init)=>{try{return await transport(url,{...init,redirect:'manual',signal});}catch{throw Error('EMAIL_SCRIPT_NETWORK');}};
+ let r=await request(e.FINNIE_MAIL_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:e.FINNIE_MAIL_TOKEN,code})});
+ // ContentService sends a one-time redirect. Never forward the OTP or secret
+ // to a redirected host, and do not follow login or arbitrary redirects.
+ if([301,302,303].includes(r.status)){
+  let dest;try{dest=new URL(r.headers.get('Location'));}catch{throw Error('EMAIL_SCRIPT_RESPONSE');}
+  if(dest.origin!=='https://script.googleusercontent.com'||dest.username||dest.password)throw Error('EMAIL_SCRIPT_RESPONSE');
+  r=await request(dest.href,{method:'GET'});
+ }
+ if(!r.ok)throw Error('EMAIL_SCRIPT_SEND');
+ let result;try{result=await r.json();}catch{throw Error('EMAIL_SCRIPT_RESPONSE');}
+ if(result?.ok!==true)throw Error(result?.error==='Unauthorized'?'EMAIL_SCRIPT_AUTH':'EMAIL_SCRIPT_SEND');
+}
 export function attachGmail(e,transport=fetch){
+ if(e.FINNIE_MAIL_PROVIDER==='apps-script')return {...e,EMAIL_MODE:'gmail-api',EMAIL_SEND:scriptMailConfigured(e)?(config,code,purpose)=>sendAppsScript(e,config,code,purpose,transport):undefined};
  if(e.GMAIL_API_ENABLED!=='1')return e;
  return {...e,EMAIL_MODE:'gmail-api',EMAIL_SEND:gmailConfigured(e)?(config,code,purpose)=>sendGmailApi(e,config,code,purpose,transport):undefined};
 }

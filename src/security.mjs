@@ -59,6 +59,18 @@ export function createSecurity({one,run,all,stmt,error,json,cookie,session,auth,
   if(p.endsWith('/verify')){await throttle(req,e,'email-verify');const h=await emailHash(e,'setup',String(b.emailCode||''));if(!/^\d{8}$/.test(b.emailCode||'')||r.setup_session!==s.token||r.setup_revision!==a.revision||r.setup_expires<=now||!equal(h,r.setup_hash||''))throw error(400,'Mã xác minh không đúng hoặc hết hạn.');const result=await run(e,'UPDATE local_email_recovery SET active_config=pending_config,pending_config=NULL,setup_hash=NULL,setup_expires=0,reset_hash=NULL,reset_expires=0 WHERE id=1 AND setup_hash=? AND setup_session=? AND setup_revision=? AND setup_expires>? AND EXISTS (SELECT 1 FROM admin_security WHERE id=1 AND revision=?)',h,s.token,a.revision,now,a.revision);if(!result.meta.changes)throw error(409,'Phiên xác minh đã thay đổi.');await audit(e,'Xác minh email khôi phục');return json({ok:true});}
   if(p.endsWith('/remove')){await confirm(req,e,a,b);await run(e,'UPDATE local_email_recovery SET active_config=NULL,pending_config=NULL,setup_hash=NULL,setup_expires=0,reset_hash=NULL,reset_expires=0 WHERE id=1 AND EXISTS (SELECT 1 FROM admin_security WHERE id=1 AND revision=?)',a.revision);await audit(e,'Gỡ email khôi phục');return json({ok:true});}
   throw error(404,'Không tìm thấy.');}
- async function route(req,e,p,m){if(p.startsWith('/api/security/email/'))return emailRoute(req,e,p,m);throw error(404,'Không tìm thấy.');}
+ async function route(req,e,p,m){
+  if(p.startsWith('/api/security/email/'))return emailRoute(req,e,p,m);
+  if(!((p==='/api/security'&&m==='GET')||(p==='/api/security/change'&&m==='POST')))throw error(404,'Không tìm thấy.');
+  await auth(req,e,true);const a=await account(e);if(!a)throw error(503,'Chưa cấu hình tài khoản.');
+  if(m==='GET'){const config=await recoveryConfig(e,await emailRow(e));return json({username:a.username,email:config?.email||'',twoFactor:!!a.totp});}
+  const b=await body(req),user=typeof b.username==='string'?b.username.trim().toLowerCase():'';
+  if(!/^[a-z0-9_.-]{3,32}$/.test(user)||user==='staff')throw error(400,'Tên đăng nhập từ 3–32 ký tự, chỉ dùng chữ, số, dấu . _ -, không dùng staff.');
+  const newPass=b.newPassword?password(b.newPassword):null;
+  await confirm(req,e,a,b);if(user===a.username&&!newPass)throw error(400,'Chưa có thay đổi.');
+  const v=newPass?await verifier(e,newPass):a.verifier;
+  const result=await e.DB.batch([stmt(e,'UPDATE admin_security SET username=?,verifier=?,revision=revision+1,updated_at=? WHERE id=1 AND revision=?',user,v,new Date().toISOString(),a.revision),stmt(e,"DELETE FROM sessions WHERE role='admin' AND EXISTS (SELECT 1 FROM admin_security WHERE id=1 AND revision=? AND username=? AND verifier=?)",a.revision+1,user,v)]);
+  if(!result[0].meta.changes)throw error(409,'Tài khoản vừa thay đổi. Đăng nhập lại.');await audit(e,'Cập nhật tài khoản');return json({ok:true,reauth:true},200,{'Set-Cookie':cookie('',0,e)});
+ }
  return {login,route};
 }

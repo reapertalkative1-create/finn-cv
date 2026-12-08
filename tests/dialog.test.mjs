@@ -16,9 +16,10 @@ test('All application pages load shared dialogs before handlers; no native JS po
   }
 });
 
-test('Recovery UI requires only Gmail then OTP and new password; obsolete security panel is absent',()=>{
+test('Recovery UI requires only Gmail then OTP and new password; security button is text-only and Telegram remains available in records',()=>{
  const login=read('login.html'),form=login.match(/<form id="recoverForm"[\s\S]*?<\/form>/)[0];
  assert.doesNotMatch(form,/recoverUser|recoverBackup|recoverEmail|recoverCode|Mã dự phòng|Mật khẩu hiện tại/);
  for(const id of ['recoverMailAddress','recoverSendMail','recoverMailCode','recoverPassword','recoverConfirm'])assert.ok(form.includes('id="'+id+'"'));
- assert.doesNotMatch(read('admin.html'),/securityNav|securityDialog|js\/security\.js/);
+ const admin=read('admin.html'),nav=admin.match(/<nav class="admin-nav">[\s\S]*?<\/nav>/)[0];
+ assert.match(nav,/<button class="v5-nav" id="securityNav" type="button">Bảo mật<\/button>/);assert.doesNotMatch(nav,/Telegram|tgNav|<svg|<img/);assert.match(admin,/id="tgAdmin"/);assert.match(admin,/id="tgSendOpen"/);assert.match(admin,/id="securityDialog"/);assert.doesNotMatch(read('js/admin-telegram.js'),/tgNav/);
 });

@@ -7,7 +7,7 @@
 4. Deploy source cập nhật lên Cloudflare. Không cần đổi cấu hình Render. Không upload bất kỳ file JSON chứa secret, .env, private-data, node_modules hoặc file SQL chứa thông tin xác thực. Không đổi DATA_KEY.
 
 ## Sử dụng
-- Trang đăng nhập → Quên mật khẩu → nhập đúng Gmail đã chọn ở OAuth → Gửi mã qua Gmail → nhập mã 8 số, mật khẩu mới (tối thiểu 12 ký tự) và xác nhận → Đặt lại mật khẩu. Không nhập tên đăng nhập hoặc mật khẩu cũ. Tên đăng nhập hiện tại được trả về sau khi reset thành công.
+- Trang đăng nhập → Quên mật khẩu → nhập đúng Gmail đã chọn ở OAuth → Gửi mã qua Gmail → nhập mã 8 số, mật khẩu mới (tối thiểu 8 ký tự) và xác nhận → Đặt lại mật khẩu. Không nhập tên đăng nhập hoặc mật khẩu cũ. Tên đăng nhập hiện tại được trả về sau khi reset thành công.
 - Online dùng chính Gmail trong secret GMAIL_SENDER, không phải email tùy ý do người truy cập nhập. Không dùng cấu hình email cũ trong D1 để quyết định người nhận online. Thay đổi Gmail OAuth sẽ thay đổi địa chỉ khôi phục; chỉ chủ hệ thống có quyền quản lý Worker mới được làm việc này.
 - Gửi mã qua Gmail API trực tiếp từ Cloudflare; đặt mật khẩu mới vẫn cần Render Connector để băm PBKDF2 600.000 vòng. Mã một lần, hiệu lực 10 phút, gửi lại tối thiểu 60 giây, giới hạn số lần thử. Phản hồi gửi mã chung để không tiết lộ Gmail đăng ký; nếu thư không đến, kiểm tra Spam, Gmail API và Worker logs (chỉ ghi loại lỗi, không ghi mã/token).
 - Menu Tài khoản & bảo mật và API mã dự phòng, tạo 2FA, đổi mật khẩu/username và đăng xuất hàng loạt đã bỏ. Nếu tài khoản đã bật 2FA trước đây, lần đăng nhập trước khi reset vẫn yêu cầu mã cũ; chỉ sau khi xác minh Gmail và reset thành công, 2FA cũ và mã dự phòng mới bị vô hiệu hóa. Phiên Admin cũ bị đăng xuất. Không xóa bảng dữ liệu hoặc thông tin CV.

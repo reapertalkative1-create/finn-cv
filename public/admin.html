@@ -32,8 +32,8 @@
  <form class="sec-form" id="secChange" autocomplete="off">
  <label for="secUsername">Tên đăng nhập</label><input id="secUsername" class="cv-input" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9_.\-]{3,32}" autocomplete="username">
  <label for="secCurrent">Mật khẩu hiện tại</label><input id="secCurrent" class="cv-input" type="password" required maxlength="200" autocomplete="current-password">
- <label for="secNew">Mật khẩu mới <small>(để trống nếu chỉ đổi tên)</small></label><input id="secNew" class="cv-input" type="password" minlength="12" maxlength="200" autocomplete="new-password">
- <label for="secConfirm">Xác nhận mật khẩu mới</label><input id="secConfirm" class="cv-input" type="password" minlength="12" maxlength="200" autocomplete="new-password">
+ <label for="secNew">Mật khẩu mới <small>(để trống nếu chỉ đổi tên)</small></label><input id="secNew" class="cv-input" type="password" placeholder="Ít nhất 8 ký tự" minlength="8" maxlength="200" autocomplete="new-password">
+ <label for="secConfirm">Xác nhận mật khẩu mới</label><input id="secConfirm" class="cv-input" type="password" minlength="8" maxlength="200" autocomplete="new-password">
  <div id="secOtpRow" hidden><label for="secCode">Mã xác thực hiện có</label><input id="secCode" class="cv-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></div>
  <button id="secSave" type="submit" class="btn-export-sm" disabled>Lưu thay đổi</button></form><p id="secError" class="admin-error" role="alert"></p></div>
 </dialog><script src="js/dialog.js"></script><script src="js/api.js"></script><script src="js/admin-telegram.js?ui=security-nav"></script><script src="js/security.js?ui=account"></script><script src="js/admin.js?v=6.9"></script><script src="js/render-notice.js"></script></body></html>

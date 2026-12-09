@@ -1008,9 +1008,9 @@
       const url=URL.createObjectURL(publicBlob),dialog=$("#exportResult"),link=$("#publicDownload"),img=$("#publicImage");
       if(link.dataset.url)URL.revokeObjectURL(link.dataset.url);
       link.dataset.url=url;link.href=url;link.download=renderer.filename(publicModel,type);img.src=url;
-      $("#savedRecord").textContent="Đã lưu hồ sơ HR · "+saved.id;dialog.showModal();
+      $("#savedRecord").textContent=(saved.duplicate?"Hồ sơ đã có trong kho HR · ":"Đã lưu hồ sơ HR · ")+saved.id;dialog.showModal();
       
-      toast("Đã lưu hồ sơ và tạo ảnh CV đã che thông tin.");
+      toast(saved.duplicate?"CV đã có trong kho HR. Không lưu thêm bản trùng; bạn vẫn có thể tải ảnh.":"Đã lưu hồ sơ và tạo ảnh CV đã che thông tin.");
     } catch(err){console.error(err);toast("Không thể xuất ảnh: "+err.message);}
     finally{exporting=false;form.inert=false;controls.forEach(b=>b.disabled=false);button.removeAttribute("aria-busy");updateDraftStatus();}
   }

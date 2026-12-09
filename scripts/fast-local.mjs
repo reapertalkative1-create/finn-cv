@@ -26,6 +26,11 @@ const db=new DatabaseSync(dbPath);
 db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');
 db.exec(readFileSync(resolve(root,'migrations/0001_init.sql'),'utf8'));
 db.exec(readFileSync(resolve(root,'migrations/0002_security.sql'),'utf8'));
+// Fast local uses SQLite directly, without Wrangler's migration tracking.
+if(!db.prepare('PRAGMA table_info(records)').all().some(c=>c.name==='cv_fingerprint')){
+ db.exec('BEGIN IMMEDIATE');try{db.exec(readFileSync(resolve(root,'migrations/0004_cv_dedup.sql'),'utf8'));db.exec('COMMIT');}catch(e){db.exec('ROLLBACK');throw e;}
+}
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS records_cv_fingerprint_active ON records(cv_fingerprint) WHERE cv_fingerprint IS NOT NULL AND deleted=0;');
 db.exec(readFileSync(resolve(root,'scripts/local-share.sql'),'utf8'));
 db.exec(readFileSync(resolve(root,'scripts/local-email.sql'),'utf8'));
 // A restart clears the local-only login throttle; saved CVs and keys remain intact.

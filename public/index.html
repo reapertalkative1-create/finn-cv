@@ -27,7 +27,7 @@
     --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   }
 </style>
-<link rel="stylesheet" href="css/style.css?rev=education-school">
+<link rel="stylesheet" href="css/style.css?rev=cv-skills">
 <link rel="stylesheet" href="css/dialog.css"></head>
 <body class="cv-editor bg-slate-100 text-slate-700 antialiased">
 
@@ -190,8 +190,8 @@
                   <div class="select-host" data-select="degree" data-placeholder="Chọn trình độ học vấn" data-clearable="true"></div>
                 </div>
                 <div class="education-details" id="educationDetails" hidden>
-                <p class="education-note" id="educationNote">Bắt buộc điền đầy đủ thông tin Đại học / Cao đẳng.</p>
-                <div class="grid-2" data-education-advanced>
+                <p class="education-note">Bắt buộc điền đầy đủ thông tin Đại học / Cao đẳng.</p>
+                <div class="grid-2">
                   <div class="field">
                     <label class="label label-xs">Từ năm <span class="edu-required">*</span></label>
                     <div class="select-host" data-select="fromYear" data-placeholder="Chọn năm"></div>
@@ -202,14 +202,14 @@
                   </div>
                 </div>
                 <div class="field">
-                  <label class="label" for="school"><span id="schoolLabel">Trường học</span> <span class="edu-required">*</span></label>
+                  <label class="label" for="school">Trường học <span class="edu-required">*</span></label>
                   <input type="text" class="cv-input" id="school" name="school" placeholder="Tên trường học">
                 </div>
-                <div class="field" data-education-advanced>
+                <div class="field">
                   <label class="label" for="major">Chuyên ngành <span class="edu-required">*</span></label>
                   <input type="text" class="cv-input" id="major" name="major" placeholder="Chuyên ngành học">
                 </div>
-                <div class="field" data-education-advanced>
+                <div class="field">
                   <label class="label">Xếp loại tốt nghiệp <span class="edu-required">*</span></label>
                   <div class="select-host" data-select="classification" data-placeholder="Chọn xếp loại"></div>
                 </div>
@@ -221,17 +221,11 @@
               </div>
             </div>
           </div><div class="cv-card">
-            <h2 class="cv-card-title"><span class="cv-card-dot"></span>Tin học văn phòng <span class="edu-required" aria-hidden="true">*</span></h2>
+            <h2 class="cv-card-title"><span class="cv-card-dot"></span>Kĩ năng bổ sung</h2>
             <div class="cv-card-body">
-              <div class="stack compact-fields">
-                <div class="field">
-                  <label class="label" for="word">Kỹ năng Word <span class="edu-required" aria-hidden="true">*</span></label>
-                  <div class="select-host" data-select="word" data-required="true" data-placeholder="Chọn mức độ thành thạo"></div>
-                </div>
-                <div class="field">
-                  <label class="label" for="excel">Kỹ năng Excel <span class="edu-required" aria-hidden="true">*</span></label>
-                  <div class="select-host" data-select="excel" data-required="true" data-placeholder="Chọn mức độ thành thạo"></div>
-                </div>
+              <div class="field">
+                <label class="label" for="additionalSkills">Kĩ năng bổ sung (không bắt buộc)</label>
+                <textarea class="cv-input" id="additionalSkills" name="additionalSkills" maxlength="700" placeholder="Ví dụ: Giao tiếp tốt, làm việc nhóm, tin học...&#10;Có thể nhập nhiều dòng hoặc để trống."></textarea>
               </div>
             </div>
           </div></section>
@@ -251,7 +245,7 @@
             <div class="cv-card-body">
               <div class="field">
                 <label class="label" for="introducer">Nhân sự phụ trách</label>
-                <input type="text" class="cv-input" id="introducer" name="introducer" maxlength="50" placeholder="FINNIE (mặc định) hoặc nhập tên HR">
+                <input type="text" class="cv-input hr-fixed" id="introducer" name="introducer" value="FINNIE" readonly aria-readonly="true">
               </div>
               <p class="commitment">Tất cả thông tin trên đều là sự thật. Nếu thông tin bị sai lệch hoặc giả mạo, tôi xin chịu hoàn toàn trách nhiệm của công ty.</p>
             </div>
@@ -312,14 +306,14 @@
 </dialog>
 
 <script src="js/dialog.js"></script><script src="js/api.js"></script>
-<script src="js/data.js?rev=cv-layout"></script>
+<script src="js/data.js?rev=cv-skills"></script>
 <script src="js/provinces.js"></script>
 <script src="assets/template/art-data.js"></script>
 <script src="js/filename.js?v=6.4"></script>
-<script src="js/image-export.js?rev=education-school"></script>
+<script src="js/image-export.js?rev=cv-skills"></script>
 <script src="js/draft.js?v=4"></script>
 
-<script src="js/app.js?rev=education-school"></script>
-<script src="js/layout.js?rev=cv-layout"></script>
+<script src="js/app.js?rev=cv-skills"></script>
+<script src="js/layout.js?rev=cv-skills"></script>
 </body>
 </html>

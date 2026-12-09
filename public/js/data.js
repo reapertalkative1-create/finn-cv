@@ -86,13 +86,6 @@ window.APP_DATA = {
     "Cơ Lao",
     "Khác"
   ],
-  skills: [
-    "Không biết",
-    "Biết cơ bản",
-    "Thành thạo",
-    "Rất thành thạo",
-    "Chuyên nghiệp"
-  ],
   degrees: ["Đại học", "Cao đẳng", ...Array.from({length: 12}, (_, i) => `${12-i}/12`)],
   classifications: [
     "Xuất sắc",

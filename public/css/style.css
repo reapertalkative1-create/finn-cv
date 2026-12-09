@@ -709,7 +709,7 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 /* V4.4 — conditional education fields */
 .compact-fields > .field:has([data-select="degree"]), .education-details {grid-column:1/-1;}
 .education-details {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;}
-.education-details[hidden], .education-details > [hidden] {display:none!important;}
+.education-details[hidden] {display:none!important;}
 .education-details > .grid-2,.education-details > .education-note,.education-details > .field:has(#school) {grid-column:1/-1;}
 .education-details > .field {min-width:0;}
 .edu-required {color:#dc2626;}
@@ -731,3 +731,6 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 #experienceList .exp-item{padding:14px;border:1px solid var(--line);border-radius:12px;background:#f7fbff;}
 #experienceList .exp-item + .exp-item{margin-top:10px;padding-top:14px;border-top:1px solid var(--line);}
 .exp-heading{font-size:1rem;font-weight:800;color:var(--pu-800);margin:0 0 4px;}
+
+/* Fixed HR attribution is visible but not editable. */
+.cv-input.hr-fixed,.cv-input.hr-fixed:focus{background:#f1f5f9;color:var(--ink);font-weight:800;box-shadow:none;border-color:var(--line-strong);cursor:default}

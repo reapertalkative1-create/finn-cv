@@ -82,9 +82,10 @@ test('Public CV form and anonymous write-only submissions; admin remains protect
   for(const path of ['/admin','/admin.html']){const r=await req(path);assert.equal(r.status,303);assert.equal(r.headers.get('location'),'/login.html');}
   assert.deepEqual(await (await req('/api/cv/access')).json(),{role:'guest',shareUpload:true});
   assert.equal((await req('/api/session')).status,401);
-  const form=()=>{const b=new FormData();b.append('metadata',JSON.stringify({fullname:'Test',position:'HR',birthdate:'13/10/1998',gender:'Nam',country:'Việt Nam',introducer:'FINNIE',identify:'TEST',email:'test@example.com',phone:'0912345678'}));const photo=new Blob([new Uint8Array([255,216,...Array(30).fill(123),255,217])],{type:'image/jpeg'});b.append('image',photo,'cv.jpg');b.append('share',photo,'share.jpg');return b;};
+  const form=()=>{const b=new FormData();b.append('metadata',JSON.stringify({fullname:'Test',position:'HR',birthdate:'13/10/1998',gender:'Nam',country:'Việt Nam',introducer:'ATTEMPTED-OVERRIDE',identify:'TEST',email:'test@example.com',phone:'0912345678'}));const photo=new Blob([new Uint8Array([255,216,...Array(30).fill(123),255,217])],{type:'image/jpeg'});b.append('image',photo,'cv.jpg');b.append('share',photo,'share.jpg');return b;};
   assert.equal((await req('/api/records',{method:'POST',headers:{Origin:'https://evil.test'},body:form()})).status,403);
   const saved=await req('/api/records',{method:'POST',body:form()});assert.equal(saved.status,201);const {id}=await saved.json();
+  assert.equal(f.db.prepare('SELECT introducer FROM records WHERE id=?').get(id).introducer,'FINNIE');
   for(const path of ['/api/records','/api/records/'+id,'/api/records/'+id+'/image','/api/stats','/api/telegram/status','/api/security'])assert.equal((await req(path)).status,401,path);
   assert.equal((await req('/api/records/'+id,{method:'DELETE'})).status,401);
   assert.equal((await req('/api/telegram/send',{method:'POST',body:'{}'})).status,401);

@@ -27,7 +27,7 @@
     --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   }
 </style>
-<link rel="stylesheet" href="css/style.css?rev=cv-layout">
+<link rel="stylesheet" href="css/style.css?rev=education-school">
 <link rel="stylesheet" href="css/dialog.css"></head>
 <body class="cv-editor bg-slate-100 text-slate-700 antialiased">
 
@@ -190,8 +190,8 @@
                   <div class="select-host" data-select="degree" data-placeholder="Chọn trình độ học vấn" data-clearable="true"></div>
                 </div>
                 <div class="education-details" id="educationDetails" hidden>
-                <p class="education-note">Bắt buộc điền đầy đủ thông tin Đại học / Cao đẳng.</p>
-                <div class="grid-2">
+                <p class="education-note" id="educationNote">Bắt buộc điền đầy đủ thông tin Đại học / Cao đẳng.</p>
+                <div class="grid-2" data-education-advanced>
                   <div class="field">
                     <label class="label label-xs">Từ năm <span class="edu-required">*</span></label>
                     <div class="select-host" data-select="fromYear" data-placeholder="Chọn năm"></div>
@@ -202,14 +202,14 @@
                   </div>
                 </div>
                 <div class="field">
-                  <label class="label" for="school">Trường học <span class="edu-required">*</span></label>
+                  <label class="label" for="school"><span id="schoolLabel">Trường học</span> <span class="edu-required">*</span></label>
                   <input type="text" class="cv-input" id="school" name="school" placeholder="Tên trường học">
                 </div>
-                <div class="field">
+                <div class="field" data-education-advanced>
                   <label class="label" for="major">Chuyên ngành <span class="edu-required">*</span></label>
                   <input type="text" class="cv-input" id="major" name="major" placeholder="Chuyên ngành học">
                 </div>
-                <div class="field">
+                <div class="field" data-education-advanced>
                   <label class="label">Xếp loại tốt nghiệp <span class="edu-required">*</span></label>
                   <div class="select-host" data-select="classification" data-placeholder="Chọn xếp loại"></div>
                 </div>
@@ -316,10 +316,10 @@
 <script src="js/provinces.js"></script>
 <script src="assets/template/art-data.js"></script>
 <script src="js/filename.js?v=6.4"></script>
-<script src="js/image-export.js?rev=cv-layout"></script>
+<script src="js/image-export.js?rev=education-school"></script>
 <script src="js/draft.js?v=4"></script>
 
-<script src="js/app.js?rev=cv-layout"></script>
+<script src="js/app.js?rev=education-school"></script>
 <script src="js/layout.js?rev=cv-layout"></script>
 </body>
 </html>

@@ -513,12 +513,20 @@
   function advancedEducation() { return ["Đại học", "Cao đẳng"].includes(selects.degree.value); }
   function syncEducation() {
     const detailed = advancedEducation();
+    const schoolLabel = window.FinnieImageCV.schoolLabel(selects.degree.value);
+    const requiresSchool = Boolean(schoolLabel);
     const group = $("#educationDetails");
-    group.hidden = !detailed;
-    ["school", "major"].forEach(key => {
-      const input = $("#"+key); input.required = detailed; input.disabled = !detailed;
-      if (!detailed) input.value = "";
-    });
+    group.hidden = !requiresSchool;
+    $$('[data-education-advanced]', group).forEach(el => { el.hidden = !detailed; });
+    $("#schoolLabel").textContent = detailed ? "Trường học" : schoolLabel;
+    $("#educationNote").textContent = detailed ? "Bắt buộc điền đầy đủ thông tin Đại học / Cao đẳng." : "Bắt buộc điền tên trường.";
+    $("#school").placeholder = detailed ? "Tên trường học" : schoolLabel + " ...";
+    $("#school").required = requiresSchool;
+    $("#school").disabled = !requiresSchool;
+    if (!requiresSchool) $("#school").value = "";
+    $("#major").required = detailed;
+    $("#major").disabled = !detailed;
+    if (!detailed) $("#major").value = "";
     ["fromYear", "toYear", "classification"].forEach(key => {
       const host = $('[data-select="'+key+'"]');
       host.querySelector("button").setAttribute("aria-required", String(detailed));
@@ -772,7 +780,7 @@
       degree: selects.degree.value,
       fromYear: advancedEducation() ? selects.fromYear.value : "",
       toYear: advancedEducation() ? selects.toYear.value : "",
-      school: advancedEducation() ? val("school") : "",
+      school: window.FinnieImageCV.schoolLabel(selects.degree.value) ? val("school") : "",
       major: advancedEducation() ? val("major") : "",
       classification: advancedEducation() ? selects.classification.value : "",
       introducer: val("introducer")
@@ -846,10 +854,10 @@
     if (!v.email) fail($("#email"), "Nhập email hoặc @username Telegram.");
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) && !/^@[A-Za-z0-9_]{1,32}$/.test(v.email)) fail($("#email"), "Nhập email hợp lệ hoặc @username Telegram (chữ, số, dấu gạch dưới; tối đa 32 ký tự).");
     if (!selects.city.value) fail(field("city"), "Chọn tỉnh/thành phố.");
+    if (window.FinnieImageCV.schoolLabel(v.degree) && !v.school) fail($("#school"), "Nhập tên trường học.");
     if (advancedEducation()) {
       if (!v.fromYear) fail(field("fromYear"), "Chọn năm bắt đầu học.");
       if (!v.toYear) fail(field("toYear"), "Chọn năm kết thúc học (dự kiến nếu chưa tốt nghiệp).");
-      if (!v.school) fail($("#school"), "Nhập tên trường học.");
       if (!v.major) fail($("#major"), "Nhập chuyên ngành.");
       if (!v.classification) fail(field("classification"), "Chọn xếp loại tốt nghiệp.");
       if (v.fromYear && v.toYear && +v.toYear < +v.fromYear) fail(field("toYear"), "Năm kết thúc không được trước năm bắt đầu.");
@@ -915,6 +923,8 @@
     const oldDegree = clean(raw.selects.degree || raw.fields.degree).trim();
     const degree = DATA.degrees.find(d => normalizeSearch(d) === normalizeSearch(oldDegree)) || "";
     selects.degree.setValue(degree);
+    if (window.FinnieImageCV.schoolLabel(degree)) $("#school").value = clean(raw.fields.school);
+    if (advancedEducation()) $("#major").value = clean(raw.fields.major);
     ["position","country","folk","word","excel","city","district","ward"].forEach(k=>selects[k].setValue(clean(raw.selects[k])));
     if (advancedEducation()) ["fromYear","toYear","classification"].forEach(k=>selects[k].setValue(clean(raw.selects[k])));
 

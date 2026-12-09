@@ -6,7 +6,7 @@
 <title>CREATE-CV FINNIE</title>
 <meta name="description" content="Tạo CV ứng tuyển FINNIE HR nhanh chóng, xuất ảnh PNG hoặc JPG tự co giãn theo nội dung, hỗ trợ tối đa 4K, tối ưu để xuất ảnh ổn định hơn.">
 <link rel="icon" type="image/svg+xml" href="assets/finn-mascot.svg">
-<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/fonts.css?rev=mobile-touch">
 <script src="assets/vendor/tailwind.js"></script>
 <style type="text/tailwindcss">
   @theme {
@@ -27,8 +27,8 @@
     --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   }
 </style>
-<link rel="stylesheet" href="css/style.css?rev=cv-skills">
-<link rel="stylesheet" href="css/dialog.css"></head>
+<link rel="stylesheet" href="css/style.css?rev=mobile-touch">
+<link rel="stylesheet" href="css/dialog.css?rev=mobile-touch"></head>
 <body class="cv-editor bg-slate-100 text-slate-700 antialiased">
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -144,14 +144,14 @@
                   <label class="label" for="phone">Số điện thoại <span class="edu-required" aria-hidden="true">*</span></label>
                   <div class="inputgroup">
                     <span class="addon"><svg class="ico"><use href="#i-phone"></use></svg></span>
-                    <input type="text" class="cv-input" id="phone" required name="phone" placeholder="Nhập số di động">
+                    <input type="text" class="cv-input" id="phone" required name="phone" inputmode="tel" placeholder="Nhập số di động">
                   </div>
                 </div>
                 <div class="field">
                   <label class="label" for="email">Email / Telegram <span class="edu-required" aria-hidden="true">*</span></label>
                   <div class="inputgroup">
                     <span class="addon"><svg class="ico"><use href="#i-mail"></use></svg></span>
-                    <input type="text" class="cv-input" id="email" required name="email" placeholder="Email hoặc @username Telegram" autocapitalize="none" spellcheck="false">
+                    <input type="text" class="cv-input" id="email" required name="email" inputmode="email" placeholder="Email hoặc @username Telegram" autocapitalize="none" spellcheck="false">
                   </div>
                 </div>
               </div>
@@ -302,18 +302,18 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <dialog id="draftDialog" class="draft-dialog" aria-labelledby="draftDialogTitle"><form method="dialog"><h2 id="draftDialogTitle">Mật khẩu bản nháp</h2><p id="draftDialogNote" class="draft-note"></p><label for="draftPassword">Mật khẩu</label><input id="draftPassword" class="cv-input" type="password" autocomplete="off" required><label id="draftConfirmLabel" for="draftConfirm">Nhập lại mật khẩu</label><input id="draftConfirm" class="cv-input" type="password" autocomplete="off"><p id="draftDialogError" role="alert" class="validation-error"></p><div class="draft-actions"><button class="btn-outline" type="button" id="draftCancel">Hủy</button><button class="btn-outline" type="submit" value="ok">Tiếp tục</button></div></form></dialog>
-<dialog id="exportResult" class="v5-result"><div class="v5-result-head"><div><h2>CV đã xuất thành công</h2><p id="savedRecord" class="draft-note"></p></div><form method="dialog"><button class="btn-outline">Đóng</button></form></div><p class="v5-notice">Ảnh bên dưới đã che Email/Telegram và số điện thoại.</p><img id="publicImage" alt="Ảnh CV đã che thông tin"><a id="publicDownload" class="btn-export-sm">Tải ảnh chia sẻ</a>
+<dialog id="exportResult" class="v5-result"><div class="v5-result-head"><div><h2>CV đã xuất thành công</h2><p id="savedRecord" class="draft-note"></p></div><form method="dialog"><button class="btn-outline">Đóng</button></form></div><p class="v5-notice">Ảnh bên dưới đã che Email/Telegram và số điện thoại.</p><img id="publicImage" alt="Ảnh CV đã che thông tin"><a id="publicDownload" class="btn-export-sm">Tải ảnh chia sẻ</a><p class="mobile-save-help">Nếu điện thoại không tải được, nhấn giữ ảnh phía trên để lưu ảnh vào máy.</p>
 </dialog>
 
-<script src="js/dialog.js"></script><script src="js/api.js"></script>
-<script src="js/data.js?rev=cv-skills"></script>
-<script src="js/provinces.js"></script>
+<script src="js/dialog.js?rev=mobile-touch"></script><script src="js/api.js?rev=mobile-touch"></script>
+<script src="js/data.js?rev=mobile-touch"></script>
+<script src="js/provinces.js?rev=mobile-touch"></script>
 <script src="assets/template/art-data.js"></script>
-<script src="js/filename.js?v=6.4"></script>
-<script src="js/image-export.js?rev=cv-skills"></script>
-<script src="js/draft.js?v=4"></script>
+<script src="js/filename.js?rev=mobile-touch"></script>
+<script src="js/image-export.js?rev=mobile-touch"></script>
+<script src="js/draft.js?rev=mobile-touch"></script>
 
-<script src="js/app.js?rev=cv-skills"></script>
-<script src="js/layout.js?rev=cv-skills"></script>
+<script src="js/app.js?rev=mobile-touch"></script>
+<script src="js/layout.js?rev=mobile-touch"></script>
 </body>
 </html>

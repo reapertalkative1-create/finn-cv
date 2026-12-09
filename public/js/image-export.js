@@ -8,11 +8,25 @@
   const textReady = document.fonts ? Promise.all([400,700,900].map(w => document.fonts.load(`${w} 24px ${family}`, 'Ứng tuyển Nguyễn Trường Đặng Việt Nam'))) .then(()=>document.fonts.ready) : Promise.resolve();
   const artData=window.FinnieArtData || {};
 
+  // Older mobile browsers may not implement Image.decode(). Listen for load/error as a fallback.
+  async function readyImage(img) {
+    if (typeof img.decode === 'function') {
+      try { await img.decode(); if (img.naturalWidth) return; } catch (_) { /* Some WebViews reject decode for otherwise valid images. */ }
+    }
+    if (img.complete) { if (img.naturalWidth) return; throw new Error('Ảnh không hợp lệ.'); }
+    await new Promise((resolve,reject)=>{
+      const finish=ok=>{img.removeEventListener('load',loaded);img.removeEventListener('error',failed);ok?resolve():reject(new Error('Ảnh không hợp lệ.'));};
+      const loaded=()=>finish(true),failed=()=>finish(false);
+      img.addEventListener('load',loaded,{once:true});img.addEventListener('error',failed,{once:true});
+      if(img.complete) finish(!!img.naturalWidth);
+    });
+  }
   const art={};
-  const artReady=Promise.all(Object.entries(artData).map(([name,url])=>{const i=new Image();art[name]=i;i.src=url;return i.decode().catch(()=>null);}));
-  const fontsReady=Promise.all([textReady,artReady]);
+  const artReady=Promise.all(Object.entries(artData).map(([name,url])=>{const i=new Image();art[name]=i;i.src=url;return readyImage(i).catch(()=>null);}));
+  const fontsReady=Promise.all([textReady.catch(()=>null),artReady]);
   function render(canvas, model, avatar, scale=1, measureOnly=false) {
     const c = canvas.getContext('2d');
+    if (!c) throw new Error('Trình duyệt không hỗ trợ vẽ CV hoặc thiếu bộ nhớ.');
     const font = (size, weight=700) => {c.font = `${weight} ${size}px ${family}`;};
     function wrap(value, max, size=23, weight=700) {
       font(size,weight); const out=[];
@@ -70,7 +84,15 @@
     if(H*scale>16384 || W*H*scale*scale>32e6) throw new Error('CV quá dài. Hãy rút gọn nội dung hoặc chọn độ phân giải thấp hơn.');
     canvas.width=W*scale;canvas.height=H*scale;c.scale(scale,scale);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.textBaseline='middle';c.lineJoin='round';c.lineCap='round';
     function gradient(x,y,w,h,stops){const g=c.createLinearGradient(x,y,x+w,y+h);stops.forEach(([n,col])=>g.addColorStop(n,col));return g;}
-    function rr(x,y,w,h,r,fill,stroke,line=1,shadow=0){c.save();c.beginPath();c.roundRect(x,y,w,h,Math.min(r,w/2,h/2));if(shadow){c.shadowColor='#064b9a55';c.shadowBlur=shadow;c.shadowOffsetY=5;}if(fill){c.fillStyle=fill;c.fill();}c.shadowBlur=0;c.shadowOffsetY=0;if(stroke){c.strokeStyle=stroke;c.lineWidth=line;c.stroke();}c.restore();}
+    function roundedPath(x,y,w,h,r){
+      r=Math.max(0,Math.min(r,w/2,h/2));
+      if(typeof c.roundRect==='function'){c.roundRect(x,y,w,h,r);return;}
+      c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);
+      c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+      c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);
+      c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();
+    }
+    function rr(x,y,w,h,r,fill,stroke,line=1,shadow=0){c.save();c.beginPath();roundedPath(x,y,w,h,r);if(shadow){c.shadowColor='#064b9a55';c.shadowBlur=shadow;c.shadowOffsetY=5;}if(fill){c.fillStyle=fill;c.fill();}c.shadowBlur=0;c.shadowOffsetY=0;if(stroke){c.strokeStyle=stroke;c.lineWidth=line;c.stroke();}c.restore();}
     function ellipse(x,y,rx,ry,fill,stroke,line=1){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=line;c.stroke();}}
     function text(t,x,y,size=22,weight=700,color=INK,align='left',stroke){font(size,weight);c.textAlign=align;if(stroke){c.strokeStyle=stroke;c.lineWidth=8;c.strokeText(t,x,y);}c.fillStyle=color;c.fillText(t,x,y);}
     function lines(arr,x,y,step,size=22,weight=700,color=INK,align='left'){arr.forEach((t,i)=>text(t,x,y+i*step,size,weight,color,align));}
@@ -102,7 +124,7 @@
     rr(px,py,pw,photoH,66,gradient(px,py,pw,photoH,[[0,'#f5ffff'],[.22,'#8be3ff'],[.52,'#ffffff'],[.78,'#36a8ed'],[1,'#d6f8ff']]),'#f3ffff',3,9);
     rr(px+5,py+5,pw-10,photoH-10,61,gradient(px,py,0,photoH,[[0,'#39a6e6'],[.35,'#b7efff'],[.74,'#178ae4'],[1,'#65d5ff']]),'#5ccfff',2);
     rr(px+9,py+9,pw-18,photoH-18,57,'#e6f8ff','#fff',2);
-    c.save();c.beginPath();c.roundRect(ix,iy,iw,ih,ir);c.clip();
+    c.save();c.beginPath();roundedPath(ix,iy,iw,ih,ir);c.clip();
     c.fillStyle=gradient(ix,iy,0,ih,[[0,'#eaf8ff'],[1,'#c9e9fa']]);c.fillRect(ix,iy,iw,ih);
     if(avatar && avatar.complete && avatar.naturalWidth){
       const r=Math.max(iw/avatar.naturalWidth,ih/avatar.naturalHeight), aw=avatar.naturalWidth*r,ah=avatar.naturalHeight*r;
@@ -229,12 +251,12 @@
   async function createBlob(model,avatar,type='png',scale=1,quality=.94){
     await fontsReady;
     if(!avatar || !avatar.getAttribute('src')) throw new Error('Thiếu ảnh chân dung.');
-    try{await avatar.decode();}catch(_){throw new Error('Ảnh chân dung không hợp lệ.');}
+    try{await readyImage(avatar);}catch(_){throw new Error('Ảnh chân dung không hợp lệ.');}
     if(!avatar.naturalWidth || !avatar.naturalHeight) throw new Error('Ảnh chân dung không hợp lệ.');
     const out=document.createElement('canvas'),ext=type==='jpg'?'jpg':'png';let blob;
     try {render(out,model,avatar,scale);blob=await new Promise((resolve,reject)=>out.toBlob(b=>b?resolve(b):reject(new Error('Không tạo được ảnh.')),ext==='jpg'?'image/jpeg':'image/png',quality));}
     finally {out.width=1;out.height=1;}
     return blob;
   }
-  window.FinnieImageCV={render,createBlob,maskedModel,filename,measure,fits,fontsReady};
+  window.FinnieImageCV={render,createBlob,maskedModel,filename,measure,fits,fontsReady,readyImage};
 })();

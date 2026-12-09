@@ -13,3 +13,8 @@
 .fn-dialog button:hover{filter:brightness(.97)}.fn-dialog button:focus-visible{outline:2px solid #1786c8;outline-offset:3px}.fn-dialog [hidden]{display:none!important}
 @media(max-width:420px){.fn-dialog-head,.fn-dialog-body,.fn-dialog-actions{padding-left:16px;padding-right:16px}.fn-dialog h2{font-size:17px}.fn-dialog-icon{width:42px;height:42px}.fn-dialog-actions button{flex:1;padding:10px 8px}}
 @media(prefers-reduced-motion:reduce){.fn-dialog,.fn-dialog::backdrop{animation:none!important;transition:none!important}}
+
+/* Native dialog fallback: block the page behind the open modal. */
+.fn-legacy-dialog:not([open]){display:none!important}
+.fn-legacy-dialog[open]{display:block;position:fixed;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);margin:0;max-height:90vh;overflow:auto;box-shadow:0 0 0 100vmax #07192b80,0 24px 80px #071e3855}
+body.fn-legacy-modal-open{overflow:hidden!important}

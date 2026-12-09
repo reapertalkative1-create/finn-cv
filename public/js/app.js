@@ -18,6 +18,8 @@
   let draftBusy = false;
   let selectSeq = 0;
   const normalizeSearch = v => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+  const touchLayout = () => window.matchMedia('(max-width: 1023px) and (pointer: coarse)').matches;
+  const previewHidden = () => window.matchMedia('(max-width: 1023px)').matches && $('#splitter').dataset.mobileView !== 'preview';
   let avatarBusy = false;
   let avatarGeneration = 0;
 
@@ -95,7 +97,7 @@
         el.textContent = opt; el.id = listWrap.id + "-" + i; el.setAttribute("role", "option"); el.setAttribute("aria-selected", String(opt === value));
         el.addEventListener("click", () => {
           api.setValue(opt);
-          close(); trigger.focus();
+          close(); if (!touchLayout()) trigger.focus();
         });
         listWrap.appendChild(el);
       });
@@ -118,7 +120,7 @@
       closeAllSelects(host);
       host.classList.add("open"); trigger.setAttribute("aria-expanded", "true");
       searchInput.value = ""; renderOptions("");
-      if (!searchWrap.hidden) searchInput.focus();
+      if (!searchWrap.hidden && !touchLayout()) searchInput.focus();
       const sel = panel.querySelector(".select-option.selected");
       if (sel) sel.scrollIntoView({ block: "nearest" });
     }
@@ -210,7 +212,7 @@
       host.classList.remove("open"); input.setAttribute("aria-expanded", "false");
       input.removeAttribute("aria-activedescendant"); active = -1;
     }
-    function choose(value) { api.setValue(value); close(); input.focus(); close(); }
+    function choose(value) { api.setValue(value); close(); if (!touchLayout()) { input.focus(); close(); } else input.blur(); }
     function highlight(index) {
       active = index;
       choices.forEach((el,i) => { el.classList.toggle("selected", i === active); el.setAttribute("aria-selected", String(i === active)); });
@@ -239,14 +241,15 @@
     input.addEventListener("focus", () => open(input.value));
     input.addEventListener("click", () => { if (!host.classList.contains("open")) open(input.value); });
     input.addEventListener("input", () => { open(input.value); scheduleSync(); });
-    input.addEventListener("blur", () => { close(); });
+    // On touchscreens blur can occur before the tapped option receives its click.
+    input.addEventListener("blur", () => { if (!touchLayout()) close(); });
     toggle.addEventListener("mousedown", e => e.preventDefault());
     toggle.addEventListener("click", () => {
       if (host.classList.contains("open")) close();
-      else { input.focus(); open(""); }
+      else { if (!touchLayout()) input.focus(); open(""); }
     });
     input.addEventListener("keydown", e => {
-      if (e.key === "Escape") { close(); return; }
+      if (e.key === "Escape" || e.key === "Tab") { close(); return; }
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault(); if (!host.classList.contains("open")) open(input.value);
         if (choices.length) highlight(active < 0 ? (e.key === "ArrowDown" ? 0 : choices.length-1) : (active + (e.key === "ArrowDown" ? 1 : -1) + choices.length) % choices.length);
@@ -269,7 +272,7 @@
   }
 
   document.addEventListener("click", (e) => {
-    const path = e.composedPath();
+    const path = typeof e.composedPath === "function" ? e.composedPath() : [e.target, ...((e.target.closest && e.target.closest(".select-host,.multiselect-host,.datepicker")) ? [e.target.closest(".select-host,.multiselect-host,.datepicker")] : [])];
     const inside = selector => path.some(node => node instanceof Element && node.matches(selector));
     if (!inside(".select-host,.multiselect-host")) closeAllSelects();
     if (!inside(".datepicker")) closeAllDatepickers();
@@ -359,8 +362,8 @@
       render();
     }
 
-    input.addEventListener("focus", () => { if (!wrap.classList.contains("open")) openPanel(); });
-    input.addEventListener("click", (e) => { e.stopPropagation(); openPanel(); });
+    input.addEventListener("focus", () => { if (!touchLayout() && !wrap.classList.contains("open")) openPanel(); });
+    input.addEventListener("click", (e) => { e.stopPropagation(); if (touchLayout()) wrap.classList.remove("open"); else openPanel(); });
     wrap.querySelector(".datepicker-btn").addEventListener("click", (e) => {
       e.stopPropagation();
       if (wrap.classList.contains("open")) wrap.classList.remove("open");
@@ -375,7 +378,7 @@
     input.addEventListener("blur", () => {
       const d = parse();
       if (d) input.value = pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear();
-      setTimeout(() => wrap.classList.remove("open"), 150);
+      if (!touchLayout()) setTimeout(() => wrap.classList.remove("open"), 150);
     });
   }
 
@@ -601,7 +604,7 @@
     avatarBusy = true;
     const url = URL.createObjectURL(file);
     try {
-      const img = new Image(); img.src = url; await img.decode();
+      const img = new Image(); img.src = url; await window.FinnieImageCV.readyImage(img);
       const w = img.naturalWidth, h = img.naturalHeight;
       if (!w || !h || w * h > 40e6) throw new Error("Ảnh quá lớn hoặc không hợp lệ.");
       const ratio = 38.6 / 51.6;
@@ -640,6 +643,7 @@
     // Clipboard.read requires a secure context and may request browser permission.
     // Ctrl+V uses the paste event instead, including when the read API is unavailable.
     if (!navigator.clipboard || typeof navigator.clipboard.read !== "function") {
+      if (touchLayout()) { openFileDialog(); return; }
       toast("Copy ảnh rồi nhấn Ctrl + V (Mac: ⌘ + V)."); return;
     }
     try {
@@ -653,7 +657,7 @@
         }
       }
       toast("Clipboard chưa có ảnh. Hãy copy ảnh rồi thử lại.");
-    } catch (err) { toast("Copy ảnh rồi nhấn Ctrl + V (Mac: ⌘ + V)."); }
+    } catch (err) { toast(touchLayout()?"Không đọc được clipboard. Bấm Thêm ảnh để chọn từ điện thoại.":"Copy ảnh rồi nhấn Ctrl + V (Mac: ⌘ + V)."); }
   });
   $("#removeAvatarBtn").addEventListener("click", () => {
     avatarGeneration++; avatarBusy = false; avatarInput.value = ""; setAvatar("");
@@ -784,20 +788,26 @@
       languages: [...state.languages] };
   }
   let lastPreviewError = "";
+  let measuredHeight = 1280;
   function sync() {
     try {
-      window.FinnieImageCV.render($("#capture-cv"), window.FinnieImageCV.maskedModel(getImageModel()), previewAvatar);
+      const renderer=window.FinnieImageCV, model=renderer.maskedModel(getImageModel());
+      // Avoid repeatedly allocating and painting a full-resolution canvas behind the mobile form.
+      if (previewHidden()) measuredHeight=renderer.measure(model).height;
+      else { renderer.render($("#capture-cv"), model, previewAvatar); measuredHeight=$("#capture-cv").height; }
       lastPreviewError = "";
       window.dispatchEvent(new Event("cv-preview-rendered"));
       updateExportHint();
     } catch (err) {
-      const paper=$("#capture-cv"); paper.width=1024; paper.height=160; const ctx=paper.getContext("2d"); ctx.fillStyle="#fff";ctx.fillRect(0,0,1024,160);ctx.fillStyle="#92400e";ctx.font="24px Arial";ctx.fillText("CV quá dài hoặc không thể hiển thị. Hãy rút gọn nội dung.",30,80);
+      const paper=$("#capture-cv"); paper.width=1024; paper.height=160; const ctx=paper.getContext("2d"); if(ctx){ctx.fillStyle="#fff";ctx.fillRect(0,0,1024,160);ctx.fillStyle="#92400e";ctx.font="24px Arial";ctx.fillText("CV quá dài hoặc không thể hiển thị. Hãy rút gọn nội dung.",30,80);}
       $("#exportHint").textContent="Không thể xuất nội dung hiện tại.";
       if (lastPreviewError !== err.message) { lastPreviewError = err.message; toast(err.message); }
       console.error(err);
     }
   }
   window.FinnieImageCV.fontsReady.then(scheduleSync).catch(console.warn);
+  window.addEventListener("cv-view-changed", scheduleSync);
+  window.matchMedia("(max-width: 1023px)").addListener?.(scheduleSync);
 
   function scheduleSync() {
     if (!pendingSync) pendingSync = requestAnimationFrame(() => { pendingSync = 0; sync(); });
@@ -909,7 +919,7 @@
     draftFields.forEach(k=>$("#"+k).value=clean(raw.fields[k]));
     // Preserve useful skills from older drafts, without restoring an editable HR name.
     const legacySkills = [["Word",raw.selects.word],["Excel",raw.selects.excel]].filter(([,v])=>clean(v).trim()).map(([k,v])=>k+": "+clean(v));
-    $("#additionalSkills").value = (Object.hasOwn(raw.fields,"additionalSkills") ? clean(raw.fields.additionalSkills) : legacySkills.join("\n")).slice(0,700);
+    $("#additionalSkills").value = (Object.prototype.hasOwnProperty.call(raw.fields,"additionalSkills") ? clean(raw.fields.additionalSkills) : legacySkills.join("\n")).slice(0,700);
     $("#introducer").value = "FINNIE";
     // V1/V4 stored education as a free-text input. V4.4 stores it as a selection.
     const oldDegree = clean(raw.selects.degree || raw.fields.degree).trim();
@@ -951,14 +961,15 @@
   });
   window.addEventListener("focus",updateDraftStatus);document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDraftStatus();});updateDraftStatus();
   function updateExportHint(){
-    const hint=$("#exportHint"),h=$("#capture-cv").height,scale=Number($("#imageScale").value),renderer=window.FinnieImageCV;
+    const hint=$("#exportHint"),h=measuredHeight,scale=Number($("#imageScale").value),renderer=window.FinnieImageCV;
     if(lastPreviewError){hint.classList.add("warning");hint.textContent="Không thể hiển thị CV hiện tại. Hãy rút gọn nội dung.";return;}
     const ok=renderer.fits(h,scale);const fallback=[4,2,1].find(n=>n<scale&&renderer.fits(h,n));
     hint.classList.toggle("warning",!ok);hint.textContent=ok?`${1024*scale} × ${h*scale} px · Ước tính bộ nhớ pixel ${Math.round(1024*h*scale*scale*4/1048576)} MiB`:fallback?`CV dài · Khuyến nghị ${1024*fallback} px để xuất ổn định.`:"CV quá dài, hãy rút gọn nội dung.";
   }
   $("#imageScale").addEventListener("change",updateExportHint);
   let localTelegram=false;
-  const accessReady=window.FinnieAPI.request('/api/cv/access').then(s=>{ $("#logoutBtn").hidden=s.role==='guest';localTelegram=s.shareUpload===true;return true; }).catch(e=>{toast(e.message);return false;});
+  function checkAccess(){return window.FinnieAPI.request('/api/cv/access').then(s=>{ $("#logoutBtn").hidden=s.role==='guest';localTelegram=s.shareUpload===true;return true; }).catch(e=>{toast(e.message);return false;});}
+  let accessReady=checkAccess();
   async function doExportImage() {
     if(exporting||draftBusy)return;
     if(avatarBusy){toast("Ảnh đang xử lý, vui lòng thử lại.");return;}
@@ -967,9 +978,9 @@
     const form=$("#cvForm"),button=$("#submitBtn"),controls=[button,$("#imageFormat"),$("#imageScale"),$("#newCvBtn")];
     form.inert=true;controls.forEach(b=>b.disabled=true);button.setAttribute("aria-busy","true");
     try {
-      if(!await accessReady)throw new Error("Không kiểm tra được kết nối. Vui lòng tải lại trang.");
+      if(!await accessReady){accessReady=checkAccess();if(!await accessReady)throw new Error("Không kiểm tra được kết nối. Vui lòng thử lại khi có mạng.");}
       const renderer=window.FinnieImageCV;
-      try { await previewAvatar.decode(); } catch (_) { throw new Error("Ảnh chân dung không hợp lệ. Vui lòng đổi ảnh."); }
+      try { await renderer.readyImage(previewAvatar); } catch (_) { throw new Error("Ảnh chân dung không hợp lệ. Vui lòng đổi ảnh."); }
       if (!previewAvatar.naturalWidth || !previewAvatar.naturalHeight) throw new Error("Ảnh chân dung không hợp lệ. Vui lòng đổi ảnh.");
       await renderer.fontsReady;flushSync();const model=getImageModel(), publicModel=renderer.maskedModel(model), adminModel=renderer.maskedModel(model,"admin");
       const type=$("#imageFormat").value;let scale=Number($("#imageScale").value);const height=Math.max(renderer.measure(publicModel).height,renderer.measure(adminModel).height);
@@ -979,7 +990,15 @@
         if(!await window.FinnieDialog.confirm({title:"Điều chỉnh độ phân giải",message:`CV quá dài ở ${1024*scale} px. Chuyển sang ${1024*fallback} px để xuất ảnh?`,acceptText:"Đổi độ phân giải",tone:"warning"}))return;
         scale=fallback;$("#imageScale").value=String(scale);updateExportHint();
       }
-      const publicBlob=await renderer.createBlob(publicModel,previewAvatar,type,scale);
+      let publicBlob;
+      try { publicBlob=await renderer.createBlob(publicModel,previewAvatar,type,scale); }
+      catch(err){
+        const fallback=[2,1].find(n=>n<scale&&renderer.fits(height,n));
+        if(!touchLayout()||!fallback)throw err;
+        if(!await window.FinnieDialog.confirm({title:"Điện thoại không đủ bộ nhớ xuất ảnh",message:`Thử lại với chiều rộng ${1024*fallback} px? Nội dung CV vẫn giữ nguyên.`,acceptText:"Thử lại",tone:"warning"}))return;
+        scale=fallback;$("#imageScale").value=String(scale);updateExportHint();
+        publicBlob=await renderer.createBlob(publicModel,previewAvatar,type,scale);
+      }
       const adminBlob=await renderer.createBlob(adminModel,previewAvatar,"jpg",1,.86);
       const v=model.values, formData=new FormData();
       formData.append('metadata',JSON.stringify({fullname:v.fullname,position:v.position,birthdate:v.birthdate,gender:v.gender,country:v.country,email:v.email,phone:v.phone,introducer:v.introducer}));

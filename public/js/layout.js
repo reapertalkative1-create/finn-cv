@@ -16,6 +16,7 @@
     edit.setAttribute('aria-pressed', String(view === 'edit'));
     preview.setAttribute('aria-pressed', String(view === 'preview'));
     window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('cv-view-changed'));
   }
   function showStep(index, focusTab = false) {
     if (!Number.isInteger(index) || index < 0 || index >= tabs.length) return;
@@ -54,6 +55,7 @@
     fit.setAttribute('aria-pressed', String(enabled));
     fit.textContent = enabled ? 'Vừa trang' : 'Vừa chiều rộng';
     window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('cv-view-changed'));
   });
   showStep(0);
 })();

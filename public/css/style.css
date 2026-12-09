@@ -734,3 +734,16 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 
 /* Fixed HR attribution is visible but not editable. */
 .cv-input.hr-fixed,.cv-input.hr-fixed:focus{background:#f1f5f9;color:var(--ink);font-weight:800;box-shadow:none;border-color:var(--line-strong);cursor:default}
+
+/* Touch: keep controls usable above the keyboard; no desktop design changes. */
+.mobile-save-help{display:none}
+@media (max-width:1023px) and (pointer:coarse){
+  .cv-editor input:not([type="radio"]):not([type="checkbox"]),.cv-editor textarea,.cv-editor select,.cv-editor .position-trigger input,.cv-editor .select-search input{font-size:16px}
+  .editor-step .select-trigger,.editor-step .multiselect-trigger,.editor-step .position-trigger,.editor-step .cv-input{min-height:44px}
+  .editor-step .position-trigger{height:auto}
+  .select-option{min-height:42px;padding:10px 12px;display:flex;align-items:center}
+  .select-panel,.dp-panel{max-height:min(264px,42vh);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .step-tabs button,.mobile-view-switch button,.submit-bar button{min-height:44px;touch-action:manipulation}
+  .mobile-save-help{display:block;font-size:13px;text-align:center;margin-top:10px;line-height:1.5;color:#355369}
+  .submit-bar{position:static}
+}

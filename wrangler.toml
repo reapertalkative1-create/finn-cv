@@ -1,4 +1,4 @@
-name = "finnie-hr-v6"
+name = "cv"
 main = "src/worker.mjs"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["fetch_redirect_error"]

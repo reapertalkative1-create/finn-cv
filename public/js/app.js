@@ -8,8 +8,6 @@
   const CHEVRON = '<svg class="ico sm" viewBox="0 0 14 14" fill="none" aria-hidden="true"><use href="#i-chevron"></use></svg>';
 
   const state = {
-    hobbies: [{ name: "hobby1", value: "" }],
-    purposes: [{ name: "purpose1", value: "" }],
     experiences: [],
     languages: [],
     avatar: ""
@@ -495,7 +493,6 @@
   const selects = {};
 
   selects.position = createPositionSelect($('[data-select="position"]'), DATA.positions);
-  selects.martialStatus = createSelect($('[data-select="martialStatus"]'), DATA.martialStatus);
   selects.country = createSelect($('[data-select="country"]'), DATA.countries);
   selects.folk = createSelect($('[data-select="folk"]'), DATA.folks);
   selects.word = createSelect($('[data-select="word"]'), DATA.skills);
@@ -664,72 +661,6 @@
     avatarGeneration++; avatarBusy = false; avatarInput.value = ""; setAvatar("");
   });
 
-  /* ---------------- dynamic rows ---------------- */
-  function renumber(list, prefix) {
-    list.forEach((item, i) => { item.name = prefix + (i + 1); });
-  }
-
-  function buildRow(item, prefix, container, placeholder, list, onChange) {
-    const wrap = document.createElement("div");
-    wrap.className = "w-full";
-    const row = document.createElement("div");
-    row.className = "row-input";
-
-    const input = document.createElement("input");
-    input.type = "text";
-    input.className = "cv-input";
-    input.name = item.name;
-    input.placeholder = placeholder + " " + (list.indexOf(item) + 1);
-    input.value = item.value || "";
-    input.addEventListener("input", () => {
-      item.value = input.value;
-      if (onChange) onChange();
-    });
-    row.appendChild(input);
-
-    if (list.length > 1) {
-      const rm = document.createElement("button");
-      rm.type = "button";
-      rm.className = "btn-remove";
-      rm.title = "Xoá";
-      rm.innerHTML = '<svg class="ico"><use href="#i-trash"></use></svg>';
-      rm.addEventListener("click", () => {
-        list.splice(list.indexOf(item), 1);
-        renumber(list, prefix);
-        reflow(container, list, prefix, placeholder, onChange);
-      });
-      row.appendChild(rm);
-    }
-    wrap.appendChild(row);
-    container.appendChild(wrap);
-    return wrap;
-  }
-
-  function reflow(container, list, prefix, placeholder, onChange) {
-    container.innerHTML = "";
-    list.forEach(item => buildRow(item, prefix, container, placeholder, list, onChange));
-    if (onChange) onChange();
-  }
-
-  const hobbyList = $("#hobbyList");
-  const purposeList = $("#purposeList");
-
-  function renderHobbies() { reflow(hobbyList, state.hobbies, "hobby", "Nhập sở thích", scheduleSync); }
-  function renderPurposes() { reflow(purposeList, state.purposes, "purpose", "Mục tiêu", scheduleSync); }
-
-  $("#addHobbyBtn").addEventListener("click", () => {
-    state.hobbies.push({ name: "", value: "" });
-    renumber(state.hobbies, "hobby");
-    renderHobbies();
-  });
-  $("#addPurposeBtn").addEventListener("click", () => {
-    state.purposes.push({ name: "", value: "" });
-    renumber(state.purposes, "purpose");
-    renderPurposes();
-  });
-  renderHobbies();
-  renderPurposes();
-
   /* ---------------- experience ---------------- */
   const experienceList = $("#experienceList");
 
@@ -746,11 +677,12 @@
 
   function renderExperiences() {
     experienceList.innerHTML = "";
-    state.experiences.forEach(item => {
+    state.experiences.forEach((item, index) => {
       const box = document.createElement("div");
       box.className = "stack exp-item";
       box.dataset.id = item.id;
       box.innerHTML =
+        '<h3 class="exp-heading">Kinh nghiệm ' + (index + 1) + '</h3>' +
         '<div class="exp-dates">' +
           '<label class="label full">Từ tháng / năm: <span class="edu-required" aria-hidden="true">*</span></label>' +
           '<div class="select-host" data-slot="fromMonth" data-required="true" data-placeholder="Chọn tháng"></div>' +
@@ -819,6 +751,7 @@
 
   $("#addExpBtn").addEventListener("click", addExperience);
   addExperience();
+  addExperience();
 
   /* ---------------- preview sync ---------------- */
   function getFormValues() {
@@ -830,8 +763,6 @@
       position: selects.position.value,
       birthdate: val("birthdate"),
       gender: genderEl ? genderEl.value : "",
-      identify: val("identify"),
-      martialStatus: selects.martialStatus.value,
       country: selects.country.value,
       folk: selects.folk.value,
       phone: val("phone"),
@@ -852,7 +783,6 @@
   function getImageModel() {
     return { values: getFormValues(),
       experiences: state.experiences.map(e=>({...e})),
-      hobbies: state.hobbies.map(h=>h.value), purposes: state.purposes.map(p=>p.value),
       languages: [...state.languages] };
   }
   let lastPreviewError = "";
@@ -916,7 +846,6 @@
     if (!v.email) fail($("#email"), "Nhập email hoặc @username Telegram.");
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) && !/^@[A-Za-z0-9_]{1,32}$/.test(v.email)) fail($("#email"), "Nhập email hợp lệ hoặc @username Telegram (chữ, số, dấu gạch dưới; tối đa 32 ký tự).");
     if (!selects.city.value) fail(field("city"), "Chọn tỉnh/thành phố.");
-    if (v.identify && !(/^(\d{9}|\d{12})$/.test(v.identify) || /^(?=[A-Za-z0-9]{5,20}$)(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]+$/.test(v.identify))) fail($("#identify"), "Nhập CCCD/CMND 9 hoặc 12 số, hoặc mã hộ chiếu gồm chữ và số (5–20 ký tự).");
     if (advancedEducation()) {
       if (!v.fromYear) fail(field("fromYear"), "Chọn năm bắt đầu học.");
       if (!v.toYear) fail(field("toYear"), "Chọn năm kết thúc học (dự kiến nếu chưa tốt nghiệp).");
@@ -949,11 +878,11 @@
   }
 
   /* V4: encrypted draft, explicit reset, export preflight. */
-  const draftFields = ["fullname","birthdate","identify","phone","email","street","addressOverride","school","major","introducer"];
+  const draftFields = ["fullname","birthdate","phone","email","street","addressOverride","school","major","introducer"];
   function snapshot() {
     return {version:4, fields:Object.fromEntries(draftFields.map(k => [k,$("#"+k).value])),
       selects:Object.fromEntries(Object.keys(selects).map(k => [k,selects[k].value])),
-      gender:getFormValues().gender, hobbies:state.hobbies, purposes:state.purposes,
+      gender:getFormValues().gender,
       experiences:state.experiences, languages:state.languages, avatar:state.avatar};
   }
   function updateDraftStatus() {
@@ -981,23 +910,21 @@
   function applySnapshot(raw) {
     if(!raw||![1,4].includes(raw.version)||!raw.fields||!raw.selects)throw new Error("Bản nháp không hợp lệ.");
     const clean=v=>typeof v==="string"?v:"";
-    const list=(v,prefix)=>(Array.isArray(v)&&v.length?v:[{value:""}]).map((x,i)=>({name:prefix+(i+1),value:clean(x&&x.value)}));
     draftFields.forEach(k=>$("#"+k).value=clean(raw.fields[k]));
     // V1/V4 stored education as a free-text input. V4.4 stores it as a selection.
     const oldDegree = clean(raw.selects.degree || raw.fields.degree).trim();
     const degree = DATA.degrees.find(d => normalizeSearch(d) === normalizeSearch(oldDegree)) || "";
     selects.degree.setValue(degree);
-    ["position","martialStatus","country","folk","word","excel","city","district","ward"].forEach(k=>selects[k].setValue(clean(raw.selects[k])));
+    ["position","country","folk","word","excel","city","district","ward"].forEach(k=>selects[k].setValue(clean(raw.selects[k])));
     if (advancedEducation()) ["fromYear","toYear","classification"].forEach(k=>selects[k].setValue(clean(raw.selects[k])));
 
     $$('input[name="gender"]').forEach(el=>el.checked=el.value===raw.gender);
-    state.hobbies=list(raw.hobbies,"hobby");state.purposes=list(raw.purposes,"purpose");
     expSeq=0;state.experiences=(Array.isArray(raw.experiences)?raw.experiences:[]).map(e=>{const item={id:expSeq++};["fromMonth","fromYear","toMonth","toYear","companyName","positionAgo","desPositionAgo"].forEach(k=>item[k]=clean(e&&e[k]));return item;});
     languageSelect.value=Array.isArray(raw.languages)?raw.languages:[];
     avatarGeneration++;avatarBusy=false;avatarInput.value="";
     setAvatar(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(clean(raw.avatar))?raw.avatar:"");
     clearValidation();closeAllSelects();closeAllDatepickers();
-    renderHobbies();renderPurposes();if(!state.experiences.length)addExperience();else renderExperiences();flushSync();
+    if(!state.experiences.length){addExperience();addExperience();}else renderExperiences();flushSync();
     return !oldDegree || !!degree;
   }
   async function withDraft(task){if(draftBusy||exporting)return;draftBusy=true;updateDraftStatus();$("#submitBtn").disabled=true;try{await task();}catch(err){toast(err.message||"Không xử lý được bản nháp.");}finally{draftBusy=false;$("#submitBtn").disabled=false;updateDraftStatus();}}
@@ -1019,7 +946,7 @@
   $("#newCvBtn").addEventListener("click",async()=>{
     if(draftBusy||exporting||!await window.FinnieDialog.confirm({"title":"Tạo CV mới","message":"Tạo CV mới sẽ xóa toàn bộ nội dung và ảnh đang nhập. Bản nháp đã lưu vẫn được giữ. Tiếp tục?","acceptText":"Tạo CV mới","tone":"warning"}))return;
     if(draftBusy||exporting)return;
-    applySnapshot({version:4,fields:{},selects:{},hobbies:[],purposes:[],experiences:[],languages:[]});
+    applySnapshot({version:4,fields:{},selects:{},experiences:[],languages:[]});
     $("#imageFormat").value="png";$("#imageScale").value="2";$("#tab-0").click();updateExportHint();toast("Đã tạo CV mới.");
   });
   window.addEventListener("focus",updateDraftStatus);document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDraftStatus();});updateDraftStatus();
@@ -1055,7 +982,7 @@
       const publicBlob=await renderer.createBlob(publicModel,previewAvatar,type,scale);
       const adminBlob=await renderer.createBlob(adminModel,previewAvatar,"jpg",1,.86);
       const v=model.values, formData=new FormData();
-      formData.append('metadata',JSON.stringify({fullname:v.fullname,position:v.position,birthdate:v.birthdate,gender:v.gender,country:v.country,identify:v.identify,email:v.email,phone:v.phone,introducer:v.introducer}));
+      formData.append('metadata',JSON.stringify({fullname:v.fullname,position:v.position,birthdate:v.birthdate,gender:v.gender,country:v.country,email:v.email,phone:v.phone,introducer:v.introducer}));
       formData.append('image',adminBlob,'CV.jpg');
       if(localTelegram)formData.append('share',await renderer.createBlob(publicModel,previewAvatar,'jpg',1,.88),'CV-share.jpg');
       const saved=await window.FinnieAPI.request('/api/records',{method:'POST',body:formData});

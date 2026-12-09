@@ -9,7 +9,7 @@
   const edit = document.getElementById('editViewBtn');
   const preview = document.getElementById('previewViewBtn');
   const splitter = document.getElementById('splitter');
-  const labels = ['Cá nhân', 'Địa chỉ', 'Học vấn & kỹ năng', 'Kinh nghiệm', 'Bổ sung & HR'];
+  const labels = ['Cá nhân', 'Địa chỉ', 'Học vấn & kỹ năng', 'Kinh nghiệm & HR'];
   let active = 0;
   function setView(view) {
     splitter.dataset.mobileView = view;

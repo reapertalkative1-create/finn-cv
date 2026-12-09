@@ -15,12 +15,6 @@ window.APP_DATA = {
     "Thực tập sinh",
     "Vị trí khác"
   ],
-  martialStatus: [
-    "Độc thân",
-    "Đã kết hôn",
-    "Ly hôn",
-    "Khác"
-  ],
   countries: [
     "Việt Nam",
     "Trung Quốc",

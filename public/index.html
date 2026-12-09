@@ -27,7 +27,7 @@
     --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   }
 </style>
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?rev=cv-layout">
 <link rel="stylesheet" href="css/dialog.css"></head>
 <body class="cv-editor bg-slate-100 text-slate-700 antialiased">
 
@@ -70,7 +70,7 @@
 <div class="mobile-view-switch" role="group" aria-label="Chế độ hiển thị"><button type="button" id="editViewBtn" aria-pressed="true">Nhập thông tin</button><button type="button" id="previewViewBtn" aria-pressed="false">Xem trước CV</button></div>
   <div class="splitter" id="splitter" data-mobile-view="edit">
     <section class="panel panel-left" id="panelLeft">
-      <div class="editor-heading"><div><h1>Tạo hồ sơ ứng tuyển</h1><p id="stepStatus">Bước 1 / 5 · Cá nhân</p></div><button type="button" class="btn-outline new-cv" id="newCvBtn">+ Tạo CV mới</button></div><nav class="step-tabs" role="tablist" aria-label="Các nhóm thông tin CV"><button type="button" role="tab" id="tab-0" aria-controls="step-0" aria-selected="true" tabindex="0" data-step="0"><span>01</span>Cá nhân</button><button type="button" role="tab" id="tab-1" aria-controls="step-1" aria-selected="false" tabindex="-1" data-step="1"><span>02</span>Địa chỉ</button><button type="button" role="tab" id="tab-2" aria-controls="step-2" aria-selected="false" tabindex="-1" data-step="2"><span>03</span>Học vấn & kỹ năng</button><button type="button" role="tab" id="tab-3" aria-controls="step-3" aria-selected="false" tabindex="-1" data-step="3"><span>04</span>Kinh nghiệm</button><button type="button" role="tab" id="tab-4" aria-controls="step-4" aria-selected="false" tabindex="-1" data-step="4"><span>05</span>Bổ sung & HR</button></nav>
+      <div class="editor-heading"><div><h1>Tạo hồ sơ ứng tuyển</h1><p id="stepStatus">Bước 1 / 4 · Cá nhân</p></div><button type="button" class="btn-outline new-cv" id="newCvBtn">+ Tạo CV mới</button></div><nav class="step-tabs" role="tablist" aria-label="Các nhóm thông tin CV"><button type="button" role="tab" id="tab-0" aria-controls="step-0" aria-selected="true" tabindex="0" data-step="0"><span>01</span>Cá nhân</button><button type="button" role="tab" id="tab-1" aria-controls="step-1" aria-selected="false" tabindex="-1" data-step="1"><span>02</span>Địa chỉ</button><button type="button" role="tab" id="tab-2" aria-controls="step-2" aria-selected="false" tabindex="-1" data-step="2"><span>03</span>Học vấn & kỹ năng</button><button type="button" role="tab" id="tab-3" aria-controls="step-3" aria-selected="false" tabindex="-1" data-step="3"><span>04</span>Kinh nghiệm & HR</button></nav>
       <div class="panel-inner">
         <form class="form" id="cvForm" novalidate autocomplete="off">
 <details class="draft-menu"><summary>Bản nháp trên thiết bị <span>Tuỳ chọn</span></summary>
@@ -131,17 +131,6 @@
                     <label class="radio"><input type="radio" required name="gender" value="Nam"><span class="radio-box"></span>Nam</label>
                     <label class="radio"><input type="radio" required name="gender" value="Khác"><span class="radio-box"></span>Khác</label>
                   </div>
-                </div>
-                <div class="field">
-                  <label class="label" for="identify">Số CCCD / Hộ chiếu</label>
-                  <div class="inputgroup">
-                    <span class="addon"><svg class="ico"><use href="#i-badge"></use></svg></span>
-                    <input type="text" class="cv-input" id="identify" name="identify" placeholder="Nhập số căn cước công dân">
-                  </div>
-                </div>
-                <div class="field">
-                  <label class="label" for="martialStatus">Tình trạng hôn nhân</label>
-                  <div class="select-host" data-select="martialStatus" data-placeholder="Chọn tình trạng hôn nhân"></div>
                 </div>
                 <div class="field">
                   <label class="label" for="country">Quốc tịch <span class="edu-required" aria-hidden="true">*</span></label>
@@ -249,32 +238,11 @@
 <section class="editor-step" id="step-3" role="tabpanel" aria-labelledby="tab-3" hidden><div class="cv-card">
             <h2 class="cv-card-title"><span class="cv-card-dot"></span>Kinh nghiệm làm việc <span class="edu-required" aria-hidden="true">*</span></h2>
             <div class="cv-card-body">
-              <p class="education-note required-note">Bắt buộc ít nhất một công ty. Điền đủ thời gian, tên công ty, vị trí và mô tả cho từng công ty.</p>
+              <p class="education-note required-note">Mặc định có 2 kinh nghiệm. Điền đầy đủ từng mục; có thể thêm hoặc xoá công ty (ít nhất 1).</p>
               <div id="experienceList" class="stack"></div>
               <div class="center mt-3">
                 <button class="btn-outline" type="button" id="addExpBtn">
                   <svg class="ico"><use href="#i-plus"></use></svg> Thêm công ty
-                </button>
-              </div>
-            </div>
-          </div></section>
-<section class="editor-step" id="step-4" role="tabpanel" aria-labelledby="tab-4" hidden><div class="cv-card">
-            <h2 class="cv-card-title"><span class="cv-card-dot"></span>Mục tiêu nghề nghiệp</h2>
-            <div class="cv-card-body">
-              <div class="stack" id="purposeList"></div>
-              <div class="center mt-3">
-                <button class="btn-outline" type="button" id="addPurposeBtn">
-                  <svg class="ico"><use href="#i-plus"></use></svg> Thêm mục tiêu
-                </button>
-              </div>
-            </div>
-          </div><div class="cv-card">
-            <h2 class="cv-card-title"><span class="cv-card-dot"></span>Sở thích</h2>
-            <div class="cv-card-body">
-              <div class="stack" id="hobbyList"></div>
-              <div class="center mt-3">
-                <button class="btn-outline" type="button" id="addHobbyBtn">
-                  <svg class="ico"><use href="#i-plus"></use></svg> Thêm sở thích
                 </button>
               </div>
             </div>
@@ -340,18 +308,18 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <dialog id="draftDialog" class="draft-dialog" aria-labelledby="draftDialogTitle"><form method="dialog"><h2 id="draftDialogTitle">Mật khẩu bản nháp</h2><p id="draftDialogNote" class="draft-note"></p><label for="draftPassword">Mật khẩu</label><input id="draftPassword" class="cv-input" type="password" autocomplete="off" required><label id="draftConfirmLabel" for="draftConfirm">Nhập lại mật khẩu</label><input id="draftConfirm" class="cv-input" type="password" autocomplete="off"><p id="draftDialogError" role="alert" class="validation-error"></p><div class="draft-actions"><button class="btn-outline" type="button" id="draftCancel">Hủy</button><button class="btn-outline" type="submit" value="ok">Tiếp tục</button></div></form></dialog>
-<dialog id="exportResult" class="v5-result"><div class="v5-result-head"><div><h2>CV đã xuất thành công</h2><p id="savedRecord" class="draft-note"></p></div><form method="dialog"><button class="btn-outline">Đóng</button></form></div><p class="v5-notice">Ảnh bên dưới đã che CCCD/Hộ chiếu, Email/Telegram và số điện thoại.</p><img id="publicImage" alt="Ảnh CV đã che thông tin"><a id="publicDownload" class="btn-export-sm">Tải ảnh chia sẻ</a>
+<dialog id="exportResult" class="v5-result"><div class="v5-result-head"><div><h2>CV đã xuất thành công</h2><p id="savedRecord" class="draft-note"></p></div><form method="dialog"><button class="btn-outline">Đóng</button></form></div><p class="v5-notice">Ảnh bên dưới đã che Email/Telegram và số điện thoại.</p><img id="publicImage" alt="Ảnh CV đã che thông tin"><a id="publicDownload" class="btn-export-sm">Tải ảnh chia sẻ</a>
 </dialog>
 
 <script src="js/dialog.js"></script><script src="js/api.js"></script>
-<script src="js/data.js?v=5"></script>
+<script src="js/data.js?rev=cv-layout"></script>
 <script src="js/provinces.js"></script>
 <script src="assets/template/art-data.js"></script>
 <script src="js/filename.js?v=6.4"></script>
-<script src="js/image-export.js?v=6.4"></script>
+<script src="js/image-export.js?rev=cv-layout"></script>
 <script src="js/draft.js?v=4"></script>
 
-<script src="js/app.js?v=6.11"></script>
-<script src="js/layout.js?v=4"></script>
+<script src="js/app.js?rev=cv-layout"></script>
+<script src="js/layout.js?rev=cv-layout"></script>
 </body>
 </html>

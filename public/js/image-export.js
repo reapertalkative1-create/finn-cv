@@ -32,16 +32,20 @@
       const labelLines=wrap(k+':',190,18,900), valueLines=wrap(val,valueWidth,20,800);
       return {k,labelLines,lines:valueLines,h:Math.max(34,labelLines.length*21+8,valueLines.length*24+8)};
     });
-    const personal=rows([['HỌ VÀ TÊN',upper(v.fullname)||'HỌ VÀ TÊN'],['NGÀY SINH',v.birthdate||'—'],['GIỚI TÍNH',v.gender],['QUỐC TỊCH',v.country||'—'],['DÂN TỘC',v.folk],['HÔN NHÂN',v.martialStatus],['CCCD / HỘ CHIẾU',s(v.identify)],['SỐ ĐIỆN THOẠI',s(v.phone)||'—'],[s(v.email).startsWith('@')?'TELEGRAM':'EMAIL',s(v.email)],['ĐỊA CHỈ',v.address||'—']], 304);
+    const personal=rows([['HỌ VÀ TÊN',upper(v.fullname)||'HỌ VÀ TÊN'],['NGÀY SINH',v.birthdate||'—'],['GIỚI TÍNH',v.gender],['QUỐC TỊCH',v.country||'—'],['DÂN TỘC',v.folk],['SỐ ĐIỆN THOẠI',s(v.phone)||'—'],[s(v.email).startsWith('@')?'TELEGRAM':'EMAIL',s(v.email)],['ĐỊA CHỈ',v.address||'—']], 304);
     const eduData=[['TRÌNH ĐỘ HỌC VẤN',v.degree||'—']];
     if (['Đại học','Cao đẳng'].includes(v.degree)) eduData.push(['TRƯỜNG HỌC',v.school],['THỜI GIAN',[v.fromYear,v.toYear].filter(Boolean).join(' – ')],['CHUYÊN NGÀNH',v.major],['XẾP LOẠI TỐT NGHIỆP',v.classification]);
-    const edu=rows(eduData,203);
+    const edu=eduData.filter(r=>s(r[1])).map(([label,value])=>({label,lines:wrap(value,428,21,800)}));
+    const eduRows=[];for(let i=0;i<edu.length;i+=2){const pair=edu.slice(i,i+2);eduRows.push({pair,h:Math.max(65,...pair.map(x=>34+x.lines.length*25))});}
     const heightRows = a => 43+a.reduce((n,r)=>n+r.h+3,0)+12;
     let roleSize=51; const role=upper(v.position)||'VỊ TRÍ ỨNG TUYỂN'; font(roleSize,900); while(roleSize>29 && c.measureText(role).width>432){roleSize--;font(roleSize,900);} const roleLines=wrap(role,432,roleSize,900);
     const roleExtra=Math.max(0,roleLines.length-1)*(roleSize+8);
     const headerH=180+roleExtra, top=headerH+6;
-    const personalH=heightRows(personal), eduH=Math.max(132,heightRows(edu));
-    const topH=Math.max(420,personalH+eduH+14);
+    const photoH=420;
+    const personalH=Math.max(photoH,heightRows(personal));
+    const eduH=60+eduRows.reduce((n,r)=>n+r.h+8,0)+12;
+    const eduY=top+personalH+18;
+    const topH=personalH+18+eduH;
     const exp=model.experiences.filter(e=>Object.values(e).some(x=>typeof x==='string'&&s(x))).map(e=>{
       const monthYear=(m,y)=>{const n=s(m).match(/\d+/);return [n?String(Number(n[0])).padStart(2,'0'):'',s(y)].filter(Boolean).join('/');};
       const date=[monthYear(e.fromMonth,e.fromYear),monthYear(e.toMonth,e.toYear)].filter(Boolean).join(' - ');
@@ -55,7 +59,7 @@
       const rightH=53+lines.reduce((n,r)=>n+r.length*25+3,0)+12;
       return {fields,lines,h:Math.max(151,leftH,rightH)};
     });
-    const extra=[['MỤC TIÊU NGHỀ NGHIỆP',model.purposes],['KỸ NĂNG & NGOẠI NGỮ',[v.word&&'Word: '+v.word,v.excel&&'Excel: '+v.excel,...model.languages]],['SỞ THÍCH',model.hobbies]].map(([title,items])=>({title,lines:items.map(s).filter(Boolean).map(x=>wrap(x,880,22,700))})).filter(x=>x.lines.length);
+    const extra=[['KỸ NĂNG & NGOẠI NGỮ',[v.word&&'Word: '+v.word,v.excel&&'Excel: '+v.excel,...(model.languages||[])]]].map(([title,items])=>({title,lines:items.map(s).filter(Boolean).map(x=>wrap(x,880,22,700))})).filter(x=>x.lines.length);
     const extraH=extra.reduce((n,e)=>n+88+e.lines.reduce((a,l)=>a+l.length*29+6,0),0);
     const footerH=224;
     const expY=top+topH+21;
@@ -90,7 +94,7 @@
     rr(286,108,452,67+roleExtra,32,gradient(0,108,0,67+roleExtra,[[0,'#146fd6'],[.32,'#0958d2'],[1,'#063387']]),'#a8edff',2,5);
     roleLines.forEach((t,i)=>{const yy=141+i*(roleSize+8);c.save();c.shadowColor='#001b68';c.shadowBlur=4;c.shadowOffsetY=3;font(roleSize,900);c.textAlign='center';c.lineWidth=2.4;c.strokeStyle='#c77800';c.strokeText(t,512,yy);c.fillStyle=gradient(0,yy-roleSize/2,0,roleSize,[[0,'#fff7a8'],[.45,'#ffe35c'],[1,'#ffb71a']]);c.fillText(t,512,yy);c.restore();});
     // Portrait: dedicated glossy frame, rounded independently of data panels.
-    const px=38, py=top, pw=320, photoH=420;
+    const px=38, py=top+(personalH-photoH)/2, pw=320;
     const ix=px+12, iy=py+12, iw=pw-24, ih=photoH-24, ir=55;
     // Outer blue halo and luminous white rim, following the reference silhouette.
     c.save();c.shadowColor='#d7faff';c.shadowBlur=12;
@@ -109,12 +113,17 @@
     // Crown slightly enlarged to better match the portrait frame proportion while keeping the same overlap.
     drawArt('crown',px-4,py-31,80,70);
     if(!drawArt('mascot',3,py+photoH-137,220,146))mascot(29,py+photoH-82,.73);
-    const icons={'HỌ VÀ TÊN':'person','NGÀY SINH':'calendar','GIỚI TÍNH':'person','QUỐC TỊCH':'globe','DÂN TỘC':'globe','HÔN NHÂN':'person','SỐ ĐIỆN THOẠI':'phone','ĐỊA CHỈ':'pin','TRÌNH ĐỘ HỌC VẤN':'book','TRƯỜNG HỌC':'school','CHUYÊN NGÀNH':'book','XẾP LOẠI TỐT NGHIỆP':'book','THỜI GIAN':'calendar','CCCD / HỘ CHIẾU':'person','EMAIL':'person','TELEGRAM':'person'};
-    function infoBlock(a,y,label,h){const x=374,w=623;panel(x,y,w,h);const education=label==='TRÌNH ĐỘ HỌC VẤN';const key=education?'education':'personal';const tw=education?378:360;if(!drawArt(key,x+4,y-14,tw,56))pill(label,x+12,y+2,tw,42);let yy=y+43;
-      for(const row of a){const rw=education?w-155:w-38;rr(x+19,yy,rw,row.h,16,gradient(x,yy,0,row.h,[[0,'#fbfeff'],[1,'#d6edff']]),'#a5d4f4',1,3);drawArt(icons[row.k]||'person',x+28,yy+(row.h-28)/2,28,28);lines(row.labelLines,x+63,yy+row.h/2-(row.labelLines.length-1)*10.5,21,18,900,'#0d2350');lines(row.lines,x+269,yy+row.h/2-(row.lines.length-1)*12,24,20,800,'#101c45');yy+=row.h+3;}
-      if(education)drawArt('books',x+w-137,y+Math.max(36,h-130),127,Math.min(126,h-26));return h;
+    const icons={'HỌ VÀ TÊN':'person','NGÀY SINH':'calendar','GIỚI TÍNH':'person','QUỐC TỊCH':'globe','DÂN TỘC':'globe','SỐ ĐIỆN THOẠI':'phone','ĐỊA CHỈ':'pin','TRÌNH ĐỘ HỌC VẤN':'book','TRƯỜNG HỌC':'school','CHUYÊN NGÀNH':'book','XẾP LOẠI TỐT NGHIỆP':'book','THỜI GIAN':'calendar','EMAIL':'person','TELEGRAM':'person'};
+    function infoBlock(a,y,h){const x=374,w=623;panel(x,y,w,h);if(!drawArt('personal',x+4,y-14,360,56))pill('THÔNG TIN ỨNG VIÊN',x+12,y+2,360,42);let yy=y+43;
+      const pad=a.length?Math.max(0,(h-heightRows(a))/a.length):0;
+      for(const row of a){const rh=row.h+pad;rr(x+19,yy,w-38,rh,16,gradient(x,yy,0,rh,[[0,'#fbfeff'],[1,'#d6edff']]),'#a5d4f4',1,3);drawArt(icons[row.k]||'person',x+28,yy+(rh-28)/2,28,28);lines(row.labelLines,x+63,yy+rh/2-(row.labelLines.length-1)*10.5,21,18,900,'#0d2350');lines(row.lines,x+269,yy+rh/2-(row.lines.length-1)*12,24,20,800,'#101c45');yy+=rh+3;}
     }
-    infoBlock(personal,top,'THÔNG TIN ỨNG VIÊN',personalH);infoBlock(edu,top+personalH+14,'TRÌNH ĐỘ HỌC VẤN',eduH);
+    infoBlock(personal,top,personalH);
+    panel(12,eduY,1000,eduH);
+    if(!drawArt('education',25,eduY-11,378,56))pill('TRÌNH ĐỘ HỌC VẤN',25,eduY+3,378,43);
+    drawArt('books',914,eduY+5,65,57);
+    let ey=eduY+54;
+    for(const row of eduRows){for(const [i,item] of row.pair.entries()){const x=32+i*482,w=row.pair.length===1?960:470;rr(x,ey,w,row.h,16,gradient(x,ey,0,row.h,[[0,'#fbfeff'],[1,'#d6edff']]),'#a5d4f4',1,3);drawArt(icons[item.label]||'book',x+12,ey+8,25,25);text(item.label+':',x+45,ey+20,18,900,'#0d2350');lines(item.lines,x+18,ey+44,25,21,800,'#101c45');}ey+=row.h+8;}
     let y=expY;
     panel(12,y,1000,expH);if(!drawArt('work',244,y-27,536,82))pill('KINH NGHIỆM LÀM VIỆC',212,y+9,600,48);
     let yy=y+56;
@@ -213,7 +222,7 @@
   function fits(height,scale){return [1,2,4].includes(scale)&&height*scale<=16384&&W*height*scale*scale<=32e6;}
   function maskedModel(model, mode='public'){
     const v={...model.values};
-    if(v.identify)v.identify='••••••••';
+    delete v.identify; delete v.martialStatus;
     if(v.email)v.email=(v.email.startsWith('@')?'@':'')+'••••••••';
     if(mode==='public'&&v.phone)v.phone='••••••••';
     return {...model,values:v};

@@ -709,7 +709,7 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 /* V4.4 — conditional education fields */
 .compact-fields > .field:has([data-select="degree"]), .education-details {grid-column:1/-1;}
 .education-details {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;}
-.education-details[hidden] {display:none!important;}
+.education-details[hidden], .education-details [data-advanced-education][hidden] {display:none!important;}
 .education-details > .grid-2,.education-details > .education-note,.education-details > .field:has(#school) {grid-column:1/-1;}
 .education-details > .field {min-width:0;}
 .edu-required {color:#dc2626;}
@@ -747,3 +747,9 @@ button:disabled { opacity:.55; cursor:not-allowed; }
   .mobile-save-help{display:block;font-size:13px;text-align:center;margin-top:10px;line-height:1.5;color:#355369}
   .submit-bar{position:static}
 }
+
+/* Native education picker: keyboard, touch and browser scrolling without a clipped custom panel. */
+.cv-input.degree-native{appearance:auto;-webkit-appearance:menulist;cursor:pointer;display:block;width:100%;color:var(--ink);background-color:#fff}
+.cv-input.degree-native:has(option[value=""]:checked){color:#94a3b8}
+.cv-input.degree-native option{color:var(--ink)}
+@media(max-width:1023px){.editor-step .cv-input.degree-native{font-size:16px;min-height:44px}}

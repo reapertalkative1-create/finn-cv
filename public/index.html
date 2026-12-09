@@ -27,7 +27,7 @@
     --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   }
 </style>
-<link rel="stylesheet" href="css/style.css?rev=mobile-touch">
+<link rel="stylesheet" href="css/style.css?rev=education-school-required">
 <link rel="stylesheet" href="css/dialog.css?rev=mobile-touch"></head>
 <body class="cv-editor bg-slate-100 text-slate-700 antialiased">
 
@@ -186,12 +186,28 @@
             <div class="cv-card-body">
               <div class="stack compact-fields">
                 <div class="field">
-                  <label class="label" id="degreeLabel">Trình độ học vấn</label>
-                  <div class="select-host" data-select="degree" data-placeholder="Chọn trình độ học vấn" data-clearable="true"></div>
+                  <label class="label" id="degreeLabel" for="degree">Trình độ học vấn <span class="edu-required">*</span></label>
+                  <select class="cv-input degree-native" id="degree" name="degree" data-select="degree" required>
+                    <option value="">Chọn trình độ học vấn</option>
+                    <option value="Đại học">Đại học</option>
+                    <option value="Cao đẳng">Cao đẳng</option>
+                    <option value="12/12">12/12</option>
+                    <option value="11/12">11/12</option>
+                    <option value="10/12">10/12</option>
+                    <option value="9/12">9/12</option>
+                    <option value="8/12">8/12</option>
+                    <option value="7/12">7/12</option>
+                    <option value="6/12">6/12</option>
+                    <option value="5/12">5/12</option>
+                    <option value="4/12">4/12</option>
+                    <option value="3/12">3/12</option>
+                    <option value="2/12">2/12</option>
+                    <option value="1/12">1/12</option>
+                  </select>
                 </div>
                 <div class="education-details" id="educationDetails" hidden>
-                <p class="education-note">Bắt buộc điền đầy đủ thông tin Đại học / Cao đẳng.</p>
-                <div class="grid-2">
+                <p class="education-note" id="educationNote">Bắt buộc điền đầy đủ thông tin học vấn.</p>
+                <div class="grid-2" data-advanced-education>
                   <div class="field">
                     <label class="label label-xs">Từ năm <span class="edu-required">*</span></label>
                     <div class="select-host" data-select="fromYear" data-placeholder="Chọn năm"></div>
@@ -202,14 +218,14 @@
                   </div>
                 </div>
                 <div class="field">
-                  <label class="label" for="school">Trường học <span class="edu-required">*</span></label>
+                  <label class="label" for="school"><span id="schoolLabel">Trường học</span> <span class="edu-required">*</span></label>
                   <input type="text" class="cv-input" id="school" name="school" placeholder="Tên trường học">
                 </div>
-                <div class="field">
+                <div class="field" data-advanced-education>
                   <label class="label" for="major">Chuyên ngành <span class="edu-required">*</span></label>
                   <input type="text" class="cv-input" id="major" name="major" placeholder="Chuyên ngành học">
                 </div>
-                <div class="field">
+                <div class="field" data-advanced-education>
                   <label class="label">Xếp loại tốt nghiệp <span class="edu-required">*</span></label>
                   <div class="select-host" data-select="classification" data-placeholder="Chọn xếp loại"></div>
                 </div>
@@ -310,10 +326,10 @@
 <script src="js/provinces.js?rev=mobile-touch"></script>
 <script src="assets/template/art-data.js"></script>
 <script src="js/filename.js?rev=mobile-touch"></script>
-<script src="js/image-export.js?rev=mobile-touch"></script>
+<script src="js/image-export.js?rev=education-school-required"></script>
 <script src="js/draft.js?rev=mobile-touch"></script>
 
-<script src="js/app.js?rev=mobile-touch"></script>
+<script src="js/app.js?rev=education-school-required"></script>
 <script src="js/layout.js?rev=mobile-touch"></script>
 </body>
 </html>

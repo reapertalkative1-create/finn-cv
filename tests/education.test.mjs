@@ -1,0 +1,31 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('Education native picker contains every grade 1/12–12/12 plus college and university; data and HTML agree',()=>{
+ const window={};vm.runInNewContext(read('public/js/data.js'),{window});
+ const html=read('public/index.html'),app=read('public/js/app.js');
+ const select=html.match(/<select[^>]*id="degree"[^>]*>[\s\S]*?<\/select>/)[0];
+ const options=[...select.matchAll(/<option value="([^"]*)">/g)].map(m=>m[1]);
+ assert.deepEqual(options,['','Đại học','Cao đẳng',...Array.from({length:12},(_,i)=>`${12-i}/12`)]);
+ assert.deepEqual(options.slice(1),Array.from(window.APP_DATA.degrees));
+ assert.match(app,/degreeInput\.addEventListener\("change", \(\) => \{ syncEducation\(\); scheduleSync\(\); \}\)/);
+ assert.match(app,/function advancedEducation\(\) \{ return \["Đại học", "Cao đẳng"\]\.includes\(selects.degree.value\); \}/);
+ assert.match(app,/selects.degree.setValue\(degree\)/);
+});
+test('Canvas shows each education grade and school type and suppresses university-only fields',()=>{
+ const painted=[]; const ctx=new Proxy({font:'20px Arial',measureText(t){return {width:String(t).length*10};},fillText(t){painted.push(String(t));},createLinearGradient(){return {addColorStop(){}};}},{get(o,k){return k in o?o[k]:()=>{};}});
+ const canvas={width:0,height:0,getContext:()=>ctx},window={};
+ vm.runInNewContext(read('public/js/image-export.js'),{window,document:{createElement:()=>canvas},Intl,Promise});
+ for(let i=1;i<=12;i++){painted.length=0; const degree=`${i}/12`;window.FinnieImageCV.render(canvas,{values:{degree,school:'Trường Demo',major:'HIDE-MAJOR',classification:'HIDE-CLASS',fromYear:'2018',toYear:'2022'},experiences:[],languages:[]},null,1);assert.ok(painted.includes(degree),degree);assert.ok(painted.includes('Trường Demo'));assert.ok(painted.includes((i<=5?'TRƯỜNG TIỂU HỌC':i<=9?'TRƯỜNG THCS':'TRƯỜNG THPT')+':'));assert.doesNotMatch(painted.join(' '),/HIDE-/);}
+});
+
+test('All education grades require a school and the degree itself is mandatory',()=>{
+ const html=read('public/index.html'),app=read('public/js/app.js');
+ assert.match(html,/<select[^>]*id="degree"[^>]*required/);
+ assert.match(app,/school.required = !!schoolType; school.disabled = !schoolType;/);
+ assert.match(app,/if \(!v.degree\) fail\(degreeInput,/);
+ assert.match(app,/else if \(!v.school\) fail\(/);
+ assert.match(app,/school: selects.degree.value \? val\("school"\) : ""/);
+});

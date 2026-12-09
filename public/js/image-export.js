@@ -24,6 +24,13 @@
   const art={};
   const artReady=Promise.all(Object.entries(artData).map(([name,url])=>{const i=new Image();art[name]=i;i.src=url;return readyImage(i).catch(()=>null);}));
   const fontsReady=Promise.all([textReady.catch(()=>null),artReady]);
+  function schoolLabel(degree){
+    if (['Đại học','Cao đẳng'].includes(degree)) return 'Trường học';
+    const match=/^([1-9]|1[0-2])\/12$/.exec(degree);
+    if(!match) return '';
+    const grade=Number(match[1]);
+    return grade<=5?'Trường tiểu học':grade<=9?'Trường THCS':'Trường THPT';
+  }
   function render(canvas, model, avatar, scale=1, measureOnly=false) {
     const c = canvas.getContext('2d');
     if (!c) throw new Error('Trình duyệt không hỗ trợ vẽ CV hoặc thiếu bộ nhớ.');
@@ -48,7 +55,9 @@
     });
     const personal=rows([['HỌ VÀ TÊN',upper(v.fullname)||'HỌ VÀ TÊN'],['NGÀY SINH',v.birthdate||'—'],['GIỚI TÍNH',v.gender],['QUỐC TỊCH',v.country||'—'],['DÂN TỘC',v.folk],['SỐ ĐIỆN THOẠI',s(v.phone)||'—'],[s(v.email).startsWith('@')?'TELEGRAM':'EMAIL',s(v.email)],['ĐỊA CHỈ',v.address||'—']], 304);
     const eduData=[['TRÌNH ĐỘ HỌC VẤN',v.degree||'—']];
-    if (['Đại học','Cao đẳng'].includes(v.degree)) eduData.push(['TRƯỜNG HỌC',v.school],['THỜI GIAN',[v.fromYear,v.toYear].filter(Boolean).join(' – ')],['CHUYÊN NGÀNH',v.major],['XẾP LOẠI TỐT NGHIỆP',v.classification]);
+    const schoolType=schoolLabel(v.degree);
+    if(schoolType) eduData.push([upper(schoolType),v.school]);
+    if (['Đại học','Cao đẳng'].includes(v.degree)) eduData.push(['THỜI GIAN',[v.fromYear,v.toYear].filter(Boolean).join(' – ')],['CHUYÊN NGÀNH',v.major],['XẾP LOẠI TỐT NGHIỆP',v.classification]);
     const edu=eduData.filter(r=>s(r[1])).map(([label,value])=>({label,lines:wrap(value,428,21,800)}));
     const eduRows=[];for(let i=0;i<edu.length;i+=2){const pair=edu.slice(i,i+2);eduRows.push({pair,h:Math.max(65,...pair.map(x=>34+x.lines.length*25))});}
     const heightRows = a => 43+a.reduce((n,r)=>n+r.h+3,0)+12;
@@ -135,7 +144,7 @@
     // Crown slightly enlarged to better match the portrait frame proportion while keeping the same overlap.
     drawArt('crown',px-4,py-31,80,70);
     if(!drawArt('mascot',3,py+photoH-137,220,146))mascot(29,py+photoH-82,.73);
-    const icons={'HỌ VÀ TÊN':'person','NGÀY SINH':'calendar','GIỚI TÍNH':'person','QUỐC TỊCH':'globe','DÂN TỘC':'globe','SỐ ĐIỆN THOẠI':'phone','ĐỊA CHỈ':'pin','TRÌNH ĐỘ HỌC VẤN':'book','TRƯỜNG HỌC':'school','CHUYÊN NGÀNH':'book','XẾP LOẠI TỐT NGHIỆP':'book','THỜI GIAN':'calendar','EMAIL':'person','TELEGRAM':'person'};
+    const icons={'HỌ VÀ TÊN':'person','NGÀY SINH':'calendar','GIỚI TÍNH':'person','QUỐC TỊCH':'globe','DÂN TỘC':'globe','SỐ ĐIỆN THOẠI':'phone','ĐỊA CHỈ':'pin','TRÌNH ĐỘ HỌC VẤN':'book','TRƯỜNG HỌC':'school','TRƯỜNG TIỂU HỌC':'school','TRƯỜNG THCS':'school','TRƯỜNG THPT':'school','CHUYÊN NGÀNH':'book','XẾP LOẠI TỐT NGHIỆP':'book','THỜI GIAN':'calendar','EMAIL':'person','TELEGRAM':'person'};
     function infoBlock(a,y,h){const x=374,w=623;panel(x,y,w,h);if(!drawArt('personal',x+4,y-14,360,56))pill('THÔNG TIN ỨNG VIÊN',x+12,y+2,360,42);let yy=y+43;
       const pad=a.length?Math.max(0,(h-heightRows(a))/a.length):0;
       for(const row of a){const rh=row.h+pad;rr(x+19,yy,w-38,rh,16,gradient(x,yy,0,rh,[[0,'#fbfeff'],[1,'#d6edff']]),'#a5d4f4',1,3);drawArt(icons[row.k]||'person',x+28,yy+(rh-28)/2,28,28);lines(row.labelLines,x+63,yy+rh/2-(row.labelLines.length-1)*10.5,21,18,900,'#0d2350');lines(row.lines,x+269,yy+rh/2-(row.lines.length-1)*12,24,20,800,'#101c45');yy+=rh+3;}
@@ -258,5 +267,5 @@
     finally {out.width=1;out.height=1;}
     return blob;
   }
-  window.FinnieImageCV={render,createBlob,maskedModel,filename,measure,fits,fontsReady,readyImage};
+  window.FinnieImageCV={schoolLabel,render,createBlob,maskedModel,filename,measure,fits,fontsReady,readyImage};
 })();

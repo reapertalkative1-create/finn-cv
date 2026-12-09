@@ -784,7 +784,7 @@
   function getFormValues() {
     const val = id => { const el = $("#" + id); return el ? el.value.trim() : ""; };
     const genderEl = $('input[name="gender"]:checked');
-    const parts = [val("street"), selects.ward.value, selects.district.value, selects.city.value].filter(Boolean);
+    const parts = [selects.ward.value, selects.district.value, selects.city.value].filter(Boolean);
     return {
       fullname: val("fullname"),
       position: selects.position.value,
@@ -910,7 +910,7 @@
   }
 
   /* Device-local draft, explicit reset, export preflight. */
-  const draftFields = ["fullname","birthdate","phone","email","street","addressOverride","school","major","additionalSkills"];
+  const draftFields = ["fullname","birthdate","phone","email","addressOverride","school","major","additionalSkills"];
   function snapshot() {
     return {version:4, fields:Object.fromEntries(draftFields.map(k => [k,$("#"+k).value])),
       selects:Object.fromEntries(Object.keys(selects).map(k => [k,selects[k].value])),

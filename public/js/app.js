@@ -909,7 +909,7 @@
     return true;
   }
 
-  /* V4: encrypted draft, explicit reset, export preflight. */
+  /* Device-local draft, explicit reset, export preflight. */
   const draftFields = ["fullname","birthdate","phone","email","street","addressOverride","school","major","additionalSkills"];
   function snapshot() {
     return {version:4, fields:Object.fromEntries(draftFields.map(k => [k,$("#"+k).value])),
@@ -920,23 +920,10 @@
   function updateDraftStatus() {
     const status=window.FinnieDraft.status();
     $("#restoreDraftBtn").disabled=draftBusy||(!status.exists&&!status.legacy);
-    $("#clearDraftBtn").disabled=draftBusy||(!status.exists&&!status.legacy&&status.available);
+    $("#clearDraftBtn").disabled=draftBusy||(!status.exists&&!status.legacy&&!status.protectedOld&&status.available);
     $("#saveDraftBtn").disabled=draftBusy;
     $("#newCvBtn").disabled=draftBusy||exporting;
-    $("#draftStatus").textContent=!status.available?"Không đọc được kho lưu trữ. Có thể thử xóa bản nháp.":status.exists?"Bản nháp mã hóa · Hết hạn: "+new Date(status.expires).toLocaleString("vi-VN"):status.legacy?"Có bản nháp cũ chưa mã hóa. Khôi phục rồi lưu lại bằng mật khẩu hoặc xóa.":"Chưa có bản nháp còn hạn.";
-  }
-  function askPassword(saving) {
-    const dialog=$("#draftDialog"),input=$("#draftPassword"),repeat=$("#draftConfirm"),form=dialog.querySelector("form");
-    input.value=repeat.value=""; $("#draftDialogError").textContent=""; dialog.returnValue="";
-    $("#draftDialogTitle").textContent=saving?"Mã hóa bản nháp":"Mở bản nháp";
-    $("#draftDialogNote").textContent=saving?"Dùng mật khẩu mạnh, ít nhất 12 ký tự. Không thể lấy lại nếu quên.":"Nhập mật khẩu đã dùng khi lưu bản nháp.";
-    repeat.hidden=$("#draftConfirmLabel").hidden=!saving; repeat.required=saving;
-    return new Promise(resolve=>{
-      const submit=e=>{e.preventDefault();if(saving&&(input.value.length<12||input.value!==repeat.value)){ $("#draftDialogError").textContent="Mật khẩu cần ít nhất 12 ký tự và nhập lại phải khớp.";return;}dialog.close("ok");};
-      const cancel=()=>dialog.close("cancel");
-      const close=()=>{const password=dialog.returnValue==="ok"?input.value:null;input.value=repeat.value="";form.removeEventListener("submit",submit);$("#draftCancel").removeEventListener("click",cancel);resolve(password);};
-      form.addEventListener("submit",submit);$("#draftCancel").addEventListener("click",cancel);dialog.addEventListener("close",close,{once:true});dialog.showModal();input.focus();
-    });
+    $("#draftStatus").textContent=!status.available?"Không đọc được kho lưu trữ. Có thể thử xóa bản nháp.":status.exists?"Đã lưu bản nháp · Hết hạn: "+new Date(status.expires).toLocaleString("vi-VN"):status.legacy?"Có bản nháp cũ. Bạn có thể khôi phục.":status.protectedOld?"Bản nháp cũ được mã hóa bằng mật khẩu. Cần dùng phiên bản cũ để mở, hoặc lưu bản nháp mới.":"Chưa có bản nháp còn hạn.";
   }
   function clearValidation(){ $$(".validation-error",$("#cvForm")).forEach(el=>el.remove()); $$('#cvForm [aria-invalid="true"]').forEach(el=>{el.removeAttribute("aria-invalid");if((el.getAttribute("aria-describedby")||"").startsWith("validation-"))el.removeAttribute("aria-describedby");}); }
   function applySnapshot(raw) {
@@ -967,17 +954,15 @@
   async function withDraft(task){if(draftBusy||exporting)return;draftBusy=true;updateDraftStatus();$("#submitBtn").disabled=true;try{await task();}catch(err){toast(err.message||"Không xử lý được bản nháp.");}finally{draftBusy=false;$("#submitBtn").disabled=false;updateDraftStatus();}}
   $("#saveDraftBtn").addEventListener("click",()=>withDraft(async()=>{
     if(avatarBusy){toast("Ảnh đang xử lý.");return;}
-    if(!await window.FinnieDialog.confirm({"title":"Lưu bản nháp","message":"Lưu hồ sơ mã hóa trên thiết bị này? Bản nháp trước đó sẽ bị thay thế.","acceptText":"Tiếp tục lưu","tone":"info","icon":"save"}))return;
-    const password=await askPassword(true);if(password===null)return;
-    await window.FinnieDraft.save(snapshot(),password);toast("Đã lưu bản nháp mã hóa trong 24 giờ.");
+    await window.FinnieDraft.save(snapshot());toast("Đã lưu bản nháp trong 24 giờ.");
   }));
   $("#restoreDraftBtn").addEventListener("click",()=>withDraft(async()=>{
     if(!await window.FinnieDialog.confirm({"title":"Khôi phục bản nháp","message":"Khôi phục bản nháp sẽ thay thế nội dung đang nhập. Tiếp tục?","acceptText":"Khôi phục","tone":"warning"}))return;
     const status=window.FinnieDraft.status();let raw;
-    if(status.exists){const password=await askPassword(false);if(password===null)return;raw=await window.FinnieDraft.restore(password);}
-    else if(status.legacy){if(!await window.FinnieDialog.confirm({"title":"Bản nháp chưa mã hóa","message":"Bản nháp cũ chưa mã hóa. Sau khi khôi phục, hãy lưu lại bằng mật khẩu hoặc xóa bản nháp cũ.","acceptText":"Tiếp tục khôi phục","tone":"warning"}))return;raw=window.FinnieDraft.restoreLegacy();}
+    if(status.exists)raw=await window.FinnieDraft.restore();
+    else if(status.legacy)raw=window.FinnieDraft.restoreLegacy();
     else throw new Error("Không còn bản nháp.");
-    const compatible = applySnapshot(raw);toast(compatible ? "Đã khôi phục. Chế độ ẩn thông tin được bật." : "Đã khôi phục; trình độ học vấn cũ không khớp danh sách. Hãy chọn và nhập lại học vấn.");
+    const compatible = applySnapshot(raw);toast(compatible ? "Đã khôi phục bản nháp." : "Đã khôi phục; trình độ học vấn cũ không khớp danh sách. Hãy chọn và nhập lại học vấn.");
   }));
   $("#clearDraftBtn").addEventListener("click",()=>withDraft(async()=>{if(!await window.FinnieDialog.confirm({"title":"Xóa bản nháp","message":"Xóa toàn bộ bản nháp trên trình duyệt? Nội dung đang nhập không đổi.","acceptText":"Xóa bản nháp","tone":"danger"}))return;window.FinnieDraft.clear();toast("Đã xóa bản nháp.");}));
   $("#newCvBtn").addEventListener("click",async()=>{

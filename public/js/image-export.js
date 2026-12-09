@@ -254,7 +254,7 @@
     const v={...model.values,introducer:"FINNIE"};
     delete v.identify; delete v.martialStatus;
     if(v.email)v.email=(v.email.startsWith('@')?'@':'')+'••••••••';
-    if(mode==='public'&&v.phone)v.phone='••••••••';
+    if(v.phone)v.phone='••••••••';
     return {...model,values:v};
   }
   async function createBlob(model,avatar,type='png',scale=1,quality=.94){

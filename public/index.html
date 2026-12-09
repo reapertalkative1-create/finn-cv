@@ -74,7 +74,7 @@
       <div class="panel-inner">
         <form class="form" id="cvForm" novalidate autocomplete="off">
 <details class="draft-menu"><summary>Bản nháp trên thiết bị <span>Tuỳ chọn</span></summary>
-            <div class="cv-card-body"><p class="draft-note">Chỉ lưu khi bạn yêu cầu. Bản nháp được mã hóa bằng mật khẩu, hết hạn sau 24 giờ (dọn khi mở lại công cụ). Không thể khôi phục mật khẩu.</p>
+            <div class="cv-card-body"><p class="draft-note">Lưu trực tiếp trên trình duyệt này trong 24 giờ, không cần mật khẩu. Không nên lưu trên thiết bị dùng chung.</p>
               <p id="draftStatus" class="draft-note" role="status"></p><div class="draft-actions"><button type="button" class="btn-outline" id="saveDraftBtn">Lưu bản nháp</button><button type="button" class="btn-outline" id="restoreDraftBtn">Khôi phục</button><button type="button" class="btn-ghost-danger" id="clearDraftBtn">Xoá bản nháp</button></div>
             </div></details>
 <section class="editor-step" id="step-0" role="tabpanel" aria-labelledby="tab-0"><div class="cv-card">
@@ -317,7 +317,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<dialog id="draftDialog" class="draft-dialog" aria-labelledby="draftDialogTitle"><form method="dialog"><h2 id="draftDialogTitle">Mật khẩu bản nháp</h2><p id="draftDialogNote" class="draft-note"></p><label for="draftPassword">Mật khẩu</label><input id="draftPassword" class="cv-input" type="password" autocomplete="off" required><label id="draftConfirmLabel" for="draftConfirm">Nhập lại mật khẩu</label><input id="draftConfirm" class="cv-input" type="password" autocomplete="off"><p id="draftDialogError" role="alert" class="validation-error"></p><div class="draft-actions"><button class="btn-outline" type="button" id="draftCancel">Hủy</button><button class="btn-outline" type="submit" value="ok">Tiếp tục</button></div></form></dialog>
+
 <dialog id="exportResult" class="v5-result"><div class="v5-result-head"><div><h2>CV đã xuất thành công</h2><p id="savedRecord" class="draft-note"></p></div><form method="dialog"><button class="btn-outline">Đóng</button></form></div><p class="v5-notice">Ảnh bên dưới đã che Email/Telegram và số điện thoại.</p><img id="publicImage" alt="Ảnh CV đã che thông tin"><a id="publicDownload" class="btn-export-sm">Tải ảnh chia sẻ</a><p class="mobile-save-help">Nếu điện thoại không tải được, nhấn giữ ảnh phía trên để lưu ảnh vào máy.</p>
 </dialog>
 
@@ -326,10 +326,10 @@
 <script src="js/provinces.js?rev=mobile-touch"></script>
 <script src="assets/template/art-data.js"></script>
 <script src="js/filename.js?rev=mobile-touch"></script>
-<script src="js/image-export.js?rev=school-visible-fix"></script>
-<script src="js/draft.js?rev=mobile-touch"></script>
+<script src="js/image-export.js?rev=mask-admin-phone"></script>
+<script src="js/draft.js?rev=one-click-draft"></script>
 
-<script src="js/app.js?rev=school-visible-fix"></script>
+<script src="js/app.js?rev=one-click-draft"></script>
 <script src="js/layout.js?rev=mobile-touch"></script>
 </body>
 </html>

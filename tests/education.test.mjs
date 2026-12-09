@@ -24,8 +24,19 @@ test('Canvas shows each education grade and school type and suppresses universit
 test('All education grades require a school and the degree itself is mandatory',()=>{
  const html=read('public/index.html'),app=read('public/js/app.js');
  assert.match(html,/<select[^>]*id="degree"[^>]*required/);
- assert.match(app,/school.required = !!schoolType; school.disabled = !schoolType;/);
+ assert.match(app,/school.required = true; school.disabled = false;/);
  assert.match(app,/if \(!v.degree\) fail\(degreeInput,/);
  assert.match(app,/else if \(!v.school\) fail\(/);
  assert.match(app,/school: selects.degree.value \? val\("school"\) : ""/);
+});
+
+test('School field is visible and required in initial HTML, even before app initialization',()=>{
+ const html=read('public/index.html'),app=read('public/js/app.js');
+ assert.match(html,/<div class="education-details" id="educationDetails">/);
+ assert.match(html,/<input[^>]*id="school"[^>]*required/);
+ assert.doesNotMatch(html,/<input[^>]*id="school"[^>]*disabled/);
+ assert.equal([...html.matchAll(/data-advanced-education hidden>/g)].length,3);
+ assert.match(app,/group.hidden = false;/);
+ assert.match(app,/degreeInput.addEventListener\("input"/);
+ assert.doesNotMatch(app,/window.FinnieImageCV.schoolLabel/);
 });

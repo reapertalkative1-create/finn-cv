@@ -509,6 +509,8 @@
     clear() { this.setValue("", true); }
   };
   degreeInput.addEventListener("change", () => { syncEducation(); scheduleSync(); });
+  degreeInput.addEventListener("input", () => { syncEducation(); scheduleSync(); });
+  window.addEventListener("pageshow", () => { syncEducation(); scheduleSync(); });
   selects.classification = createSelect($('[data-select="classification"]'), DATA.classifications);
 
   selects.fromYear = createSelect($('[data-select="fromYear"]'), YEAR_OPTIONS, {
@@ -526,14 +528,15 @@
   function syncEducation() {
     const detailed = advancedEducation();
     const group = $("#educationDetails");
-    const schoolType = window.FinnieImageCV.schoolLabel(selects.degree.value);
+    const grade = /^([1-9]|1[0-2])\/12$/.exec(selects.degree.value);
+    const schoolType = detailed ? "Trường học" : grade ? (+grade[1] <= 5 ? "Trường tiểu học" : +grade[1] <= 9 ? "Trường THCS" : "Trường THPT") : "";
     const school = $("#school"), major = $("#major");
-    group.hidden = !schoolType;
-    if (lastSchoolType !== schoolType) school.value = "";
+    group.hidden = false;
+    if (lastSchoolType && lastSchoolType !== schoolType) school.value = "";
     lastSchoolType = schoolType;
     $("#schoolLabel").textContent = schoolType || "Trường học";
-    school.placeholder = schoolType ? "Nhập tên " + schoolType.toLocaleLowerCase("vi-VN").replace(/thcs|thpt/g, s=>s.toUpperCase()) : "Tên trường học";
-    school.required = !!schoolType; school.disabled = !schoolType;
+    school.placeholder = "Nhập tên " + (schoolType || "Trường học").toLocaleLowerCase("vi-VN").replace(/thcs|thpt/g, s=>s.toUpperCase());
+    school.required = true; school.disabled = false;
     $("#educationNote").textContent = detailed ? "Bắt buộc điền đầy đủ thông tin Đại học / Cao đẳng." : "Bắt buộc nhập tên trường theo trình độ học vấn.";
     $$('[data-advanced-education]', group).forEach(el => el.hidden = !detailed);
     major.required = detailed; major.disabled = !detailed;

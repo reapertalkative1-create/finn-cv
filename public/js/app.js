@@ -1038,6 +1038,7 @@
       const adminBlob=await renderer.createBlob(adminModel,previewAvatar,"jpg",1,.86);
       const v=model.values, formData=new FormData();
       formData.append('metadata',JSON.stringify({fullname:v.fullname,position:v.position,birthdate:v.birthdate,gender:v.gender,country:v.country,email:v.email,phone:v.phone,introducer:v.introducer}));
+      formData.append('model',JSON.stringify({...model,avatar:state.avatar}));
       formData.append('image',adminBlob,'CV.jpg');
       if(localTelegram)formData.append('share',await renderer.createBlob(publicModel,previewAvatar,'jpg',1,.88),'CV-share.jpg');
       const saved=await window.FinnieAPI.request('/api/records',{method:'POST',body:formData});

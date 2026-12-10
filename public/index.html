@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="cv-editor-page">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,7 +27,7 @@
     --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   }
 </style>
-<link rel="stylesheet" href="css/style.css?rev=uppercase-name-position">
+<link rel="stylesheet" href="css/style.css?rev=mobile-export-dock">
 <link rel="stylesheet" href="css/dialog.css?rev=mobile-touch"></head>
 <body class="cv-editor bg-slate-100 text-slate-700 antialiased">
 
@@ -266,7 +266,7 @@
       </div>
 
       <div class="submit-bar">
-        <div class="image-export-options"><label for="imageFormat">Định dạng</label><select id="imageFormat" aria-label="Định dạng ảnh"><option value="png">PNG · Sắc nét</option><option value="jpg">JPG · Nhẹ</option></select><label for="imageScale">Độ phân giải</label><select id="imageScale" aria-label="Độ phân giải"><option value="1">1024 px</option><option value="2" selected>2048 px · HD</option><option value="4">4096 px · 4K</option></select></div><p id="exportHint" class="export-hint" role="status"></p><p class="export-hint">Khi xuất ảnh, thông tin hồ sơ sẽ được gửi và lưu vào kho tuyển dụng FINNIE HR. Chỉ gửi dữ liệu bạn được phép cung cấp.</p><div class="submit-bar-inner">
+        <div class="image-export-options"><label for="imageFormat">Định dạng</label><select id="imageFormat" aria-label="Định dạng ảnh"><option value="png">PNG · Sắc nét</option><option value="jpg">JPG · Nhẹ</option></select><label for="imageScale">Độ phân giải</label><select id="imageScale" aria-label="Độ phân giải"><option value="1">1024 px</option><option value="2" selected>2048 px · HD</option><option value="4">4096 px · 4K</option></select></div><p id="exportHint" class="export-hint" role="status"></p><p class="export-hint export-disclosure"><span class="export-disclosure-full">Khi xuất ảnh, thông tin hồ sơ sẽ được gửi và lưu vào kho tuyển dụng FINNIE HR. Chỉ gửi dữ liệu bạn được phép cung cấp.</span><span class="export-disclosure-short">Xuất ảnh sẽ lưu hồ sơ tại FINNIE HR. Chỉ gửi dữ liệu được phép.</span></p><div class="submit-bar-inner">
           <div class="step-controls"><button type="button" class="step-prev" id="prevStepBtn" disabled>‹ Quay lại</button><button type="button" class="step-next" id="nextStepBtn">Tiếp theo ›</button></div>
           <button class="btn-export" type="button" id="submitBtn">
             <svg class="ico"><use href="#i-download"></use></svg>
@@ -327,6 +327,6 @@
 
 <script src="js/portrait.js?rev=original-photo"></script>
 <script src="js/app.js?rev=original-photo"></script>
-<script src="js/layout.js?rev=mobile-touch"></script>
+<script src="js/layout.js?rev=mobile-export-dock"></script>
 </body>
 </html>

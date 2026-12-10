@@ -777,3 +777,34 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 /* Uppercase visual feedback during IME composition; JS normalizes committed text. */
 #fullname, #position { text-transform: uppercase; }
 #fullname::placeholder, #position::placeholder { text-transform: none; }
+
+/* Mobile export dock: persistent controls, no change to desktop layout. */
+.export-disclosure-short{display:none}
+@media screen and (max-width:1023px){
+  html.cv-editor-page{scroll-padding-top:76px;scroll-padding-bottom:calc(var(--mobile-export-space, 170px) + 12px)}
+  body.cv-editor{padding-bottom:var(--mobile-export-space, 170px)}
+  .cv-editor .submit-bar{
+    position:fixed;left:50%;right:auto;bottom:calc(6px + env(safe-area-inset-bottom, 0px));
+    transform:translateX(-50%);width:calc(100% - 16px);max-width:736px;z-index:35;
+    margin:0;padding:7px 9px;background:#fff;border:1px solid #c6dfee;border-radius:12px;
+    box-shadow:0 -3px 18px #164b7624;backdrop-filter:none;
+  }
+  .cv-editor .image-export-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0}
+  .cv-editor .image-export-options label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .cv-editor .image-export-options select{width:100%;min-width:0;min-height:38px;padding:5px 8px;font-size:16px;font-weight:800}
+  .cv-editor .export-hint{margin:3px 0;font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+  .cv-editor .export-disclosure-full{display:none}
+  .cv-editor .export-disclosure-short{display:inline}
+  .cv-editor .submit-bar-inner{gap:6px;margin-top:5px}
+  .cv-editor .step-controls{gap:5px;min-width:0}
+  .cv-editor .step-controls button,.cv-editor .submit-bar .btn-export{min-height:44px;font-size:12px;padding:6px 8px;white-space:nowrap}
+  .cv-editor .submit-bar .btn-export{flex:1;justify-content:center;max-width:190px;min-width:0}
+  .cv-editor .toast{bottom:calc(var(--mobile-export-space, 170px) + 8px)}
+  /* Keep the dock available when the mobile CV preview is selected. */
+  .cv-editor .splitter[data-mobile-view="preview"]>.panel-left{display:contents}
+  .cv-editor .splitter[data-mobile-view="preview"]>.panel-left>:not(.submit-bar){display:none}
+}
+@media screen and (max-width:340px){
+  .cv-editor .submit-bar{padding:6px}
+  .cv-editor .step-controls button,.cv-editor .submit-bar .btn-export{font-size:11px;padding:5px 6px}
+}

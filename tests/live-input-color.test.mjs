@@ -17,5 +17,5 @@ test('Live colour uses every input event, clears on empty, and is independent of
  assert.match(app,/addEventListener\("input", \(e\) => \{\s*if \(e.target.matches\(liveInputs\)\) refreshInputColour\(e.target\)/);
  assert.match(app,/function sync\(\) \{\s*refreshInputColours\(\)/);
  assert.match(css,/\.cv-input\.has-content/);assert.match(css,/\[aria-invalid="true"\].*outline: 2px solid #dc2626/);
- assert.match(html,/style\.css\?rev=uppercase-name-position/);
+ assert.match(html,/style\.css\?rev=mobile-export-dock/);
 });

@@ -57,5 +57,20 @@
     window.dispatchEvent(new Event('resize'));
     window.dispatchEvent(new Event('cv-view-changed'));
   });
+  // Reserve the exact dock height, including wrapped warnings and safe-area inset.
+  const dock = document.querySelector('.submit-bar');
+  const mobileDock = window.matchMedia('(max-width:1023px)');
+  function measureDock() {
+    const root = document.documentElement;
+    if (!mobileDock.matches || !dock) { root.style.removeProperty('--mobile-export-space'); return; }
+    const height = dock.getBoundingClientRect().height;
+    const bottom = parseFloat(getComputedStyle(dock).bottom) || 0;
+    if (height > 0) root.style.setProperty('--mobile-export-space', `${Math.ceil(height + bottom + 8)}px`);
+  }
+  window.addEventListener('resize', measureDock);
+  window.addEventListener('cv-view-changed', measureDock);
+  if (dock && typeof ResizeObserver !== 'undefined') new ResizeObserver(measureDock).observe(dock);
+  else if (dock && typeof MutationObserver !== 'undefined') new MutationObserver(measureDock).observe(dock,{childList:true,subtree:true,characterData:true});
   showStep(0);
+  measureDock();
 })();

@@ -23,7 +23,7 @@ test('Mobile UI: touch-friendly date selection, deferred preview and refreshed s
  assert.match(app,/if \(touchLayout\(\)\) wrap\.classList\.remove\("open"\)/);
  assert.match(app,/if \(previewHidden\(\)\) measuredHeight=renderer\.measure\(model\)\.height/);
  assert.match(layout,/cv-view-changed/);
- assert.match(html,/js\/app\.js\?rev=uppercase-name-position/);
+ assert.match(html,/js\/app\.js\?rev=address-select-only/);
  assert.match(html,/js\/image-export\.js\?rev=mask-admin-phone/);
  assert.match(html,/mobile-save-help/);
  for(const name of ['index.html','admin.html','login.html'])assert.match(read('public/'+name),/js\/dialog\.js\?rev=mobile-touch/);

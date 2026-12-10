@@ -804,7 +804,7 @@
       folk: selects.folk.value,
       phone: val("phone"),
       email: val("email"),
-      address: val("addressOverride") || parts.join(", "),
+      address: parts.join(", "),
       additionalSkills: val("additionalSkills").slice(0,700),
       degree: selects.degree.value,
       fromYear: advancedEducation() ? selects.fromYear.value : "",
@@ -934,7 +934,7 @@
   }
 
   /* Device-local draft, explicit reset, export preflight. */
-  const draftFields = ["fullname","birthdate","phone","email","addressOverride","school","major","additionalSkills"];
+  const draftFields = ["fullname","birthdate","phone","email","school","major","additionalSkills"];
   function snapshot() {
     return {version:4, fields:Object.fromEntries(draftFields.map(k => [k,k === "fullname" ? uppercaseVN($("#"+k).value) : $("#"+k).value])),
       selects:Object.fromEntries(Object.keys(selects).map(k => [k,selects[k].value])),

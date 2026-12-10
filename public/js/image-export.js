@@ -175,7 +175,7 @@
     y+=expH+12;
     for(const e of extra){const h=76+e.lines.reduce((n,l)=>n+l.length*29+6,0);panel(20,y,984,h);pill(e.title,32,y+8,Math.min(650,960),50);let yy=y+77;for(const l of e.lines){ellipse(47,yy,5,5,'#0875d8');lines(l,65,yy,29,22,700);yy+=l.length*29+6;}y+=h+12;}
     // Always retain the same glossy artwork, regardless of HR name.
-    const hr='HR HỖ TRỢ FINNIE';
+    const hr='HR HỖ TRỢ '+(upper(v.introducer)||'FINNIE');
     const footerArt=drawArt('footer',0,H-224,1024,224);
     if(!footerArt){
       cloud(20,H-32,1.3);cloud(750,H-24,1.5);
@@ -247,11 +247,11 @@
     c.restore();
     return {width:canvas.width,height:canvas.height};
   }
-  function filename(model,ext){return window.FinnieFilename.filename({...model.values,introducer:"FINNIE"},ext);}
+  function filename(model,ext){return window.FinnieFilename.filename(model.values,ext);}
   function measure(model){const canvas=document.createElement('canvas');return render(canvas,model,null,1,true);}
   function fits(height,scale){return [1,2,4].includes(scale)&&height*scale<=16384&&W*height*scale*scale<=32e6;}
   function maskedModel(model, mode='public'){
-    const v={...model.values,introducer:"FINNIE"};
+    const v={...model.values,introducer:mode==='admin'?(upper(model.values.introducer)||'FINNIE'):'FINNIE'};
     delete v.identify; delete v.martialStatus;
     if(v.email)v.email=(v.email.startsWith('@')?'@':'')+'••••••••';
     if(v.phone)v.phone='••••••••';

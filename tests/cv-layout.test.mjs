@@ -23,8 +23,8 @@ test('Canvas rendering: removed legacy fields never appear; education and two ex
  const renderer=window.FinnieImageCV;
  const model={values:{fullname:'NGUYỄN MINH AN',position:'HR',gender:'Nam',birthdate:'15/05/2000',country:'Việt Nam',folk:'Kinh',address:'TP. Hồ Chí Minh',phone:'0900000000',email:'demo@example.invalid',degree:'Đại học',school:'Trường Minh Họa',major:'Kinh doanh',classification:'Giỏi',fromYear:'2018',toYear:'2022',additionalSkills:'Giao tiếp tốt\nLàm việc nhóm',word:'LEGACY-WORD',excel:'LEGACY-EXCEL',introducer:'WRONG-HR',identify:'LEGACY-ID',martialStatus:'LEGACY-MARRIAGE'},hobbies:['LEGACY-HOBBY'],purposes:['LEGACY-PURPOSE'],languages:['Tiếng Anh'],experiences:[{companyName:'CÔNG TY A',positionAgo:'HR',fromMonth:'1',fromYear:'2022',toMonth:'12',toYear:'2023',desPositionAgo:'Mô tả A'},{companyName:'CÔNG TY B',positionAgo:'HR',fromMonth:'1',fromYear:'2024',toMonth:'12',toYear:'2025',desPositionAgo:'Mô tả B'}]};
  const masked=renderer.maskedModel(model);assert.equal(masked.values.identify,undefined);assert.equal(masked.values.martialStatus,undefined);assert.equal(masked.values.introducer,'FINNIE');
- const admin=renderer.maskedModel(model,'admin');assert.equal(admin.values.phone,'••••••••');assert.equal(masked.values.phone,'••••••••');assert.equal(model.values.phone,'0900000000');
- painted.length=0;renderer.render(canvas,admin,null,1);assert.doesNotMatch(painted.join(' '),/0900000000/);assert.ok(painted.join(' ').includes('••••••••'));painted.length=0;
+ const admin=renderer.maskedModel(model,'admin');assert.equal(admin.values.introducer,'WRONG-HR');assert.equal(admin.values.phone,'••••••••');assert.equal(masked.values.phone,'••••••••');assert.equal(model.values.phone,'0900000000');
+ painted.length=0;renderer.render(canvas,admin,null,1);assert.doesNotMatch(painted.join(' '),/0900000000/);assert.ok(painted.join(' ').includes('••••••••'));assert.ok(painted.join('').includes('HRHỖTRỢWRONG-HR'));painted.length=0;
  const measured=renderer.measure(masked);const result=renderer.render(canvas,masked,null,1);
  assert.equal(result.height,measured.height);assert.equal(result.width,1024);
  const output=painted.join(' ');for(const t of ['TRÌNH ĐỘ HỌC VẤN','CÔNG TY A','CÔNG TY B','KỸ NĂNG & NGOẠI NGỮ','Giao tiếp tốt','Làm việc nhóm'])assert.ok(output.includes(t),t);
@@ -33,10 +33,10 @@ test('Canvas rendering: removed legacy fields never appear; education and two ex
  painted.length=0;
  renderer.render(canvas,{...model,values:{...model.values,additionalSkills:'  '},languages:[]},null,1);
  assert.doesNotMatch(painted.join(' '),/KỸ NĂNG & NGOẠI NGỮ|LEGACY-WORD|LEGACY-EXCEL/);
- assert.ok(painted.join('').includes('HRHỖTRỢFINNIE'));
+ assert.ok(painted.join('').includes('HRHỖTRỢWRONG-HR'));
 });
 
-test('Optional free-form skills and locked HR field, including draft restore and image file names',()=>{
+test('Optional free-form skills and locked public HR field, including draft restore and image file names',()=>{
  const html=read('public/index.html'),app=read('public/js/app.js'),renderer=read('public/js/image-export.js');
  const skills=html.match(/<textarea[^>]*id="additionalSkills"[^>]*>/)[0];
  assert.doesNotMatch(skills,/\brequired\b/);
@@ -47,5 +47,5 @@ test('Optional free-form skills and locked HR field, including draft restore and
  assert.match(app,/introducer: "FINNIE"/);
  assert.match(app,/\$\("#introducer"\)\.value = "FINNIE"/);
  assert.match(app,/legacySkills\.join\("\\n"\)/);
- assert.match(renderer,/filename\(\{\.\.\.model\.values,introducer:"FINNIE"\},ext\)/);
+ assert.match(renderer,/filename\(model\.values,ext\)/);
 });

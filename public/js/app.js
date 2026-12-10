@@ -805,6 +805,7 @@
       phone: val("phone"),
       email: val("email"),
       address: parts.join(", "),
+      city: selects.city.value, district: selects.district.value, ward: selects.ward.value,
       additionalSkills: val("additionalSkills").slice(0,700),
       degree: selects.degree.value,
       fromYear: advancedEducation() ? selects.fromYear.value : "",
@@ -1004,7 +1005,7 @@
   }
   $("#imageScale").addEventListener("change",updateExportHint);
   let localTelegram=false;
-  function checkAccess(){return window.FinnieAPI.request('/api/cv/access').then(s=>{ $("#logoutBtn").hidden=s.role==='guest';localTelegram=s.shareUpload===true;return true; }).catch(e=>{toast(e.message);return false;});}
+  function checkAccess(){return window.FinnieAPI.request('/api/cv/access').then(s=>{ if(s.editableModel!==true)throw new Error('Máy chủ chưa cập nhật chức năng chỉnh sửa CV. Hãy tải lại trang sau khi deploy.'); $("#logoutBtn").hidden=s.role==='guest';localTelegram=s.shareUpload===true;return true; }).catch(e=>{toast(e.message);return false;});}
   let accessReady=checkAccess();
   async function doExportImage() {
     if(exporting||draftBusy)return;
@@ -1042,6 +1043,7 @@
       formData.append('image',adminBlob,'CV.jpg');
       if(localTelegram)formData.append('share',await renderer.createBlob(publicModel,previewAvatar,'jpg',1,.88),'CV-share.jpg');
       const saved=await window.FinnieAPI.request('/api/records',{method:'POST',body:formData});
+      if(saved.editable!==true)throw new Error("Máy chủ chưa xác nhận lưu dữ liệu chỉnh sửa. Hãy báo HR kiểm tra phiên bản triển khai; không xuất lại liên tục.");
       const url=URL.createObjectURL(publicBlob),dialog=$("#exportResult"),link=$("#publicDownload"),img=$("#publicImage");
       if(link.dataset.url)URL.revokeObjectURL(link.dataset.url);
       link.dataset.url=url;link.href=url;link.download=renderer.filename(publicModel,type);img.src=url;

@@ -11,7 +11,7 @@ test('CV form: removed fields, four steps, two default experience entries and re
  assert.doesNotMatch(admin,/id="identify"/);
  assert.doesNotMatch(app,/state\.(?:hobbies|purposes)|selects\.martialStatus|v\.identify/);
  assert.match(app,/\$\("#addExpBtn"\)\.addEventListener\("click", addExperience\);\s*addExperience\(\);\s*addExperience\(\);/);
- assert.match(app,/if\(!state\.experiences\.length\)\{addExperience\(\);addExperience\(\);\}/);
+ assert.match(app,/while\(state\.experiences\.length < MIN_EXPERIENCES\) addExperience\(\);/);
  assert.match(app,/Kinh nghiệm '\s*\+\s*\(index \+ 1\)/);
  assert.match(html,/id="step-3"[\s\S]*id="introducer"/);
 });

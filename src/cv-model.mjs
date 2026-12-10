@@ -26,9 +26,10 @@ export function validateModel(input,fail,validBirthdate,{allowHR=false}={}){
  for(const [k,max] of [['fromYear',4],['toYear',4],['major',300],['classification',100]])values[k]=advanced?field(raw.values,k,max,true):'';
  const year=v=>/^\d{4}$/.test(v)&&+v>=1900&&+v<=2100;
  if(advanced&&(!year(values.fromYear)||!year(values.toYear)||+values.toYear<+values.fromYear))bad('Năm học không hợp lệ.');
- if(raw.experiences.length<1||raw.experiences.length>30||raw.languages.length>30)bad('Số lượng kinh nghiệm hoặc ngoại ngữ không hợp lệ.');
+ if(raw.experiences.length<2)bad('Cần điền đầy đủ ít nhất 2 kinh nghiệm làm việc.');
+ if(raw.experiences.length>30||raw.languages.length>30)bad('Số lượng kinh nghiệm hoặc ngoại ngữ không hợp lệ.');
  const month=v=>{const n=Number(String(v).match(/\d+/)?.[0]);return Number.isInteger(n)&&n>=1&&n<=12?n:0;};
- const experiences=raw.experiences.map(x=>{const e={};for(const [k,max] of [['fromMonth',20],['fromYear',4],['toMonth',20],['toYear',4],['companyName',300],['positionAgo',300],['desPositionAgo',4000]])e[k]=field(x,k,max,true);if(!month(e.fromMonth)||!month(e.toMonth)||!year(e.fromYear)||!year(e.toYear)||(+e.fromYear*12+month(e.fromMonth)>+e.toYear*12+month(e.toMonth)))bad('Thời gian kinh nghiệm không hợp lệ.');return e;});
+ const experiences=raw.experiences.map(x=>{const e={};for(const [k,max] of [['fromMonth',20],['fromYear',4],['toMonth',20],['toYear',4],['companyName',300],['positionAgo',300],['desPositionAgo',4000]])e[k]=field(x,k,max,true);if(!e.desPositionAgo.split(/\r?\n/).some(line=>line.replace(/^\s*[-•–—]\s*/, '').trim()))bad('Nhập mô tả công việc cho từng kinh nghiệm.');if(!month(e.fromMonth)||!month(e.toMonth)||!year(e.fromYear)||!year(e.toYear)||(+e.fromYear*12+month(e.fromMonth)>+e.toYear*12+month(e.toMonth)))bad('Thời gian kinh nghiệm không hợp lệ.');return e;});
  const languages=raw.languages.map(v=>field({v},'v',100,true));
  const avatar=field(raw,'avatar',1600000,true);if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar)||!avatar.startsWith('data:image/jpeg;base64,/9j/'))bad('Ảnh chân dung JPG không hợp lệ.');
  const result={values,experiences,languages,avatar};const original=originalPhoto(raw.originalPortrait,bad);if(original)result.originalPortrait=original;if(new TextEncoder().encode(JSON.stringify(result)).length>MAX_MODEL)bad('Dữ liệu CV quá lớn.');return result;

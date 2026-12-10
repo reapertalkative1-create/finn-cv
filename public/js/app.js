@@ -702,8 +702,10 @@
 
   /* ---------------- experience ---------------- */
   const experienceList = $("#experienceList");
+  const MIN_EXPERIENCES = 2, MAX_EXPERIENCES = 30;
 
   function addExperience() {
+    if (state.experiences.length >= MAX_EXPERIENCES) return;
     state.experiences.push({
       id: expSeq++,
       fromMonth: "", fromYear: "",
@@ -778,7 +780,10 @@
         });
       });
 
-      box.querySelector(".btn-trash").addEventListener("click", () => {
+      const remove = box.querySelector(".btn-trash");
+      if (index < MIN_EXPERIENCES) remove.parentElement.remove();
+      else remove.addEventListener("click", () => {
+        if (state.experiences.length <= MIN_EXPERIENCES || state.experiences.findIndex(x => x.id === item.id) < MIN_EXPERIENCES) return;
         state.experiences = state.experiences.filter(x => x.id !== item.id);
         renderExperiences();
         scheduleSync();
@@ -786,6 +791,7 @@
 
       experienceList.appendChild(box);
     });
+    $("#addExpBtn").disabled = state.experiences.length >= MAX_EXPERIENCES;
   }
 
   $("#addExpBtn").addEventListener("click", addExperience);
@@ -918,7 +924,7 @@
       if (!v.classification) fail(field("classification"), "Chọn xếp loại tốt nghiệp.");
       if (v.fromYear && v.toYear && +v.toYear < +v.fromYear) fail(field("toYear"), "Năm kết thúc không được trước năm bắt đầu.");
     }
-    if (!state.experiences.length) fail($("#addExpBtn"), "Thêm ít nhất một kinh nghiệm làm việc.");
+    if (state.experiences.length < MIN_EXPERIENCES) fail($("#addExpBtn"), "Cần điền đầy đủ ít nhất 2 kinh nghiệm làm việc.");
     state.experiences.forEach(e => {
       const box = $('.exp-item[data-id="' + e.id + '"]');
       if (!box) return;
@@ -978,7 +984,8 @@
     avatarGeneration++;avatarBusy=false;avatarInput.value="";
     setAvatar(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(clean(raw.avatar))?raw.avatar:"", raw.originalPortrait);
     clearValidation();closeAllSelects();closeAllDatepickers();
-    if(!state.experiences.length){addExperience();addExperience();}else renderExperiences();flushSync();
+    while(state.experiences.length < MIN_EXPERIENCES) addExperience();
+    renderExperiences();flushSync();
     return !oldDegree || !!degree;
   }
   async function withDraft(task){if(draftBusy||exporting)return;draftBusy=true;updateDraftStatus();$("#submitBtn").disabled=true;try{await task();}catch(err){toast(err.message||"Không xử lý được bản nháp.");}finally{draftBusy=false;$("#submitBtn").disabled=false;updateDraftStatus();}}

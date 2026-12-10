@@ -19,3 +19,11 @@ test('Composition is deferred, deletion allowed, and untouched admin values pres
  bind(el,'education');events.blur();assert.equal(el.value,'nguyễn');events.compositionstart();el.value='nguyễn ';events.input({isComposing:true});assert.equal(el.value,'nguyễn ');events.compositionend();assert.equal(el.value,'Nguyễn ');
  const skills={...el,value:'giao tiếp.',addEventListener(n,fn){events[n]=fn;}};bind(skills,'skills');events.input({inputType:'deleteContentBackward'});assert.equal(skills.value,'giao tiếp.');
 });
+
+test('Description formatting includes bullet lines and punctuation, with matching backend count',async()=>{
+ const {descriptionLength:server}=await import('../src/cv-model.mjs');
+ const client=window.FinnieTextFormat.descriptionLength;
+ for(const [input,expected] of [['tư vấn,quản lý.hỗ trợ.','Tư vấn, quản lý. Hỗ trợ. '],['- hỗ trợ\n- tư vấn,giải đáp.','- Hỗ trợ\n- Tư vấn, giải đáp. '],['chăm sóc,','Chăm sóc, '],['- điểm 8.5','- Điểm 8.5']]){const r=f(input,'description');assert.equal(r.value,expected);assert.equal(r.start,expected.length);}
+ for(const s of ['', '  a  ', 'a'.repeat(149),'a'.repeat(150),'  - \n -  ','a\u0301'.repeat(150)])assert.equal(client(s),server(s));
+ assert.equal(client('a'.repeat(149)+'   '),149);assert.equal(client('a'.repeat(150)),150);assert.equal(client('  - \n -  '),0);assert.equal(client('a\u0301'.repeat(150)),150);
+});

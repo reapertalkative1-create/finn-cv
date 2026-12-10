@@ -10,7 +10,7 @@ test('Mobile export dock preserves controls and reserves scrolling space',()=>{
  assert.match(css,/scroll-padding-bottom:calc\(var\(--mobile-export-space/);
  assert.match(css,/safe-area-inset-bottom/);
  assert.match(js,/new ResizeObserver\(measureDock\)\.observe\(dock\)/);
- assert.match(html,/style\.css\?rev=mobile-export-dock/);
+ assert.match(html,/style\.css\?rev=description-150/);
  assert.match(html,/layout\.js\?rev=mobile-export-dock/);
  assert.match(html,/Xuất ảnh sẽ lưu hồ sơ tại FINNIE HR/);
 });

@@ -24,7 +24,8 @@
     // Preserve existing line breaks, decimal numbers, and consecutive punctuation.
     state=replace(state,/[.,][ \t]+/g,s=>s[0]+' ');
     state=replace(state,/(?<!\d)[.,](?![\s.,!?;:])|(?<=\d)[.,](?![\d\s.,!?;:])/g,(s)=>s+' ');
-    state=replace(state,/(^\s*|[.!?][ \t]+|\n[ \t]*)(\p{L})/gu,(s,prefix,letter)=>prefix+upper(letter));
+    const sentenceStart=mode==='description'?/(^\s*(?:[-•–—][ \t]*)?|[.!?][ \t]+|\n[ \t]*(?:[-•–—][ \t]*)?)(\p{L})/gu:/(^\s*|[.!?][ \t]+|\n[ \t]*)(\p{L})/gu;
+    state=replace(state,sentenceStart,(s,prefix,letter)=>prefix+upper(letter));
     return state;
   }
   // Format only user edits; opening an existing Admin record must not rewrite it.
@@ -42,5 +43,22 @@
     el.addEventListener('compositionend',()=>{composing=false;dirty=true;apply();onFormatted();});
     el.addEventListener('blur',()=>{if(mode==='education'&&dirty&&!composing){apply(true);dirty=false;onFormatted();}});
   }
-  window.FinnieTextFormat={format,bind};
+  const descriptionLength = value => Array.from(String(value??'').normalize('NFC').replace(/^[ \t]*[-•–—][ \t]*/gm,'').replace(/\s+/gu,' ').trim()).length;
+  const MIN_DESCRIPTION=150;
+  let descriptionSeq=0;
+  function bindDescription(el,counter,onFormatted=()=>{}){
+    counter.id='description-count-'+(++descriptionSeq);
+    el.setAttribute('aria-describedby',[el.getAttribute('aria-describedby'),counter.id].filter(Boolean).join(' '));
+    el.setAttribute('autocapitalize','sentences');
+    const update=()=>{
+      const n=descriptionLength(el.value),ok=n>=MIN_DESCRIPTION;
+      counter.textContent=n+'/'+MIN_DESCRIPTION+' ký tự · '+(ok?'Đã đủ yêu cầu':'Còn thiếu '+(MIN_DESCRIPTION-n)+' ký tự');
+      counter.classList.toggle('is-complete',ok);
+      el.setCustomValidity(ok?'':'Mô tả công việc cần ít nhất 150 ký tự.');
+    };
+    bind(el,'description',()=>{update();onFormatted();});
+    el.addEventListener('input',update);
+    update();
+  }
+  window.FinnieTextFormat={format,bind,descriptionLength,MIN_DESCRIPTION,bindDescription};
 })();

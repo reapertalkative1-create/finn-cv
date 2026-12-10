@@ -13,6 +13,7 @@ function originalPhoto(raw,bad){
  const ext=kind==='jpeg'?'jpg':kind,name=raw.name.replace(/[^\p{L}\p{N} ._()-]/gu,'_').replace(/\.[^.]+$/,'').trim().slice(0,150)||'anh-chan-dung';
  return {data:raw.data,name:name+'.'+ext};
 }
+export const descriptionLength = value => Array.from(String(value??'').normalize('NFC').replace(/^[ \t]*[-•–—][ \t]*/gm,'').replace(/\s+/gu,' ').trim()).length;
 export function validateModel(input,fail,validBirthdate,{allowHR=false}={}){
  const bad=message=>{throw fail(400,message);};
  let raw=input;if(typeof raw==='string'){if(new TextEncoder().encode(raw).length>MAX_MODEL)bad('Dữ liệu CV quá lớn.');try{raw=JSON.parse(raw);}catch{bad('Dữ liệu CV không hợp lệ.');}}
@@ -29,7 +30,7 @@ export function validateModel(input,fail,validBirthdate,{allowHR=false}={}){
  if(raw.experiences.length<2)bad('Cần điền đầy đủ ít nhất 2 kinh nghiệm làm việc.');
  if(raw.experiences.length>30||raw.languages.length>30)bad('Số lượng kinh nghiệm hoặc ngoại ngữ không hợp lệ.');
  const month=v=>{const n=Number(String(v).match(/\d+/)?.[0]);return Number.isInteger(n)&&n>=1&&n<=12?n:0;};
- const experiences=raw.experiences.map(x=>{const e={};for(const [k,max] of [['fromMonth',20],['fromYear',4],['toMonth',20],['toYear',4],['companyName',300],['positionAgo',300],['desPositionAgo',4000]])e[k]=field(x,k,max,true);if(!e.desPositionAgo.split(/\r?\n/).some(line=>line.replace(/^\s*[-•–—]\s*/, '').trim()))bad('Nhập mô tả công việc cho từng kinh nghiệm.');if(!month(e.fromMonth)||!month(e.toMonth)||!year(e.fromYear)||!year(e.toYear)||(+e.fromYear*12+month(e.fromMonth)>+e.toYear*12+month(e.toMonth)))bad('Thời gian kinh nghiệm không hợp lệ.');return e;});
+ const experiences=raw.experiences.map((x,i)=>{const e={};for(const [k,max] of [['fromMonth',20],['fromYear',4],['toMonth',20],['toYear',4],['companyName',300],['positionAgo',300],['desPositionAgo',4000]])e[k]=field(x,k,max,true);if(descriptionLength(e.desPositionAgo)<150)bad('Kinh nghiệm '+(i+1)+': mô tả công việc cần ít nhất 150 ký tự.');if(!month(e.fromMonth)||!month(e.toMonth)||!year(e.fromYear)||!year(e.toYear)||(+e.fromYear*12+month(e.fromMonth)>+e.toYear*12+month(e.toMonth)))bad('Thời gian kinh nghiệm không hợp lệ.');return e;});
  const languages=raw.languages.map(v=>field({v},'v',100,true));
  const avatar=field(raw,'avatar',1600000,true);if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar)||!avatar.startsWith('data:image/jpeg;base64,/9j/'))bad('Ảnh chân dung JPG không hợp lệ.');
  const result={values,experiences,languages,avatar};const original=originalPhoto(raw.originalPortrait,bad);if(original)result.originalPortrait=original;if(new TextEncoder().encode(JSON.stringify(result)).length>MAX_MODEL)bad('Dữ liệu CV quá lớn.');return result;

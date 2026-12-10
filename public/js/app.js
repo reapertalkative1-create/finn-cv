@@ -737,7 +737,7 @@
         '<div><label class="label">Vị trí công việc: <span class="edu-required" aria-hidden="true">*</span></label>' +
           '<input type="text" class="cv-input" data-field="positionAgo" required placeholder="Bạn từng làm chức vụ gì?"><p class="err"></p></div>' +
         '<div><label class="label">Mô tả công việc: <span class="edu-required" aria-hidden="true">*</span></label>' +
-          '<textarea class="cv-input" data-field="desPositionAgo" required placeholder="Nhập mô tả công việc; Enter để thêm dòng -"></textarea><p class="err"></p></div>' +
+          '<textarea class="cv-input" data-field="desPositionAgo" required maxlength="4000" placeholder="Mô tả công việc (tối thiểu 150 ký tự); Enter để thêm dòng -"></textarea><small class="description-count"></small><p class="err"></p></div>' +
         '<div><button type="button" class="btn-trash">' +
           '<svg class="ico"><use href="#i-trash"></use></svg> Xoá công ty</button></div>';
 
@@ -755,6 +755,7 @@
         const field = inp.dataset.field;
         inp.value = item[field] || "";
         if (field === "desPositionAgo") {
+          window.FinnieTextFormat.bindDescription(inp,inp.parentElement.querySelector(".description-count"),()=>{item[field]=inp.value;scheduleSync();});
           const insertBulletLine = () => {
             const start = inp.selectionStart, end = inp.selectionEnd;
             const nextLine = inp.value.slice(end).split("\n", 1)[0];
@@ -938,7 +939,7 @@
       if (!e.toYear) fail(slot("toYear"), "Chọn năm kết thúc làm việc.");
       if (!e.companyName.trim()) fail(input("companyName"), "Nhập tên công ty.");
       if (!e.positionAgo.trim()) fail(input("positionAgo"), "Nhập vị trí công việc.");
-      if (!e.desPositionAgo.split(/\r?\n/).some(line => line.replace(/^\s*[-•–—]\s*/, "").trim())) fail(input("desPositionAgo"), "Nhập mô tả công việc.");
+      if (window.FinnieTextFormat.descriptionLength(e.desPositionAgo)<150) fail(input("desPositionAgo"), "Mô tả công việc cần ít nhất 150 ký tự (còn thiếu "+(150-window.FinnieTextFormat.descriptionLength(e.desPositionAgo))+" ký tự).");
       if (e.fromMonth && e.fromYear && e.toMonth && e.toYear && start > end) fail($('[data-slot="toYear"]', box), "Thời gian kết thúc không được trước thời gian bắt đầu.");
     });
     if (errors.length) { toast(errors[0].message); if (typeof window.revealCVField === "function") window.revealCVField(errors[0].el); errors[0].el.focus(); errors[0].el.scrollIntoView({block:"center"}); return false; }

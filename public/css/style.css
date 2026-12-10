@@ -808,3 +808,7 @@ button:disabled { opacity:.55; cursor:not-allowed; }
   .cv-editor .submit-bar{padding:6px}
   .cv-editor .step-controls button,.cv-editor .submit-bar .btn-export{font-size:11px;padding:5px 6px}
 }
+
+/* Live description counter */
+.description-count{display:block;font-size:12px;font-weight:600;line-height:1.45;margin-top:5px;color:#b45309;overflow-wrap:anywhere;}
+.description-count.is-complete{color:#16784a;}

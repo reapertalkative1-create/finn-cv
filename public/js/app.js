@@ -10,7 +10,7 @@
   const state = {
     experiences: [],
     languages: [],
-    avatar: ""
+    avatar: "", originalPortrait: null
   };
   let expSeq = 0;
   let pendingSync = 0;
@@ -614,8 +614,9 @@
   $("#addAvatarBtn").addEventListener("click", openFileDialog);
   $("#changeAvatarBtn").addEventListener("click", openFileDialog);
 
-  function setAvatar(data) {
+  function setAvatar(data, original=null) {
     state.avatar = data || "";
+    state.originalPortrait = state.avatar && window.FinniePortrait.valid(original) ? original : null;
     const addButton = $("#addAvatarBtn");
     if (state.avatar && addButton.getAttribute("aria-invalid") === "true") {
       const errorId = addButton.getAttribute("aria-describedby");
@@ -649,7 +650,8 @@
       canvas.width = Math.max(1, Math.round(sw * scale)); canvas.height = Math.max(1, Math.round(sh * scale));
       const ctx = canvas.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, (w-sw)/2, (h-sh)/2, sw, sh, 0, 0, canvas.width, canvas.height);
-      if (generation === avatarGeneration) { setAvatar(canvas.toDataURL("image/jpeg", 0.9)); return true; }
+      const original = await window.FinniePortrait.read(file);
+      if (generation === avatarGeneration) { setAvatar(canvas.toDataURL("image/jpeg", 0.9), original); return true; }
     } catch (err) { if (generation === avatarGeneration) toast("Không xử lý được ảnh: " + err.message); }
     finally { URL.revokeObjectURL(url); if (generation === avatarGeneration) avatarBusy = false; }
     return false;
@@ -887,6 +889,7 @@
     const v = getFormValues();
     const field = key => $('[data-select="' + key + '"]');
     if (!state.avatar) fail($("#addAvatarBtn"), "Thêm hoặc dán ảnh chân dung.");
+    else if (!state.originalPortrait) fail($("#addAvatarBtn"), "Ảnh từ bản nháp cũ đã bị cắt. Vui lòng chọn lại ảnh gốc.");
     if (!v.fullname) fail($("#fullname"), "Nhập họ và tên.");
     if (!v.position) fail($("#position"), "Nhập hoặc chọn vị trí ứng tuyển.");
     if (!v.birthdate) fail($("#birthdate"), "Nhập ngày sinh.");
@@ -940,7 +943,7 @@
     return {version:4, fields:Object.fromEntries(draftFields.map(k => [k,k === "fullname" ? uppercaseVN($("#"+k).value) : $("#"+k).value])),
       selects:Object.fromEntries(Object.keys(selects).map(k => [k,selects[k].value])),
       gender:getFormValues().gender,
-      experiences:state.experiences, languages:state.languages, avatar:state.avatar};
+      experiences:state.experiences, languages:state.languages, avatar:state.avatar, originalPortrait:state.originalPortrait};
   }
   function updateDraftStatus() {
     const status=window.FinnieDraft.status();
@@ -971,7 +974,7 @@
     expSeq=0;state.experiences=(Array.isArray(raw.experiences)?raw.experiences:[]).map(e=>{const item={id:expSeq++};["fromMonth","fromYear","toMonth","toYear","companyName","positionAgo","desPositionAgo"].forEach(k=>item[k]=clean(e&&e[k]));return item;});
     languageSelect.value=Array.isArray(raw.languages)?raw.languages:[];
     avatarGeneration++;avatarBusy=false;avatarInput.value="";
-    setAvatar(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(clean(raw.avatar))?raw.avatar:"");
+    setAvatar(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(clean(raw.avatar))?raw.avatar:"", raw.originalPortrait);
     clearValidation();closeAllSelects();closeAllDatepickers();
     if(!state.experiences.length){addExperience();addExperience();}else renderExperiences();flushSync();
     return !oldDegree || !!degree;
@@ -1039,7 +1042,7 @@
       const adminBlob=await renderer.createBlob(adminModel,previewAvatar,"jpg",1,.86);
       const v=model.values, formData=new FormData();
       formData.append('metadata',JSON.stringify({fullname:v.fullname,position:v.position,birthdate:v.birthdate,gender:v.gender,country:v.country,email:v.email,phone:v.phone,introducer:v.introducer}));
-      formData.append('model',JSON.stringify({...model,avatar:state.avatar}));
+      formData.append('model',JSON.stringify({...model,avatar:state.avatar,originalPortrait:state.originalPortrait}));
       formData.append('image',adminBlob,'CV.jpg');
       if(localTelegram)formData.append('share',await renderer.createBlob(publicModel,previewAvatar,'jpg',1,.88),'CV-share.jpg');
       const saved=await window.FinnieAPI.request('/api/records',{method:'POST',body:formData});

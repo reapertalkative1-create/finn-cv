@@ -753,3 +753,27 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 .cv-input.degree-native:has(option[value=""]:checked){color:#94a3b8}
 .cv-input.degree-native option{color:var(--ink)}
 @media(max-width:1023px){.editor-step .cv-input.degree-native{font-size:16px;min-height:44px}}
+
+/* Live input colour: starts on the first non-whitespace character, not on blur. */
+#cvForm .cv-input:not([readonly]),
+#cvForm .position-trigger,
+#cvForm .select-trigger,
+#cvForm .multiselect-trigger { transition: box-shadow .16s ease; }
+#cvForm .cv-input.has-content:not(:disabled):not([readonly]),
+#cvForm .position-trigger.has-content,
+#cvForm .select-host.has-value:not(.disabled) > .select-trigger,
+#cvForm .multiselect-host.has-value > .multiselect-trigger {
+  background-color: var(--pu-50);
+  border-color: var(--pu-400);
+  color: var(--ink);
+  transition: box-shadow .16s ease;
+}
+#cvForm .cv-input.has-content:focus:not(:disabled):not([readonly]),
+#cvForm .position-trigger.has-content:focus-within {
+  border-color: var(--pu-600);
+}
+#cvForm [aria-invalid="true"] { outline: 2px solid #dc2626; outline-offset: 1px; }
+
+/* Uppercase visual feedback during IME composition; JS normalizes committed text. */
+#fullname, #position { text-transform: uppercase; }
+#fullname::placeholder, #position::placeholder { text-transform: none; }

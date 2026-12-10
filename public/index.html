@@ -27,7 +27,7 @@
     --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   }
 </style>
-<link rel="stylesheet" href="css/style.css?rev=school-visible-fix">
+<link rel="stylesheet" href="css/style.css?rev=uppercase-name-position">
 <link rel="stylesheet" href="css/dialog.css?rev=mobile-touch"></head>
 <body class="cv-editor bg-slate-100 text-slate-700 antialiased">
 
@@ -108,11 +108,11 @@
               <p class="education-note required-note">Các trường có dấu <span class="edu-required">*</span> bắt buộc trước khi xuất CV.</p>
               <div class="stack compact-fields">
                 <div class="field">
-                  <label class="label" for="fullname">Họ và tên <span class="edu-required" aria-hidden="true">*</span></label>
-                  <input type="text" class="cv-input" id="fullname" required name="fullname" placeholder="Nhập đầy đủ họ tên">
+                  <label class="label" for="fullname">HỌ VÀ TÊN <span class="edu-required" aria-hidden="true">*</span></label>
+                  <input type="text" class="cv-input" id="fullname" autocapitalize="characters" required name="fullname" placeholder="Nhập đầy đủ họ tên">
                 </div>
                 <div class="field">
-                  <label class="label" for="position">Vị trí ứng tuyển <span class="edu-required" aria-hidden="true">*</span></label>
+                  <label class="label" for="position">VỊ TRÍ ỨNG TUYỂN <span class="edu-required" aria-hidden="true">*</span></label>
                   <div class="select-host" data-select="position" data-required="true" data-placeholder="Nhập hoặc tìm vị trí ứng tuyển"></div>
                 </div>
                 <div class="field">
@@ -325,7 +325,7 @@
 <script src="js/image-export.js?rev=mask-admin-phone"></script>
 <script src="js/draft.js?rev=one-click-draft"></script>
 
-<script src="js/app.js?rev=address-compact"></script>
+<script src="js/app.js?rev=uppercase-name-position"></script>
 <script src="js/layout.js?rev=mobile-touch"></script>
 </body>
 </html>

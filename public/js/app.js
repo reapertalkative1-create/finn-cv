@@ -18,6 +18,14 @@
   let draftBusy = false;
   let selectSeq = 0;
   const normalizeSearch = v => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+  const uppercaseVN = v => String(v ?? "").toLocaleUpperCase("vi-VN");
+  function uppercaseInput(el) {
+    const old = el.value, next = uppercaseVN(old);
+    if (old === next) return;
+    const start = el.selectionStart, end = el.selectionEnd, direction = el.selectionDirection;
+    el.value = next;
+    if (start !== null && end !== null) el.setSelectionRange(uppercaseVN(old.slice(0,start)).length, uppercaseVN(old.slice(0,end)).length, direction || "none");
+  }
   const touchLayout = () => window.matchMedia('(max-width: 1023px) and (pointer: coarse)').matches;
   const previewHidden = () => window.matchMedia('(max-width: 1023px)').matches && $('#splitter').dataset.mobileView !== 'preview';
   let avatarBusy = false;
@@ -195,7 +203,7 @@
     const trigger = document.createElement("div");
     trigger.className = "select-trigger position-trigger";
     const input = document.createElement("input");
-    input.type = "text"; input.id = "position"; input.autocomplete = "off"; input.required = true;
+    input.type = "text"; input.id = "position"; input.autocomplete = "off"; input.setAttribute("autocapitalize", "characters"); input.required = true;
     input.placeholder = "Nhập hoặc tìm vị trí ứng tuyển";
     input.setAttribute("role", "combobox"); input.setAttribute("aria-autocomplete", "list");
     input.setAttribute("aria-controls", "position-options"); input.setAttribute("aria-expanded", "false");
@@ -232,15 +240,16 @@
         el.addEventListener("click", () => choose(value)); choices.push(el); panel.appendChild(el);
       }
       const matches = options.filter(v => !term || normal(v).includes(term));
-      matches.forEach(v => add(v, v, false));
-      if (q && !options.some(v => v === q)) add('Dùng vị trí tự nhập: ' + q, q, true);
+      matches.forEach(v => add(uppercaseVN(v), uppercaseVN(v), false));
+      if (q && !options.some(v => uppercaseVN(v) === uppercaseVN(q))) add('Dùng vị trí tự nhập: ' + q, q, true);
     }
     function open(filter) {
       closeAllSelects(host); render(filter); host.classList.add("open"); input.setAttribute("aria-expanded", "true");
     }
     input.addEventListener("focus", () => open(input.value));
     input.addEventListener("click", () => { if (!host.classList.contains("open")) open(input.value); });
-    input.addEventListener("input", () => { open(input.value); scheduleSync(); });
+    input.addEventListener("input", e => { if (!e.isComposing) uppercaseInput(input); open(input.value); scheduleSync(); });
+    input.addEventListener("compositionend", () => { uppercaseInput(input); open(input.value); scheduleSync(); });
     // On touchscreens blur can occur before the tapped option receives its click.
     input.addEventListener("blur", () => { if (!touchLayout()) close(); });
     toggle.addEventListener("mousedown", e => e.preventDefault());
@@ -258,9 +267,9 @@
         else { api.setValue(input.value); close(); }
       }
     });
-    api.setValue = function (v, silent) { input.value = typeof v === "string" ? v.trim() : ""; if (!silent) scheduleSync(); if (host.classList.contains("open")) render(input.value); };
+    api.setValue = function (v, silent) { input.value = typeof v === "string" ? uppercaseVN(v.trim()) : ""; if (!silent) scheduleSync(); if (host.classList.contains("open")) render(input.value); };
     api.clear = () => api.setValue("", true);
-    Object.defineProperty(api, "value", {get: () => input.value.trim()});
+    Object.defineProperty(api, "value", {get: () => uppercaseVN(input.value.trim())});
     host._api = api; host._closeSelect = close;
     return api;
   }
@@ -421,6 +430,7 @@
       if (onChange) onChange(selected.slice());
     }
     function renderTrigger() {
+      host.classList.toggle("has-value", selected.length > 0);
       content.replaceChildren();
       if (!selected.length) {
         const label = document.createElement("span");
@@ -786,7 +796,7 @@
     const genderEl = $('input[name="gender"]:checked');
     const parts = [selects.ward.value, selects.district.value, selects.city.value].filter(Boolean);
     return {
-      fullname: val("fullname"),
+      fullname: uppercaseVN(val("fullname")),
       position: selects.position.value,
       birthdate: val("birthdate"),
       gender: genderEl ? genderEl.value : "",
@@ -814,7 +824,17 @@
   }
   let lastPreviewError = "";
   let measuredHeight = 1280;
+  // Colour reflects presence of content, not validity. Update independently of Canvas.
+  const liveInputs = 'input.cv-input:not([readonly]), textarea.cv-input, select.cv-input, .position-trigger input';
+  function refreshInputColour(el) {
+    const filled = !el.disabled && el.value.trim().length > 0;
+    el.classList.toggle("has-content", filled);
+    const position = el.closest(".position-trigger");
+    if (position) position.classList.toggle("has-content", filled);
+  }
+  function refreshInputColours() { $$(liveInputs, $("#cvForm")).forEach(refreshInputColour); }
   function sync() {
+    refreshInputColours();
     try {
       const renderer=window.FinnieImageCV, model=renderer.maskedModel(getImageModel());
       // Avoid repeatedly allocating and painting a full-resolution canvas behind the mobile form.
@@ -838,10 +858,14 @@
     if (!pendingSync) pendingSync = requestAnimationFrame(() => { pendingSync = 0; sync(); });
   }
   function flushSync() { if (pendingSync) cancelAnimationFrame(pendingSync); pendingSync = 0; sync(); }
+  $("#fullname").addEventListener("input", e => { if (!e.isComposing) uppercaseInput(e.target); });
+  $("#fullname").addEventListener("compositionend", e => { uppercaseInput(e.target); scheduleSync(); });
   $("#cvForm").addEventListener("input", (e) => {
+    if (e.target.matches(liveInputs)) refreshInputColour(e.target);
     if (e.target.matches('input[type="text"], textarea') && !e.target.closest(".select-search")) scheduleSync();
   });
   $("#cvForm").addEventListener("change", (e) => {
+    if (e.target.matches(liveInputs)) refreshInputColour(e.target);
     if (e.target.matches('input[type="radio"]')) scheduleSync();
   });
   $("#cvForm").addEventListener("submit", e => { e.preventDefault(); doExportImage(); });
@@ -912,7 +936,7 @@
   /* Device-local draft, explicit reset, export preflight. */
   const draftFields = ["fullname","birthdate","phone","email","addressOverride","school","major","additionalSkills"];
   function snapshot() {
-    return {version:4, fields:Object.fromEntries(draftFields.map(k => [k,$("#"+k).value])),
+    return {version:4, fields:Object.fromEntries(draftFields.map(k => [k,k === "fullname" ? uppercaseVN($("#"+k).value) : $("#"+k).value])),
       selects:Object.fromEntries(Object.keys(selects).map(k => [k,selects[k].value])),
       gender:getFormValues().gender,
       experiences:state.experiences, languages:state.languages, avatar:state.avatar};
@@ -929,7 +953,7 @@
   function applySnapshot(raw) {
     if(!raw||![1,4].includes(raw.version)||!raw.fields||!raw.selects)throw new Error("Bản nháp không hợp lệ.");
     const clean=v=>typeof v==="string"?v:"";
-    draftFields.forEach(k=>$("#"+k).value=clean(raw.fields[k]));
+    draftFields.forEach(k=>$("#"+k).value=k === "fullname" ? uppercaseVN(clean(raw.fields[k])) : clean(raw.fields[k]));
     // Preserve useful skills from older drafts, without restoring an editable HR name.
     const legacySkills = [["Word",raw.selects.word],["Excel",raw.selects.excel]].filter(([,v])=>clean(v).trim()).map(([k,v])=>k+": "+clean(v));
     $("#additionalSkills").value = (Object.prototype.hasOwnProperty.call(raw.fields,"additionalSkills") ? clean(raw.fields.additionalSkills) : legacySkills.join("\n")).slice(0,700);

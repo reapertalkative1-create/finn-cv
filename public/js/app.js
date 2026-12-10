@@ -863,6 +863,8 @@
   function flushSync() { if (pendingSync) cancelAnimationFrame(pendingSync); pendingSync = 0; sync(); }
   $("#fullname").addEventListener("input", e => { if (!e.isComposing) uppercaseInput(e.target); });
   $("#fullname").addEventListener("compositionend", e => { uppercaseInput(e.target); scheduleSync(); });
+  ["school","major"].forEach(id => window.FinnieTextFormat.bind($("#"+id),"education",scheduleSync));
+  window.FinnieTextFormat.bind($("#additionalSkills"),"skills",scheduleSync);
   $("#cvForm").addEventListener("input", (e) => {
     if (e.target.matches(liveInputs)) refreshInputColour(e.target);
     if (e.target.matches('input[type="text"], textarea') && !e.target.closest(".select-search")) scheduleSync();

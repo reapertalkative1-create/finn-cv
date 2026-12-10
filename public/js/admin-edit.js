@@ -1,12 +1,133 @@
 (function(){'use strict';
  const $=s=>document.querySelector(s),renderer=window.FinnieImageCV;
  const dialog=$('#cvEditDialog'),form=$('#cvEditForm'),fields=$('#cvEditFields'),experienceList=$('#cvEditExperiences'),preview=$('#cvEditPreview'),status=$('#cvEditStatus'),save=$('#cvEditSave'),restore=$('#cvEditRestore'),avatarInput=$('#cvEditAvatar');
+ let languageSelect=null;
  let current=null,avatar='',originalPortrait=null,previewURL='',busy=false,avatarBusy=false,generation=0,timer=0,onSaved=null;
  const advanced=()=>['Đại học','Cao đẳng'].includes(fields.querySelector('[name=degree]').value);
  const person=[['fullname','Họ và tên',200],['position','Vị trí ứng tuyển',200],['birthdate','Ngày sinh (dd/mm/yyyy)',10],['gender','Giới tính',20,['Nữ','Nam','Khác']],['country','Quốc tịch',100],['folk','Dân tộc',100],['phone','Số điện thoại',40],['email','Email / Telegram',320],['address','Địa chỉ',500]];
  const edu=[['degree','Trình độ học vấn',30,['Đại học','Cao đẳng',...Array.from({length:12},(_,i)=>`${12-i}/12`)]],['school','Trường học',300],['fromYear','Từ năm',4],['toYear','Đến năm',4],['major','Chuyên ngành',300],['classification','Xếp loại tốt nghiệp',100]];
  const expFields=[['fromMonth','Từ tháng',20,Array.from({length:12},(_,i)=>`Tháng ${i+1}`)],['fromYear','Từ năm',4],['toMonth','Đến tháng',20,Array.from({length:12},(_,i)=>`Tháng ${i+1}`)],['toYear','Đến năm',4],['companyName','Công ty',300],['positionAgo','Vị trí công việc',300],['desPositionAgo','Mô tả công việc',4000,null,true]];
  function field(def,value='',required=true){const [name,label,max,opts,multi]=def,wrap=document.createElement('label');wrap.className='cv-edit-field';const title=document.createElement('span');title.textContent=label+(required?' *':'');wrap.append(title);let el;if(opts){el=document.createElement('select');const empty=new Option('Chọn '+label.toLowerCase(),'');el.add(empty);for(const opt of opts)el.add(new Option(opt,opt));if(value&&!opts.includes(value))el.add(new Option(value,value));}else{el=document.createElement(multi?'textarea':'input');el.maxLength=max;if(multi)el.rows=3;else el.type='text';if(name==='phone')el.inputMode='tel';if(name==='birthdate')el.placeholder='dd/mm/yyyy';if(name==='fromYear'||name==='toYear')el.inputMode='numeric';}el.className='cv-input';el.name=name;el.required=required;el.value=value||'';if(name==='fullname'||name==='position'||name==='introducer'){const upper=()=>{const a=el.selectionStart,b=el.selectionEnd;el.value=el.value.toLocaleUpperCase('vi-VN');if(a!==null&&b!==null)el.setSelectionRange(a,b);};el.addEventListener('input',e=>{if(!e.isComposing)upper();});el.addEventListener('compositionend',upper);}if(name==='companyName'||name==='positionAgo')window.FinnieTextFormat.bindUppercase(el,schedulePreview);if(name==='school'||name==='major')window.FinnieTextFormat.bindUppercase(el,schedulePreview);if(name==='additionalSkills')window.FinnieTextFormat.bind(el,'skills',schedulePreview);wrap.append(el);if(name==='desPositionAgo'){el.placeholder='Mô tả công việc (tối thiểu 150 ký tự)';const counter=document.createElement('small');counter.className='description-count';wrap.append(counter);window.FinnieTextFormat.bindDescription(el,counter,schedulePreview);}if(name==='position'){const list=document.createElement('datalist');list.id='cvEditPositionOptions';for(const opt of window.APP_DATA.positions)list.append(new Option(opt,opt));el.setAttribute('list',list.id);el.setAttribute('autocapitalize','characters');el.placeholder='Nhập hoặc chọn vị trí ứng tuyển';wrap.append(list);}return wrap;}
+  function createMultiselect(host, options, onChange) {
+    host.classList.add("multiselect-host");
+    const placeholder = host.dataset.placeholder || "Chọn";
+    let selected = [];
+    host.replaceChildren();
+    const trigger = document.createElement("div");
+    trigger.className = "multiselect-trigger";
+    const content = document.createElement("div");
+    content.className = "chips";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "multi-toggle";
+    toggle.id = "cvEditLanguages";
+    toggle.setAttribute("aria-label", "Chọn ngoại ngữ");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-controls", "cvEditLanguagesOptions");
+    toggle.innerHTML = '<svg class="ico sm" viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true"><path d="m3 5 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    trigger.append(content, toggle);
+    host.appendChild(trigger);
+    const panel = document.createElement("div");
+    panel.className = "select-panel";
+    panel.id = "cvEditLanguagesOptions";
+    panel.setAttribute("role", "group");
+    panel.setAttribute("aria-label", "Danh sách ngoại ngữ");
+    host.appendChild(panel);
+
+    function setOpen(open) {
+      host.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    }
+    host._closeSelect = () => setOpen(false);
+    function changed() {
+      renderTrigger();
+      renderPanel();
+      if (onChange) onChange(selected.slice());
+    }
+    function renderTrigger() {
+      host.classList.toggle("has-value", selected.length > 0);
+      content.replaceChildren();
+      if (!selected.length) {
+        const label = document.createElement("span");
+        label.className = "placeholder";
+        label.textContent = placeholder;
+        content.appendChild(label);
+        return;
+      }
+      selected.forEach(v => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        const label = document.createElement("span");
+        label.textContent = v;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.setAttribute("aria-label", "Xoá " + v);
+        remove.textContent = "×";
+        remove.addEventListener("click", e => {
+          e.stopPropagation();
+          selected = selected.filter(x => x !== v);
+          changed();
+          toggle.focus();
+        });
+        chip.append(label, remove);
+        content.appendChild(chip);
+      });
+    }
+    function renderPanel() {
+      panel.replaceChildren();
+      options.forEach(opt => {
+        const el = document.createElement("button");
+        el.type = "button";
+        const checked = selected.includes(opt);
+        el.className = "multi-option" + (checked ? " checked" : "");
+        el.setAttribute("aria-pressed", String(checked));
+        const box = document.createElement("span");
+        box.className = "multi-box";
+        box.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.textContent = opt;
+        el.append(box, label);
+        el.addEventListener("click", () => {
+          const index = options.indexOf(opt);
+          selected = checked ? selected.filter(x => x !== opt) : [...selected, opt];
+          changed();
+          panel.children[index].focus({preventScroll:true});
+        });
+        panel.appendChild(el);
+      });
+    }
+    trigger.addEventListener("click", () => { if (!toggle.disabled) setOpen(!host.classList.contains("open")); });
+    host.addEventListener("keydown", e => {
+      if (e.key === "Escape" && host.classList.contains("open")) {
+        e.preventDefault(); e.stopPropagation(); setOpen(false); toggle.focus();
+      }
+      if (e.key === "ArrowDown" && e.target === toggle) {
+        e.preventDefault(); setOpen(true); panel.firstElementChild?.focus();
+      }
+    });
+    renderTrigger();
+    renderPanel();
+    return {
+      close() { setOpen(false); },
+      host,
+      get value() { return selected.slice(); },
+      set value(v) {
+        selected = [...new Set((Array.isArray(v) ? v : []).filter(x => options.includes(x)))];
+        changed();
+      }
+    };
+  }
+ function languageField(values){
+  const wrap=document.createElement('div');wrap.className='cv-edit-field cv-edit-languages';
+  const title=document.createElement('label');title.htmlFor='cvEditLanguages';title.textContent='Ngoại ngữ';
+  const host=document.createElement('div');host.className='multiselect-host';host.dataset.placeholder='Chọn ngoại ngữ (có thể bỏ trống)';
+  const saved=Array.isArray(values)?values.filter(v=>typeof v==='string'&&v.trim()):[];
+  const options=[...new Set([...window.APP_DATA.languages,...saved])];
+  wrap.append(title,host);languageSelect=createMultiselect(host,options,schedulePreview);languageSelect.value=saved;
+  return wrap;
+ }
+ dialog.addEventListener('click',e=>{if(languageSelect&&!e.composedPath().includes(languageSelect.host))languageSelect.close();});
+
  function section(label){const h=document.createElement('h3');h.textContent=label;h.className='cv-edit-section';fields.append(h);}
  function syncEdu(){const label=fields.querySelector('[name=school]').parentElement.querySelector('span');label.textContent=(renderer.schoolLabel(fields.querySelector('[name=degree]').value)||'Trường học')+' *';for(const k of ['fromYear','toYear','major','classification']){const el=fields.querySelector(`[name=${k}]`);el.disabled=!advanced();el.required=advanced();el.parentElement.hidden=!advanced();}}
  const MIN_EXPERIENCES=2,MAX_EXPERIENCES=30;
@@ -15,8 +136,8 @@
  function photoUI(){const has=window.FinniePortrait.valid(originalPortrait);const img=$('#cvEditPortrait');img.src=(has?originalPortrait.data:avatar)||'assets/finn-mascot.svg';$('#cvEditPhotoNote').textContent=has?'Ảnh gốc đầy đủ · không cắt, không giảm chất lượng.':avatar?'Hồ sơ cũ chỉ lưu ảnh đã cắt. Chọn ảnh mới để lưu ảnh gốc.':'Chưa có ảnh chân dung.';$('#cvEditDownloadPortrait').disabled=!has||busy||avatarBusy;$('#cvEditChoosePortrait').disabled=busy||avatarBusy||!current||current.legacy;}
  $('#cvEditChoosePortrait').addEventListener('click',()=>avatarInput.click());
  $('#cvEditDownloadPortrait').addEventListener('click',()=>{try{window.FinniePortrait.download(originalPortrait);}catch(e){status.textContent=e.message;}});
- function fill(model){fields.replaceChildren();experienceList.replaceChildren();const v=model.values||{};section('Thông tin cá nhân');for(const def of person){if(def[0]==='address'&&v.city){for(const item of [['city','Tỉnh / Thành phố',200],['district','Quận / Huyện',200],['ward','Phường / Xã',200]])fields.append(field(item,v[item[0]],item[0]==='city'));}else fields.append(field(def,v[def[0]]));}section('Học vấn');for(const def of edu)fields.append(field(def,v[def[0]]));section('Kĩ năng và ngoại ngữ');fields.append(field(['additionalSkills','Kĩ năng bổ sung',700,null,true],v.additionalSkills,false));fields.append(field(['languages','Ngoại ngữ (mỗi dòng một mục)',3000,null,true],(model.languages||[]).join('\n'),false));fields.append(field(['introducer','Nhân sự phụ trách',40],v.introducer||'FINNIE'));avatar=model.avatar||'';originalPortrait=window.FinniePortrait.valid(model.originalPortrait)?model.originalPortrait:null;photoUI();for(const e of model.experiences||[])addExperience(e);while(experienceList.children.length<MIN_EXPERIENCES)addExperience();syncEdu();}
- function model(){const values={};for(const el of fields.querySelectorAll('input,select,textarea'))if(el.name!=='languages')values[el.name]=el.disabled?'':el.value.trim();if(values.city!==undefined)values.address=[values.ward,values.district,values.city].filter(Boolean).join(', ');values.fullname=values.fullname.toLocaleUpperCase('vi-VN');values.position=values.position.toLocaleUpperCase('vi-VN');values.introducer=values.introducer.toLocaleUpperCase('vi-VN');for(const k of ['school','major'])values[k]=values[k].toLocaleUpperCase('vi-VN');const experiences=Array.from(experienceList.children,e=>Object.fromEntries(Array.from(e.querySelectorAll('input,select,textarea'),el=>[el.name,el.value.trim()])));return {values,experiences,languages:fields.querySelector('[name=languages]').value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean),avatar,originalPortrait};}
+ function fill(model){languageSelect=null;fields.replaceChildren();experienceList.replaceChildren();const v=model.values||{};section('Thông tin cá nhân');for(const def of person){if(def[0]==='address'&&v.city){for(const item of [['city','Tỉnh / Thành phố',200],['district','Quận / Huyện',200],['ward','Phường / Xã',200]])fields.append(field(item,v[item[0]],item[0]==='city'));}else fields.append(field(def,v[def[0]]));}section('Học vấn');for(const def of edu)fields.append(field(def,v[def[0]]));section('Kĩ năng và ngoại ngữ');fields.append(field(['additionalSkills','Kĩ năng bổ sung',700,null,true],v.additionalSkills,false));fields.append(languageField(model.languages));fields.append(field(['introducer','Nhân sự phụ trách',40],v.introducer||'FINNIE'));avatar=model.avatar||'';originalPortrait=window.FinniePortrait.valid(model.originalPortrait)?model.originalPortrait:null;photoUI();for(const e of model.experiences||[])addExperience(e);while(experienceList.children.length<MIN_EXPERIENCES)addExperience();syncEdu();}
+ function model(){const values={};for(const el of fields.querySelectorAll('input,select,textarea'))if(el.name!=='languages')values[el.name]=el.disabled?'':el.value.trim();if(values.city!==undefined)values.address=[values.ward,values.district,values.city].filter(Boolean).join(', ');values.fullname=values.fullname.toLocaleUpperCase('vi-VN');values.position=values.position.toLocaleUpperCase('vi-VN');values.introducer=values.introducer.toLocaleUpperCase('vi-VN');for(const k of ['school','major'])values[k]=values[k].toLocaleUpperCase('vi-VN');const experiences=Array.from(experienceList.children,e=>Object.fromEntries(Array.from(e.querySelectorAll('input,select,textarea'),el=>[el.name,el.value.trim()])));return {values,experiences,languages:languageSelect?languageSelect.value:[],avatar,originalPortrait};}
  function check(m,report=false){if(m.experiences.length<MIN_EXPERIENCES||m.experiences.length>MAX_EXPERIENCES){if(report)status.textContent='Cần điền đầy đủ ít nhất 2 kinh nghiệm làm việc.';return false;}const short=m.experiences.findIndex(e=>window.FinnieTextFormat.descriptionLength(e.desPositionAgo)<150);if(short!==-1){if(report){status.textContent='Kinh nghiệm '+(short+1)+': mô tả công việc cần ít nhất 150 ký tự.';experienceList.children[short].querySelector('[name=desPositionAgo]').reportValidity();}return false;}if(report?!form.reportValidity():!form.checkValidity())return false;if(!m.avatar){if(report)status.textContent='Vui lòng thêm ảnh chân dung.';return false;}const d=window.FinnieFilename.birthdate(m.values.birthdate);if(!d||!/^\+?\d{7,15}$/.test(m.values.phone.replace(/[ .()-]/g,''))||!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.values.email)||/^@[A-Za-z0-9_]{1,32}$/.test(m.values.email))){if(report)status.textContent='Kiểm tra ngày sinh, số điện thoại và Email/Telegram.';return false;}return true;}
  function revoke(){if(previewURL)URL.revokeObjectURL(previewURL);previewURL='';}
  async function render(m){const masked=renderer.maskedModel(m,'admin');await renderer.fontsReady;if(!renderer.fits(renderer.measure(masked).height,1))throw Error('CV quá dài. Hãy rút gọn nội dung.');const img=new Image();img.src=m.avatar;return renderer.createBlob(masked,img,'jpg',1,.86);}
@@ -26,7 +147,7 @@
  function setBusy(value){busy=value;form.inert=value;save.disabled=value||!current||current.legacy;restore.disabled=value||!current;$('#cvEditClose').disabled=value;$('#cvEditPreviewBtn').disabled=value||!current||current.legacy;photoUI();}
  async function open(id,done){if(dialog.open||busy)return;current=null;onSaved=done;fields.replaceChildren();experienceList.replaceChildren();avatar='';originalPortrait=null;avatarInput.value='';revoke();preview.removeAttribute('src');$('#cvEditPortrait').removeAttribute('src');$('#cvEditLegacy').hidden=true;restore.hidden=true;dialog.showModal();setBusy(true);status.textContent='Đang tải dữ liệu hồ sơ…';try{const data=await FinnieAPI.request('/api/records/'+id+'/edit');current=data;fill(data.model);form.querySelectorAll('input,select,textarea,button').forEach(el=>{if(data.legacy){el.disabled=true;if(!el.value&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&el.type!=='file')el.placeholder='Không có dữ liệu gốc';}});avatarInput.disabled=!!data.legacy;$('#cvEditAddExp').disabled=!!data.legacy||experienceList.children.length>=MAX_EXPERIENCES;$('#cvEditLegacy').hidden=!data.legacy;restore.hidden=!data.hasPrevious;preview.src='/api/records/'+id+'/image?v='+encodeURIComponent(data.version);status.textContent=data.legacy?'Chỉ xem được dữ liệu đã lưu; không thể tự điền dữ liệu chưa tồn tại.':'Đã tải đầy đủ thông tin ứng viên. Chỉ sửa những mục cần thay đổi.';}catch(e){status.textContent=e.message;}finally{setBusy(false);save.disabled=!current||current.legacy;$('#cvEditPreviewBtn').disabled=!current||current.legacy;if(current&&!current.legacy)await updatePreview();}}
  async function finish(){const id=current.id,done=onSaved;setBusy(false);dialog.close();if(done)await done(id);}
- form.addEventListener('input',schedulePreview);form.addEventListener('change',e=>{if(e.target.name==='degree')syncEdu();schedulePreview();});$('#cvEditAddExp').addEventListener('click',()=>{if(experienceList.children.length<MAX_EXPERIENCES){addExperience();schedulePreview();}});$('#cvEditPreviewBtn').addEventListener('click',()=>updatePreview(true));$('#cvEditClose').addEventListener('click',()=>{if(!avatarBusy)dialog.close();});dialog.addEventListener('cancel',e=>{if(busy||avatarBusy)e.preventDefault();});dialog.addEventListener('close',()=>{generation++;clearTimeout(timer);revoke();preview.removeAttribute('src');$('#cvEditPortrait').removeAttribute('src');fields.replaceChildren();experienceList.replaceChildren();current=null;avatar='';originalPortrait=null;avatarInput.value='';onSaved=null;});
+ form.addEventListener('input',schedulePreview);form.addEventListener('change',e=>{if(e.target.name==='degree')syncEdu();schedulePreview();});$('#cvEditAddExp').addEventListener('click',()=>{if(experienceList.children.length<MAX_EXPERIENCES){addExperience();schedulePreview();}});$('#cvEditPreviewBtn').addEventListener('click',()=>updatePreview(true));$('#cvEditClose').addEventListener('click',()=>{if(!avatarBusy)dialog.close();});dialog.addEventListener('cancel',e=>{if(busy||avatarBusy)e.preventDefault();});dialog.addEventListener('close',()=>{languageSelect=null;generation++;clearTimeout(timer);revoke();preview.removeAttribute('src');$('#cvEditPortrait').removeAttribute('src');fields.replaceChildren();experienceList.replaceChildren();current=null;avatar='';originalPortrait=null;avatarInput.value='';onSaved=null;});
  avatarInput.addEventListener('change',async()=>{const file=avatarInput.files?.[0];avatarInput.value='';if(!file||!current||current.legacy)return;if(file.size>5*1024*1024||!/^image\/(jpeg|png|webp|gif|bmp)$/.test(file.type)){status.textContent='Chọn ảnh JPG/PNG/WEBP/GIF/BMP tối đa 5 MB.';return;}const session=current,url=URL.createObjectURL(file);avatarBusy=true;save.disabled=true;photoUI();try{const img=new Image();img.src=url;await renderer.readyImage(img);const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h||w*h>40e6)throw Error('Ảnh quá lớn hoặc không hợp lệ.');const ratio=38.6/51.6,sw=Math.min(w,h*ratio),sh=Math.min(h,w/ratio),scale=Math.min(1,900/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*scale));c.height=Math.max(1,Math.round(sh*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,(w-sw)/2,(h-sh)/2,sw,sh,0,0,c.width,c.height);const original=await window.FinniePortrait.read(file);if(current!==session)return;avatar=c.toDataURL('image/jpeg',.9);originalPortrait=original;schedulePreview();}catch(e){status.textContent=e.message;}finally{URL.revokeObjectURL(url);avatarBusy=false;save.disabled=!current||current.legacy;if(current===session)photoUI();}});
  form.addEventListener('submit',async e=>{e.preventDefault();if(!current||current.legacy||busy||avatarBusy)return;const m=model();if(!check(m,true))return;setBusy(true);generation++;clearTimeout(timer);try{status.textContent='Đang tạo ảnh và lưu phiên bản mới…';const img=await render(m),fd=new FormData();fd.append('version',current.version);fd.append('model',JSON.stringify(m));fd.append('image',img,'CV.jpg');fd.append('share',img,'CV-share.jpg');await FinnieAPI.request('/api/records/'+current.id+'/edit',{method:'POST',body:fd});await finish();}catch(e){status.textContent=e.message;setBusy(false);}});
  restore.addEventListener('click',async()=>{if(!current||busy||avatarBusy)return;const ok=await window.FinnieDialog.confirm({title:'Khôi phục phiên bản trước?',message:'Khôi phục cả ảnh và dữ liệu. Ảnh rất cũ có thể chưa được che thông tin theo quy tắc mới.',acceptText:'Khôi phục',tone:'warning'});if(!ok||!current)return;setBusy(true);try{await FinnieAPI.request('/api/records/'+current.id+'/restore',{method:'POST',body:JSON.stringify({version:current.version})});await finish();}catch(e){status.textContent=e.message;setBusy(false);}});

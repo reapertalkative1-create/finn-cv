@@ -56,8 +56,8 @@
     const personal=rows([['HỌ VÀ TÊN',upper(v.fullname)||'HỌ VÀ TÊN'],['NGÀY SINH',v.birthdate||'—'],['GIỚI TÍNH',v.gender],['QUỐC TỊCH',v.country||'—'],['DÂN TỘC',v.folk],['SỐ ĐIỆN THOẠI',s(v.phone)||'—'],[s(v.email).startsWith('@')?'TELEGRAM':'EMAIL',s(v.email)],['ĐỊA CHỈ',v.address||'—']], 304);
     const eduData=[['TRÌNH ĐỘ HỌC VẤN',v.degree||'—']];
     const schoolType=schoolLabel(v.degree);
-    if(schoolType) eduData.push([upper(schoolType),v.school]);
-    if (['Đại học','Cao đẳng'].includes(v.degree)) eduData.push(['THỜI GIAN',[v.fromYear,v.toYear].filter(Boolean).join(' – ')],['CHUYÊN NGÀNH',v.major],['XẾP LOẠI TỐT NGHIỆP',v.classification]);
+    if(schoolType) eduData.push([upper(schoolType),upper(v.school)]);
+    if (['Đại học','Cao đẳng'].includes(v.degree)) eduData.push(['THỜI GIAN',[v.fromYear,v.toYear].filter(Boolean).join(' – ')],['CHUYÊN NGÀNH',upper(v.major)],['XẾP LOẠI TỐT NGHIỆP',v.classification]);
     const edu=eduData.filter(r=>s(r[1])).map(([label,value])=>({label,lines:wrap(value,428,21,800)}));
     const eduRows=[];for(let i=0;i<edu.length;i+=2){const pair=edu.slice(i,i+2);eduRows.push({pair,h:Math.max(65,...pair.map(x=>34+x.lines.length*25))});}
     const heightRows = a => 43+a.reduce((n,r)=>n+r.h+3,0)+12;

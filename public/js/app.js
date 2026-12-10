@@ -820,8 +820,8 @@
       degree: selects.degree.value,
       fromYear: advancedEducation() ? selects.fromYear.value : "",
       toYear: advancedEducation() ? selects.toYear.value : "",
-      school: selects.degree.value ? val("school") : "",
-      major: advancedEducation() ? val("major") : "",
+      school: selects.degree.value ? uppercaseVN(val("school")) : "",
+      major: advancedEducation() ? uppercaseVN(val("major")) : "",
       classification: advancedEducation() ? selects.classification.value : "",
       introducer: "FINNIE"
     };
@@ -871,7 +871,7 @@
   function flushSync() { if (pendingSync) cancelAnimationFrame(pendingSync); pendingSync = 0; sync(); }
   $("#fullname").addEventListener("input", e => { if (!e.isComposing) uppercaseInput(e.target); });
   $("#fullname").addEventListener("compositionend", e => { uppercaseInput(e.target); scheduleSync(); });
-  ["school","major"].forEach(id => window.FinnieTextFormat.bind($("#"+id),"education",scheduleSync));
+  ["school","major"].forEach(id => window.FinnieTextFormat.bindUppercase($("#"+id),scheduleSync));
   window.FinnieTextFormat.bind($("#additionalSkills"),"skills",scheduleSync);
   $("#cvForm").addEventListener("input", (e) => {
     if (e.target.matches(liveInputs)) refreshInputColour(e.target);
@@ -976,7 +976,8 @@
     const oldDegree = clean(raw.selects.degree || raw.fields.degree).trim();
     const degree = DATA.degrees.find(d => normalizeSearch(d) === normalizeSearch(oldDegree)) || "";
     selects.degree.setValue(degree);
-    $("#school").value = degree ? clean(raw.fields.school) : "";
+    $("#school").value = degree ? uppercaseVN(clean(raw.fields.school)) : "";
+    $("#major").value = advancedEducation() ? uppercaseVN(clean(raw.fields.major)) : "";
     ["position","country","folk","city","district","ward"].forEach(k=>selects[k].setValue(clean(raw.selects[k])));
     if (advancedEducation()) ["fromYear","toYear","classification"].forEach(k=>selects[k].setValue(clean(raw.selects[k])));
 

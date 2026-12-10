@@ -25,6 +25,7 @@ export function validateModel(input,fail,validBirthdate,{allowHR=false}={}){
  if(!validBirthdate(values.birthdate)||!['Nam','Nữ','Khác'].includes(values.gender)||!/^\+?\d{7,15}$/.test(values.phone.replace(/[ .()-]/g,''))||!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)||/^@[A-Za-z0-9_]{1,32}$/.test(values.email)))bad('Ngày sinh, giới tính, số điện thoại hoặc Email/Telegram không hợp lệ.');
  const advanced=['Đại học','Cao đẳng'].includes(values.degree);if(!advanced&&!/^([1-9]|1[0-2])\/12$/.test(values.degree))bad('Chọn trình độ học vấn hợp lệ.');
  for(const [k,max] of [['fromYear',4],['toYear',4],['major',300],['classification',100]])values[k]=advanced?field(raw.values,k,max,true):'';
+ for(const k of ['school','major']){values[k]=values[k].toLocaleUpperCase('vi-VN');if(values[k].length>300)bad('Vui lòng kiểm tra '+k+'.');}
  const year=v=>/^\d{4}$/.test(v)&&+v>=1900&&+v<=2100;
  if(advanced&&(!year(values.fromYear)||!year(values.toYear)||+values.toYear<+values.fromYear))bad('Năm học không hợp lệ.');
  if(raw.experiences.length<2)bad('Cần điền đầy đủ ít nhất 2 kinh nghiệm làm việc.');

@@ -754,6 +754,7 @@
       box.querySelectorAll("[data-field]").forEach(inp => {
         const field = inp.dataset.field;
         inp.value = item[field] || "";
+        if (["companyName","positionAgo"].includes(field)) window.FinnieTextFormat.bindUppercase(inp,()=>{item[field]=inp.value;scheduleSync();});
         if (field === "desPositionAgo") {
           window.FinnieTextFormat.bindDescription(inp,inp.parentElement.querySelector(".description-count"),()=>{item[field]=inp.value;scheduleSync();});
           const insertBulletLine = () => {

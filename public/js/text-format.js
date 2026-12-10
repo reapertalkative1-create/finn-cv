@@ -43,6 +43,20 @@
     el.addEventListener('compositionend',()=>{composing=false;dirty=true;apply();onFormatted();});
     el.addEventListener('blur',()=>{if(mode==='education'&&dirty&&!composing){apply(true);dirty=false;onFormatted();}});
   }
+  // Uppercase whole fields, without interrupting IME or moving the caret.
+  function bindUppercase(el,onFormatted=()=>{}){
+    let composing=false;
+    el.setAttribute('autocapitalize','characters');
+    const apply=()=>{
+      const old=el.value,next=upper(old),a=el.selectionStart,b=el.selectionEnd,dir=el.selectionDirection;
+      if(next!==old){el.value=next;if(a!==null&&b!==null)el.setSelectionRange(upper(old.slice(0,a)).length,upper(old.slice(0,b)).length,dir||'none');}
+      onFormatted();
+    };
+    apply();
+    el.addEventListener('compositionstart',()=>{composing=true;});
+    el.addEventListener('input',e=>{if(!composing&&!e.isComposing)apply();});
+    el.addEventListener('compositionend',()=>{composing=false;apply();});
+  }
   const descriptionLength = value => Array.from(String(value??'').normalize('NFC').replace(/^[ \t]*[-•–—][ \t]*/gm,'').replace(/\s+/gu,' ').trim()).length;
   const MIN_DESCRIPTION=150;
   let descriptionSeq=0;
@@ -60,5 +74,5 @@
     el.addEventListener('input',update);
     update();
   }
-  window.FinnieTextFormat={format,bind,descriptionLength,MIN_DESCRIPTION,bindDescription};
+  window.FinnieTextFormat={format,bind,descriptionLength,MIN_DESCRIPTION,bindDescription,bindUppercase};
 })();

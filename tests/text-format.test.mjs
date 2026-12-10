@@ -27,3 +27,11 @@ test('Description formatting includes bullet lines and punctuation, with matchin
  for(const s of ['', '  a  ', 'a'.repeat(149),'a'.repeat(150),'  - \n -  ','a\u0301'.repeat(150)])assert.equal(client(s),server(s));
  assert.equal(client('a'.repeat(149)+'   '),149);assert.equal(client('a'.repeat(150)),150);assert.equal(client('  - \n -  '),0);assert.equal(client('a\u0301'.repeat(150)),150);
 });
+
+ test('Experience uppercase handles initial values, IME, accents, paste and caret',()=>{
+ const events={};const el={value:'công ty ánh',selectionStart:3,selectionEnd:3,selectionDirection:'none',setAttribute(){},addEventListener(n,fn){events[n]=fn;},setSelectionRange(a,b){this.selectionStart=a;this.selectionEnd=b;}};
+ let last;window.FinnieTextFormat.bindUppercase(el,()=>last=el.value);assert.equal(last,'CÔNG TY ÁNH');assert.equal(el.selectionStart,3);
+ events.compositionstart();el.value='đặng';events.input({isComposing:true});assert.equal(el.value,'đặng');events.compositionend();assert.equal(last,'ĐẶNG');
+ el.value='aßb';el.selectionStart=el.selectionEnd=2;events.input({inputType:'insertFromPaste'});assert.equal(last,'ASSB');assert.equal(el.selectionStart,3);
+ el.value='';events.input({inputType:'deleteContentBackward'});assert.equal(last,'');
+ });

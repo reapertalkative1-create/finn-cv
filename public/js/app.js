@@ -517,6 +517,16 @@
   function openFileDialog() { avatarInput.click(); }
   $("#addAvatarBtn").addEventListener("click", openFileDialog);
   $("#changeAvatarBtn").addEventListener("click", openFileDialog);
+  $("#editAvatarBtn").addEventListener("click", async () => {
+    if (avatarBusy || !state.avatar) return;
+    const generation = ++avatarGeneration, original = state.originalPortrait;
+    avatarBusy = true;
+    try {
+      const data = await window.FinniePortraitEditor.open(window.FinniePortrait.valid(original) ? original.data : state.avatar, state.avatar);
+      if (data && generation === avatarGeneration) setAvatar(data, original);
+    } catch (err) { if (generation === avatarGeneration) toast(err.message); }
+    finally { if (generation === avatarGeneration) avatarBusy = false; }
+  });
 
   function setAvatar(data, original=null) {
     state.avatar = data || "";

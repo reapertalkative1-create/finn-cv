@@ -28,7 +28,7 @@
   }
 </style>
 <link rel="stylesheet" href="css/style.css?rev=description-150">
-<link rel="stylesheet" href="css/dialog.css?rev=mobile-touch"><link rel="stylesheet" href="css/calendar.css?rev=431-icon"><link rel="stylesheet" href="css/motion.css?rev=1"><link rel="stylesheet" href="css/studio.css?rev=1"></head>
+<link rel="stylesheet" href="css/dialog.css?rev=mobile-touch"><link rel="stylesheet" href="css/calendar.css?rev=431-icon"><link rel="stylesheet" href="css/motion.css?rev=1"><link rel="stylesheet" href="css/studio.css?rev=1"><link rel="stylesheet" href="css/portrait-editor.css?rev=069"></head>
 <body class="cv-editor bg-slate-100 text-slate-700 antialiased">
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -88,7 +88,7 @@
                     <button type="button" class="btn-ghost" id="changeAvatarBtn">
                       <svg class="ico"><use href="#i-camera"></use></svg> Đổi ảnh
                     </button>
-                    <button type="button" class="btn-ghost-danger" id="removeAvatarBtn">Xoá ảnh</button>
+                    <button type="button" class="btn-ghost u069-launch" id="editAvatarBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3v15h15M3 6h15v15"/></svg>Chỉnh ảnh</button><button type="button" class="btn-ghost-danger" id="removeAvatarBtn">Xoá ảnh</button>
                   </div>
                 </div>
                 <div class="center" id="avatarEmpty">
@@ -317,7 +317,7 @@
 <dialog id="exportResult" class="v5-result"><div class="v5-result-head"><div><h2>CV đã xuất thành công</h2><p id="savedRecord" class="draft-note"></p></div><form method="dialog"><button class="btn-outline">Đóng</button></form></div><p class="v5-notice">Ảnh bên dưới đã che Email/Telegram và số điện thoại.</p><img id="publicImage" alt="Ảnh CV đã che thông tin"><a id="publicDownload" class="btn-export-sm">Tải ảnh chia sẻ</a><p class="mobile-save-help">Nếu điện thoại không tải được, nhấn giữ ảnh phía trên để lưu ảnh vào máy.</p>
 </dialog>
 
-<script src="js/dialog.js?rev=mobile-touch"></script><script src="js/api.js?rev=mobile-touch"></script>
+<dialog id="portraitEditor" class="u069" aria-labelledby="portraitEditorTitle"><div class="u069-body"><header class="u069-top"><span class="u069-me"><img alt="Ảnh hiện tại"></span><div><b id="portraitEditorTitle">CHỈNH ẢNH CHÂN DUNG</b><small>Căn ảnh vào khung CV</small></div><button type="button" class="u069-close" aria-label="Đóng">×</button></header><div class="u069-crop" tabindex="0" role="group" aria-label="Căn ảnh bằng cách kéo, phím mũi tên hoặc phím cộng trừ"><img class="u069-img" alt="" draggable="false"><span class="u069-ring" aria-hidden="true"><span class="u069-grid"></span></span></div><p class="u069-hint">Kéo ảnh để căn chỉnh · Cuộn hoặc dùng thanh thu phóng</p><div class="u069-tools"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="M12 12l4 4M6 8h4"/></svg><input class="u069-z" type="range" min="100" max="300" value="100" aria-label="Thu phóng ảnh"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="M12 12l4 4M6 8h4M8 6v4"/></svg><button class="u069-rot" type="button" aria-label="Xoay ảnh 90 độ" title="Xoay 90°"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M14.5 9A5.5 5.5 0 1 1 9 3.5h3M10.5 1.5L12.5 3.5 10.5 5.5"/></svg></button></div><div class="u069-meta"><span class="u069-percent">100%</span><span class="u069-angle">0°</span><button class="u069-reset" type="button">Đặt lại</button></div><p class="u069-status" role="status"></p><div class="u069-acts"><button class="u069-b ghost" type="button">Hủy</button><button class="u069-b main" type="button">Áp dụng ảnh</button></div><small class="u069-note">Ảnh gốc không bị thay đổi.</small></div></dialog><script src="js/dialog.js?rev=mobile-touch"></script><script src="js/api.js?rev=mobile-touch"></script>
 <script src="js/data.js?rev=positions-new"></script>
 <script src="js/provinces.js?rev=mobile-touch"></script>
 <script src="assets/template/art-data.js"></script>
@@ -325,9 +325,9 @@
 <script src="js/image-export.js?rev=education-uppercase"></script>
 <script src="js/draft.js?rev=original-photo"></script>
 
-<script src="js/portrait.js?rev=original-photo"></script>
+<script src="js/portrait.js?rev=original-photo"></script><script src="js/portrait-editor.js?rev=069"></script>
 <script src="js/text-format.js?rev=education-uppercase"></script>
-<script src="js/calendar.js?rev=431-icon"></script><script src="js/app.js?rev=calendar-431"></script>
+<script src="js/calendar.js?rev=431-icon"></script><script src="js/app.js?rev=calendar-431-photo-069"></script>
 <script src="js/layout.js?rev=mobile-export-dock-motion"></script>
 <script src="js/studio.js?rev=1"></script></body>
 </html>

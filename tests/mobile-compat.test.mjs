@@ -19,11 +19,11 @@ test('Mobile compatibility: legacy image load and rounded Canvas paths work with
 });
 test('Mobile UI: touch-friendly date selection, deferred preview and refreshed script references',()=>{
  const app=read('public/js/app.js'),layout=read('public/js/layout.js'),html=read('public/index.html');
- assert.match(app,/if \(!touchLayout\(\) && !wrap\.classList\.contains\("open"\)\) openPanel\(\)/);
- assert.match(app,/if \(touchLayout\(\)\) wrap\.classList\.remove\("open"\)/);
+ assert.match(app,/FinnieCalendar\.mount\(input/);
+ assert.match(read("public/js/calendar.js"),/trigger\.addEventListener\('click'/);
  assert.match(app,/if \(previewHidden\(\)\) measuredHeight=renderer\.measure\(model\)\.height/);
  assert.match(layout,/cv-view-changed/);
- assert.match(html,/js\/app\.js\?rev=education-uppercase/);
+ assert.match(html,/js\/app\.js\?rev=calendar-431/);
  assert.match(html,/js\/image-export\.js\?rev=education-uppercase/);
  assert.match(html,/mobile-save-help/);
  for(const name of ['index.html','admin.html','login.html'])assert.match(read('public/'+name),/js\/dialog\.js\?rev=mobile-touch/);

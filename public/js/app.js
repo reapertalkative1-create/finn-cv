@@ -46,6 +46,7 @@
     opts = opts || {};
     // Dynamic selects must share the same host contract as static selects.
     host.classList.add("select-host");
+    if (/^(from|to)(Month|Year)$/.test(host.dataset.slot || host.dataset.select || "")) host.classList.add("u431-choice");
     const placeholder = host.dataset.placeholder || "Chọn";
     const clearable = host.dataset.clearable === "true";
     host.classList.toggle("clearable", clearable);
@@ -288,107 +289,10 @@
   });
 
   /* ---------------- datepicker ---------------- */
-  function closeAllDatepickers() {
-    $$(".datepicker.open").forEach(el => el.classList.remove("open"));
-  }
-  function pad2(n) { return String(n).padStart(2, "0"); }
-
+  function closeAllDatepickers() { window.FinnieCalendar.closeAll(); }
   function initDatepicker(input) {
     const wrap = input.closest(".datepicker");
-    const panel = document.createElement("div");
-    panel.className = "dp-panel";
-    wrap.appendChild(panel);
-
-    let viewYear, viewMonth;
-    const today = new Date();
-
-    function parse() {
-      const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(input.value.trim());
-      if (!m) return null;
-      const d = +m[1], mo = +m[2], y = +m[3];
-      if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
-      const dt = new Date(y, mo - 1, d);
-      if (dt.getDate() !== d || dt.getMonth() !== mo - 1) return null;
-      return dt;
-    }
-
-    function render() {
-      const sel = parse();
-      if (viewYear === undefined) {
-        const cur = sel || today;
-        viewYear = cur.getFullYear();
-        viewMonth = cur.getMonth();
-      }
-      const first = new Date(viewYear, viewMonth, 1);
-      const startDow = (first.getDay() + 6) % 7;
-      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-      const prevDays = new Date(viewYear, viewMonth, 0).getDate();
-
-      let html = '<div class="dp-head">' +
-        '<button type="button" data-nav="-1" aria-label="Trước">&#8249;</button>' +
-        '<span class="dp-title">Tháng ' + (viewMonth + 1) + ' ' + viewYear + '</span>' +
-        '<button type="button" data-nav="1" aria-label="Sau">&#8250;</button></div>' +
-        '<div class="dp-grid">';
-      ["T2", "T3", "T4", "T5", "T6", "T7", "CN"].forEach(d => { html += '<div class="dp-dow">' + d + "</div>"; });
-
-      for (let i = startDow - 1; i >= 0; i--) {
-        html += '<div class="dp-day other">' + (prevDays - i) + "</div>";
-      }
-      for (let d = 1; d <= daysInMonth; d++) {
-        const isToday = d === today.getDate() && viewMonth === today.getMonth() && viewYear === today.getFullYear();
-        const isSel = sel && d === sel.getDate() && viewMonth === sel.getMonth() && viewYear === sel.getFullYear();
-        let cls = "dp-day";
-        if (isToday) cls += " today";
-        if (isSel) cls += " selected";
-        html += '<div class="' + cls + '" data-day="' + d + '">' + d + "</div>";
-      }
-      const total = startDow + daysInMonth;
-      const trail = (7 - (total % 7)) % 7;
-      for (let d = 1; d <= trail; d++) { html += '<div class="dp-day other">' + d + "</div>"; }
-      html += "</div>";
-      panel.innerHTML = html;
-
-      panel.querySelectorAll("[data-nav]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          viewMonth += +btn.dataset.nav;
-          if (viewMonth < 0) { viewMonth = 11; viewYear--; }
-          if (viewMonth > 11) { viewMonth = 0; viewYear++; }
-          render();
-        });
-      });
-      panel.querySelectorAll(".dp-day[data-day]").forEach(day => {
-        day.addEventListener("click", () => {
-          input.value = pad2(+day.dataset.day) + "/" + pad2(viewMonth + 1) + "/" + viewYear;
-          input.dispatchEvent(new Event("input", { bubbles: true }));
-          wrap.classList.remove("open");
-        });
-      });
-    }
-
-    function openPanel() {
-      closeAllDatepickers();
-      wrap.classList.add("open");
-      render();
-    }
-
-    input.addEventListener("focus", () => { if (!touchLayout() && !wrap.classList.contains("open")) openPanel(); });
-    input.addEventListener("click", (e) => { e.stopPropagation(); if (touchLayout()) wrap.classList.remove("open"); else openPanel(); });
-    wrap.querySelector(".datepicker-btn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (wrap.classList.contains("open")) wrap.classList.remove("open");
-      else openPanel();
-    });
-    input.addEventListener("input", () => {
-      let v = input.value.replace(/[^\d]/g, "").slice(0, 8);
-      if (v.length >= 5) v = v.slice(0, 2) + "/" + v.slice(2, 4) + "/" + v.slice(4);
-      else if (v.length >= 3) v = v.slice(0, 2) + "/" + v.slice(2);
-      input.value = v;
-    });
-    input.addEventListener("blur", () => {
-      const d = parse();
-      if (d) input.value = pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear();
-      if (!touchLayout()) setTimeout(() => wrap.classList.remove("open"), 150);
-    });
+    window.FinnieCalendar.mount(input,{host:wrap,trigger:wrap.querySelector(".datepicker-btn")});
   }
 
   /* ---------------- multiselect ---------------- */

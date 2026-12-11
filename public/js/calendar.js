@@ -8,7 +8,9 @@
  function closeAll(){if(active)active.close();}
  function mount(input,options={}){
   const kind=options.kind||'day',host=options.host||input.parentElement;host.classList.add('u431-field');
-  let trigger=options.trigger;if(!trigger){trigger=button('▦','u431-trigger','Chọn '+(kind==='day'?'ngày sinh':kind==='month'?'tháng':'năm'));host.append(trigger);}
+  let trigger=options.trigger;if(!trigger){trigger=button('','u431-trigger','Chọn '+(kind==='day'?'ngày sinh':kind==='month'?'tháng':'năm'));host.append(trigger);}
+  trigger.classList.add('u431-icon-trigger');
+  trigger.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/><path d="M8 14h.01m4 0h.01m4 0h.01M8 17.5h.01m4 0h.01" stroke-width="2.8"/></svg>';
   const panel=document.createElement('div');panel.className='u431 u431-c';panel.id='finnie-calendar-'+(++seq);panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label',trigger.getAttribute('aria-label')||'Chọn thời gian');host.append(panel);
   trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls',panel.id);trigger.setAttribute('aria-expanded','false');
   const head=document.createElement('div');head.className='u431-hd';const title=button('','u431-title','Chọn nhanh tháng hoặc năm'),prev=button('‹','u431-nav','Trước'),next=button('›','u431-nav','Sau');head.append(title,prev,next);

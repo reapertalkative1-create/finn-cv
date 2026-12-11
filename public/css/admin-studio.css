@@ -26,3 +26,28 @@
 .admin-page .admin-nav a.v5-nav{background:#e0f2ff;color:#0d5e90;border-color:#b5ddf5}.admin-page .as-detail-info .admin-actions{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 14px}.admin-page .as-detail-info .admin-actions>*{min-width:0;padding:8px 5px}.admin-page .as-detail-info .v5-notice{margin-bottom:0}
 @media(max-width:900px){.admin-page #asRecords[data-mobile-pane=detail] .admin-stats{display:none}}
 @media(max-width:480px){.admin-page .admin-nav .v5-nav{width:auto;padding:5px 7px;font-size:10px;min-height:34px;height:auto;white-space:nowrap}.admin-page .admin-nav #securityNav{padding:5px 7px}.admin-page .admin-nav{gap:3px}.admin-page .admin-brand{gap:5px}.admin-page .admin-brand strong{font-size:13px}}
+
+/* Mobile: document is the sole scroll surface outside modal dialogs. */
+@media(max-width:900px){
+ .admin-page:not(.fn-legacy-modal-open){height:auto;min-height:100dvh;overflow:visible}
+ .admin-page .as-workspace,.admin-page #asRecords,.admin-page #asRecordGrid,.admin-page .as-list-card,.admin-page .as-detail-card,.admin-page .as-list-card>.admin-body,.admin-page #list{overflow:visible;overscroll-behavior:auto;min-height:0;max-height:none}
+ .admin-page #list{touch-action:pan-y pinch-zoom;display:flex;flex-direction:column;gap:5px}
+ .admin-page #list .record{touch-action:pan-y pinch-zoom;min-height:64px;padding:8px 26px 8px 11px;background:#fff;border-radius:10px}
+ .admin-page #list .record[aria-pressed=true]{background:#e9f6ff}
+ .admin-page #list .record strong{font-size:13px;line-height:1.35}
+ .admin-page #list .record span{font-size:12px;line-height:1.35}
+ .admin-page #list .record small{font-size:10px;line-height:1.4;margin-top:3px}
+ .admin-page .as-list-card>.admin-card-head,.admin-page .as-detail-card>.admin-card-head{border-radius:16px 16px 0 0}
+ .admin-page .as-list-card .cloud-pagination{padding:6px 0 2px}
+ .admin-page .as-list-card .cloud-pagination button{min-height:44px}
+ .admin-page .as-detail-card .as-back{width:40px;height:40px}
+ .admin-page .as-workspace{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:480px){
+ .admin-page .admin-header{min-height:56px;padding:7px 9px}
+ .admin-page .admin-hero{padding:10px 12px}
+ .admin-page .stat{min-height:66px;padding-top:7px;padding-bottom:7px}
+ .admin-page .stat strong{font-size:20px;margin-top:2px}
+ .admin-page .as-tabs button{min-height:44px}
+ .admin-page .as-list-card .cloud-tabs button{min-height:40px}
+}

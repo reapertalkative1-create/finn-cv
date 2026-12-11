@@ -12,7 +12,9 @@
   const labels = ['Cá nhân', 'Địa chỉ', 'Học vấn & kỹ năng', 'Kinh nghiệm & HR'];
   let active = 0;
   function setView(view) {
+    const changed = splitter.dataset.mobileView !== view;
     splitter.dataset.mobileView = view;
+    if (changed) splitter.dataset.motionView = view;
     edit.setAttribute('aria-pressed', String(view === 'edit'));
     preview.setAttribute('aria-pressed', String(view === 'preview'));
     window.dispatchEvent(new Event('resize'));
@@ -20,7 +22,9 @@
   }
   function showStep(index, focusTab = false) {
     if (!Number.isInteger(index) || index < 0 || index >= tabs.length) return;
+    const previous = active;
     active = index;
+    if (index !== previous) panels[index].dataset.motionStep = index > previous ? 'forward' : 'backward';
     document.querySelectorAll('.select-host.open,.multiselect-host.open,.datepicker.open').forEach(el => { if (el._closeSelect) el._closeSelect(); else el.classList.remove('open'); });
     tabs.forEach((tab,i) => {
       tab.setAttribute('aria-selected', String(i === index));

@@ -63,6 +63,6 @@ test('One original FINNIE header for all themes, Christmas changes colors only',
   assert.doesNotMatch(html, /nh103-|NH103_|noel-header\/integrate/);
   assert.doesNotMatch(worker, /renderHeaderPage/);
   assert.match(css, /\.cv-editor\.christmas-editor \.pu-header\s*\{/);
-  assert.match(js, /toggle\.hidden=!allow/);
+  assert.match(js, /toggle\.hidden=!\(allow\|\|allowTet\)/);
   assert.doesNotMatch(js, /nh103-animated/);
 });

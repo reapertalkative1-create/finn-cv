@@ -14,7 +14,7 @@ export async function cvTheme(req,env,admin){
  try{while(true){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>10000000){await reader.cancel();throw fail(413,'Kho mẫu vượt 10 MB.');}parts.push(value);}}finally{reader.releaseLock();}
  let data;try{data=JSON.parse(await new Blob(parts).text());}catch{throw fail(400,'Dữ liệu không hợp lệ.');}
  if(!Array.isArray(data.templates)||data.templates.length>5)throw fail(400,'Tối đa 5 mẫu.');
- const ids=new Set(['default','christmas']);
+ const ids=new Set(['default','christmas','tet']);
  const templates=data.templates.map(t=>{
   if(typeof t.id!=='string'||!/^custom-[a-f0-9-]{36}$/.test(t.id)||ids.has(t.id)||typeof t.name!=='string'||!t.name.trim()||t.name.length>60||typeof t.image!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(t.image)||t.image.length>1400000)throw fail(400,'Mẫu ảnh không hợp lệ.');
   ids.add(t.id);return {id:t.id,name:t.name.trim(),image:t.image};

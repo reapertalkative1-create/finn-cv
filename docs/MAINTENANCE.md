@@ -28,3 +28,9 @@
 
 ## Phạm vi review
 Đã rà cây thư mục, các trang HTML, module giao diện chính, phần header, theme và cấu trúc router backend. Ưu tiên tách bộ chọn trùng lặp và header. Chưa tách `worker.mjs` hay viết lại `app.js` toàn bộ: cần bộ kiểm thử đầy đủ với D1/R2 và trình duyệt trước khi đổi kiến trúc lớn. Giữ nguyên asset gốc, dữ liệu tỉnh thành, migration và tài liệu lịch sử.
+
+## Mẫu Tết
+- `public/js/tet-original.js`: dựng CV theo tọa độ mẫu Tết 660 × 825, co giãn nội dung, cắt ảnh theo khung thực tế.
+- `public/assets/template/tet/` và `src/tet-asset.mjs`: PNG 2K gốc, kiểm tra checksum khi phục vụ.
+- `public/css/tet-motion.css` + `public/js/tet-motion.js`: bảng màu, lồng đèn, cánh hoa, pháo hoa. Dùng chung nút bật/tắt hiệu ứng, không thay header HTML.
+- `public/js/admin-theme.js` và `src/cv-theme.mjs`: ba lựa chọn mặc định, Noel, Tết. Chỉ admin thay mẫu đang dùng.

@@ -40,16 +40,18 @@
  }
  function update(){
    frame=0;
-   const christmas=window.FinnieCVTheme?.active==='christmas',allow=christmas&&!reduced.matches;
+   const active=window.FinnieCVTheme?.active,christmas=active==='christmas',tet=active==='tet',allow=christmas&&!reduced.matches,allowTet=tet&&!reduced.matches;
    document.body.classList.toggle('christmas-editor',christmas);
+   document.body.classList.toggle('tet-editor',tet);
+   document.body.classList.toggle('tet-animated',allowTet&&enabled&&!document.hidden);
    document.body.classList.toggle('christmas-animated',allow&&enabled&&!document.hidden);
    ocean.hidden=!christmas;
    if(christmas)populateOcean();
    ocean.toggleAttribute('data-paused',!allow||!enabled||document.hidden);
-   toggle.hidden=!allow;
+   toggle.hidden=!(allow||allowTet);
    toggle.setAttribute('aria-pressed',String(enabled));
-   toggle.textContent=enabled?'❄ Hiệu ứng: Bật':'❄ Hiệu ứng: Tắt';
-   toggle.title=enabled?'Tắt hiệu ứng Giáng sinh toàn trang':'Bật hiệu ứng Giáng sinh toàn trang';
+   toggle.textContent=(tet?'✿ ':'❄ ')+'Hiệu ứng: '+(enabled?'Bật':'Tắt');
+   toggle.title=(enabled?'Tắt':'Bật')+' hiệu ứng '+(tet?'Tết':'Giáng sinh')+' toàn trang';
    scroller.classList.toggle('christmas-water',christmas);
    const w=paper.offsetWidth,h=paper.offsetHeight,show=allow&&enabled&&w>0&&h>0&&paper.height>200;
    layer.hidden=!show;

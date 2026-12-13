@@ -33,6 +33,7 @@
   }
   function render(canvas, model, avatar, scale=1, measureOnly=false, theme=window.FinnieCVTheme) {
     if(theme?.active==='christmas'&&theme.image)return window.FinnieChristmasOriginal.render(canvas,model,avatar,scale,measureOnly,theme.image);
+    if(theme?.active==='tet'&&theme.image)return window.FinnieTetOriginal.render(canvas,model,avatar,scale,measureOnly,theme.image);
     const seasonal=false,custom=theme?.image;
     const c = canvas.getContext('2d');
     if (!c) throw new Error('Trình duyệt không hỗ trợ vẽ CV hoặc thiếu bộ nhớ.');

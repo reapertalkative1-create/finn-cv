@@ -58,7 +58,7 @@
     el.addEventListener('compositionend',()=>{composing=false;apply();});
   }
   const descriptionLength = value => Array.from(String(value??'').normalize('NFC').replace(/^[ \t]*[-•–—][ \t]*/gm,'').replace(/\s+/gu,' ').trim()).length;
-  const MIN_DESCRIPTION=150;
+  const MIN_DESCRIPTION=100;
   let descriptionSeq=0;
   function bindDescription(el,counter,onFormatted=()=>{}){
     counter.id='description-count-'+(++descriptionSeq);
@@ -68,7 +68,7 @@
       const n=descriptionLength(el.value),ok=n>=MIN_DESCRIPTION;
       counter.textContent=n+'/'+MIN_DESCRIPTION+' ký tự · '+(ok?'Đã đủ yêu cầu':'Còn thiếu '+(MIN_DESCRIPTION-n)+' ký tự');
       counter.classList.toggle('is-complete',ok);
-      el.setCustomValidity(ok?'':'Mô tả công việc cần ít nhất 150 ký tự.');
+      el.setCustomValidity(ok?'':'Mô tả công việc cần ít nhất 100 ký tự.');
     };
     bind(el,'description',()=>{update();onFormatted();});
     el.addEventListener('input',update);

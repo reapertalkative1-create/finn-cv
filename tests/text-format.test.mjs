@@ -24,8 +24,8 @@ test('Description formatting includes bullet lines and punctuation, with matchin
  const {descriptionLength:server}=await import('../src/cv-model.mjs');
  const client=window.FinnieTextFormat.descriptionLength;
  for(const [input,expected] of [['tư vấn,quản lý.hỗ trợ.','Tư vấn, quản lý. Hỗ trợ. '],['- hỗ trợ\n- tư vấn,giải đáp.','- Hỗ trợ\n- Tư vấn, giải đáp. '],['chăm sóc,','Chăm sóc, '],['- điểm 8.5','- Điểm 8.5']]){const r=f(input,'description');assert.equal(r.value,expected);assert.equal(r.start,expected.length);}
- for(const s of ['', '  a  ', 'a'.repeat(149),'a'.repeat(150),'  - \n -  ','a\u0301'.repeat(150)])assert.equal(client(s),server(s));
- assert.equal(client('a'.repeat(149)+'   '),149);assert.equal(client('a'.repeat(150)),150);assert.equal(client('  - \n -  '),0);assert.equal(client('a\u0301'.repeat(150)),150);
+ for(const s of ['', '  a  ', 'a'.repeat(99),'a'.repeat(100),'  - \n -  ','a\u0301'.repeat(100)])assert.equal(client(s),server(s));
+ assert.equal(client('a'.repeat(99)+'   '),99);assert.equal(client('a'.repeat(100)),100);assert.equal(client('  - \n -  '),0);assert.equal(client('a\u0301'.repeat(100)),100);
 });
 
  test('Experience uppercase handles initial values, IME, accents, paste and caret',()=>{
@@ -35,3 +35,21 @@ test('Description formatting includes bullet lines and punctuation, with matchin
  el.value='aßb';el.selectionStart=el.selectionEnd=2;events.input({inputType:'insertFromPaste'});assert.equal(last,'ASSB');assert.equal(el.selectionStart,3);
  el.value='';events.input({inputType:'deleteContentBackward'});assert.equal(last,'');
  });
+
+test('Minimum description: 99 rejected and 100 accepted in client and server, for each experience',async()=>{
+ const {validateModel}=await import('../src/cv-model.mjs');
+ const {MIN_DESCRIPTION,bindDescription}=window.FinnieTextFormat;
+ assert.equal(MIN_DESCRIPTION,100);
+ const events={},attrs={};let validity='',complete=false;
+ const el={value:'a'.repeat(99),maxLength:4000,getAttribute(k){return attrs[k]||null;},setAttribute(k,v){attrs[k]=v;},addEventListener(k,fn){(events[k]??=[]).push(fn);},setCustomValidity(v){validity=v;},setSelectionRange(){}};
+ const counter={classList:{toggle(k,v){complete=v;}}};
+ bindDescription(el,counter);assert.match(validity,/100 ký tự/);assert.match(counter.textContent,/99\/100/);assert.equal(complete,false);
+ el.value='a'.repeat(100);for(const fn of events.input)fn({});assert.equal(validity,'');assert.match(counter.textContent,/100\/100/);assert.equal(complete,true);
+ const exp={fromMonth:'Tháng 1',fromYear:'2020',toMonth:'Tháng 2',toYear:'2022',companyName:'Demo',positionAgo:'HR',desPositionAgo:'a'.repeat(100)};
+ const model={values:{fullname:'Demo',position:'HR',birthdate:'01/01/2000',gender:'Nam',country:'Việt Nam',folk:'Kinh',phone:'0901234567',email:'demo@example.invalid',address:'Hà Nội',degree:'12/12',school:'THPT Demo',introducer:'FINNIE'},experiences:[exp,exp],languages:[],avatar:'data:image/jpeg;base64,/9j/2Q=='};
+ for(const allowHR of [false,true]){
+   const check=m=>validateModel(m,(_code,msg)=>Error(msg),()=>true,{allowHR});
+   assert.equal(check(model).experiences.length,2);
+   for(const i of [0,1]){const copy=structuredClone(model);copy.experiences[i].desPositionAgo='a'.repeat(99);assert.throws(()=>check(copy),/100 ký tự/);}
+ }
+});

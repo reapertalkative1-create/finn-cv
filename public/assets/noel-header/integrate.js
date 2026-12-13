@@ -10,13 +10,14 @@
  for(const [i,l] of manifest.layers.entries()){
   if(!/^layers\/[\w-]+\.svg$/.test(l.file))throw Error('Invalid asset path');
   const url=new URL(l.file,root).href;
-  // Keep original button artwork in assets; real HTML controls remain interactive.
+  // Original button art is archived; real HTML controls remain clickable and dynamic.
   if(i>=93&&i<=95)continue;
   const target=i>=96?logo:scene;
   const g=make('g',{class:'nh103-layer nh103-'+l.animation,'data-layer':l.name});
   g.style.setProperty('--period',(4+i%7*.6)+'s');g.style.setProperty('--delay',(-i*.37%6)+'s');g.style.transformOrigin=l.origin[0]+'px '+l.origin[1]+'px';
   const image=make('image',{href:url,width:2560,height:139});g.append(image);target.append(g);
-  if(i===98||i===99){const count=9;g.replaceChildren();for(let n=0;n<count;n++){const part=make('svg',{x:l.x+l.w*n/count,y:l.y,width:l.w/count,height:l.h,viewBox:l.x+l.w*n/count+' '+l.y+' '+l.w/count+' '+l.h,class:'nh103-letter'});part.style.setProperty('--letter',n);part.append(make('image',{href:url,width:2560,height:139}));g.append(part);}}
+  // Original artwork for each word is revealed in sequential clipped slices.
+  if(i===98||i===99){const count=9;g.replaceChildren();for(let n=0;n<count;n++){const part=make('svg',{x:l.x+l.w*n/count,y:l.y,width:l.w/count,height:l.h,viewBox:`${l.x+l.w*n/count} ${l.y} ${l.w/count} ${l.h}`,class:'nh103-letter'});part.style.setProperty('--letter',n);part.append(make('image',{href:url,width:2560,height:139}));g.append(part);}}
   pending.push(new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=reject;img.src=url;}));
  }
  await Promise.all(pending);header.prepend(scene);brand.prepend(logo);header.classList.add('nh103-ready');loaded=true;

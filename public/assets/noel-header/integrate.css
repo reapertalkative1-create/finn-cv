@@ -19,4 +19,4 @@
 @keyframes nh103-text{0%,60%,100%{filter:brightness(1)}20%{filter:brightness(1.4) drop-shadow(0 0 2px #fff3bb)}}
 @media(max-width:640px){.cv-editor.christmas-editor .nh103-ready .nh103-logo{width:112px;height:54px}.cv-editor.christmas-editor .nh103-ready>.nh103-scene{width:900px;left:50%;transform:translateX(-50%)}.cv-editor.christmas-editor .nh103-ready .ml-auto{padding:2px;gap:3px}.cv-editor.christmas-editor .nh103-ready>.mx-auto{padding-inline:6px;gap:3px}}
 @media(prefers-reduced-motion:reduce){.nh103-layer,.nh103-letter{animation:none!important}}
-@media print{.nh103-scene,.nh103-logo{display:none!important}.nh103-ready a.flex>span{position:static!important;width:auto!important;height:auto!important;clip-path:none!important}}
+@media print{.nh103-scene,.nh103-logo{display:none!important}.nh103-ready a.flex>span{position:static!important;width:auto!important;height:auto!important;clip-path:none!important;overflow:visible!important}}

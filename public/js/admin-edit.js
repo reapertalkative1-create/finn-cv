@@ -9,113 +9,13 @@
  const expFields=[['fromMonth','Từ tháng',20,Array.from({length:12},(_,i)=>`Tháng ${i+1}`)],['fromYear','Từ năm',4],['toMonth','Đến tháng',20,Array.from({length:12},(_,i)=>`Tháng ${i+1}`)],['toYear','Đến năm',4],['companyName','Công ty',300],['positionAgo','Vị trí công việc',300],['desPositionAgo','Mô tả công việc',4000,null,true]];
  function field(def,value='',required=true,yearOptions=null){const [name,label,max,opts,multi]=def,wrap=document.createElement('label');wrap.className='cv-edit-field';const title=document.createElement('span');title.textContent=label+(required?' *':'');wrap.append(title);let el;if(opts){el=document.createElement('select');const empty=new Option('Chọn '+label.toLowerCase(),'');el.add(empty);for(const opt of opts)el.add(new Option(opt,opt));if(value&&!opts.includes(value))el.add(new Option(value,value));}else{el=document.createElement(multi?'textarea':'input');el.maxLength=max;if(multi)el.rows=3;else el.type='text';if(name==='phone')el.inputMode='tel';if(name==='birthdate')el.placeholder='dd/mm/yyyy';if(name==='fromYear'||name==='toYear')el.inputMode='numeric';}el.className='cv-input';el.name=name;el.required=required;el.value=value||'';if(name==='fullname'||name==='position'||name==='introducer'){const upper=()=>{const a=el.selectionStart,b=el.selectionEnd;el.value=el.value.toLocaleUpperCase('vi-VN');if(a!==null&&b!==null)el.setSelectionRange(a,b);};el.addEventListener('input',e=>{if(!e.isComposing)upper();});el.addEventListener('compositionend',upper);}if(name==='companyName'||name==='positionAgo')window.FinnieTextFormat.bindUppercase(el,schedulePreview);if(name==='school'||name==='major')window.FinnieTextFormat.bindUppercase(el,schedulePreview);if(name==='additionalSkills')window.FinnieTextFormat.bind(el,'skills',schedulePreview);wrap.append(el);if(name==='desPositionAgo'){el.placeholder='Mô tả công việc (tối thiểu 100 ký tự)';const counter=document.createElement('small');counter.className='description-count';wrap.append(counter);window.FinnieTextFormat.bindDescription(el,counter,schedulePreview);}if(name==='position'){const list=document.createElement('datalist');list.id='cvEditPositionOptions';for(const opt of window.APP_DATA.positions)list.append(new Option(opt,opt));el.setAttribute('list',list.id);el.setAttribute('autocapitalize','characters');el.placeholder='Nhập hoặc chọn vị trí ứng tuyển';wrap.append(list);}if(name==='birthdate')window.FinnieCalendar.mount(el,{host:wrap});if(name==='fromMonth'||name==='toMonth')window.FinnieCalendar.mount(el,{host:wrap,kind:'month'});if(name==='fromYear'||name==='toYear')window.FinnieCalendar.mount(el,{host:wrap,kind:'year',values:yearOptions||window.APP_DATA.years});return wrap;}
   function createMultiselect(host, options, onChange) {
-    host.classList.add("multiselect-host");
-    const placeholder = host.dataset.placeholder || "Chọn";
-    let selected = [];
-    host.replaceChildren();
-    const trigger = document.createElement("div");
-    trigger.className = "multiselect-trigger";
-    const content = document.createElement("div");
-    content.className = "chips";
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "multi-toggle";
-    toggle.id = "cvEditLanguages";
-    toggle.setAttribute("aria-label", "Chọn ngoại ngữ");
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.setAttribute("aria-controls", "cvEditLanguagesOptions");
-    toggle.innerHTML = '<svg class="ico sm" viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true"><path d="m3 5 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    trigger.append(content, toggle);
-    host.appendChild(trigger);
-    const panel = document.createElement("div");
-    panel.className = "select-panel";
-    panel.id = "cvEditLanguagesOptions";
-    panel.setAttribute("role", "group");
-    panel.setAttribute("aria-label", "Danh sách ngoại ngữ");
-    host.appendChild(panel);
-
-    function setOpen(open) {
-      host.classList.toggle("open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-    }
-    host._closeSelect = () => setOpen(false);
-    function changed() {
-      renderTrigger();
-      renderPanel();
-      if (onChange) onChange(selected.slice());
-    }
-    function renderTrigger() {
-      host.classList.toggle("has-value", selected.length > 0);
-      content.replaceChildren();
-      if (!selected.length) {
-        const label = document.createElement("span");
-        label.className = "placeholder";
-        label.textContent = placeholder;
-        content.appendChild(label);
-        return;
-      }
-      selected.forEach(v => {
-        const chip = document.createElement("span");
-        chip.className = "chip";
-        const label = document.createElement("span");
-        label.textContent = v;
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.setAttribute("aria-label", "Xoá " + v);
-        remove.textContent = "×";
-        remove.addEventListener("click", e => {
-          e.stopPropagation();
-          selected = selected.filter(x => x !== v);
-          changed();
-          toggle.focus();
-        });
-        chip.append(label, remove);
-        content.appendChild(chip);
-      });
-    }
-    function renderPanel() {
-      panel.replaceChildren();
-      options.forEach(opt => {
-        const el = document.createElement("button");
-        el.type = "button";
-        const checked = selected.includes(opt);
-        el.className = "multi-option" + (checked ? " checked" : "");
-        el.setAttribute("aria-pressed", String(checked));
-        const box = document.createElement("span");
-        box.className = "multi-box";
-        box.setAttribute("aria-hidden", "true");
-        const label = document.createElement("span");
-        label.textContent = opt;
-        el.append(box, label);
-        el.addEventListener("click", () => {
-          const index = options.indexOf(opt);
-          selected = checked ? selected.filter(x => x !== opt) : [...selected, opt];
-          changed();
-          panel.children[index].focus({preventScroll:true});
-        });
-        panel.appendChild(el);
-      });
-    }
-    trigger.addEventListener("click", () => { if (!toggle.disabled) setOpen(!host.classList.contains("open")); });
-    host.addEventListener("keydown", e => {
-      if (e.key === "Escape" && host.classList.contains("open")) {
-        e.preventDefault(); e.stopPropagation(); setOpen(false); toggle.focus();
-      }
-      if (e.key === "ArrowDown" && e.target === toggle) {
-        e.preventDefault(); setOpen(true); panel.firstElementChild?.focus();
-      }
+    return window.FinnieMultiselect.create(host, options, onChange, {
+      toggleId: "cvEditLanguages",
+      panelId: "cvEditLanguagesOptions",
+      chevron: '<svg class="ico sm" viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true"><path d="m3 5 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      guardDisabled: true,
+      stopEscapePropagation: true
     });
-    renderTrigger();
-    renderPanel();
-    return {
-      close() { setOpen(false); },
-      host,
-      get value() { return selected.slice(); },
-      set value(v) {
-        selected = [...new Set((Array.isArray(v) ? v : []).filter(x => options.includes(x)))];
-        changed();
-      }
-    };
   }
  function languageField(values){
   const wrap=document.createElement('div');wrap.className='cv-edit-field cv-edit-languages';

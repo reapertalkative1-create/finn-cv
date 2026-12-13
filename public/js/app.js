@@ -407,6 +407,7 @@
 
   /* ---------------- selects init ---------------- */
   const YEAR_OPTIONS = DATA.years;
+  const PRESENT = "Hiện tại";
   const selects = {};
 
   selects.position = createPositionSelect($('[data-select="position"]'), DATA.positions);
@@ -655,15 +656,30 @@
         '<div><button type="button" class="btn-trash">' +
           '<svg class="ico"><use href="#i-trash"></use></svg> Xoá công ty</button></div>';
 
+      const endMonth = box.querySelector('[data-slot="toMonth"]');
+      const endYear = box.querySelector('[data-slot="toYear"]');
+      if (index >= 1) endYear.dataset.placeholder = "Chọn năm / Hiện tại";
+      if (index === 0 && item.toYear === PRESENT) item.toYear = "";
+      function syncEnd() {
+        const ongoing = index >= 1 && item.toYear === PRESENT;
+        if (ongoing) { item.toMonth = ""; endMonth._api.disable(); }
+        else endMonth._api.enable();
+        endMonth.hidden = ongoing;
+        endYear.style.gridColumn = ongoing ? "1 / -1" : "";
+      }
       box.querySelectorAll("[data-slot]").forEach(slot => {
-        createSelect(slot, slot.dataset.slot.indexOf("Month") !== -1 ? DATA.months : YEAR_OPTIONS, {
+        const key = slot.dataset.slot;
+        const options = key.includes("Month") ? DATA.months : key === "toYear" && index >= 1 ? [PRESENT, ...YEAR_OPTIONS] : YEAR_OPTIONS;
+        createSelect(slot, options, {
           onChange: function (v) {
-            item[slot.dataset.slot] = v;
+            item[key] = v;
+            if (key === "toYear") syncEnd();
             scheduleSync();
           }
         });
-        slot._api.setValue(item[slot.dataset.slot], true);
+        slot._api.setValue(item[key], true);
       });
+      syncEnd();
 
       box.querySelectorAll("[data-field]").forEach(inp => {
         const field = inp.dataset.field;
@@ -841,21 +857,23 @@
       if (v.fromYear && v.toYear && +v.toYear < +v.fromYear) fail(field("toYear"), "Năm kết thúc không được trước năm bắt đầu.");
     }
     if (state.experiences.length < MIN_EXPERIENCES) fail($("#addExpBtn"), "Cần điền đầy đủ ít nhất 2 kinh nghiệm làm việc.");
-    state.experiences.forEach(e => {
+    state.experiences.forEach((e, index) => {
       const box = $('.exp-item[data-id="' + e.id + '"]');
       if (!box) return;
       const start = +e.fromYear * 12 + (DATA.months.indexOf(e.fromMonth) + 1 || 1);
-      const end = +e.toYear * 12 + (DATA.months.indexOf(e.toMonth) + 1 || 12);
+      const ongoing = index >= 1 && e.toYear === PRESENT;
+      const today = new Date(Date.now() + 7 * 3600000);
+      const end = ongoing ? today.getUTCFullYear() * 12 + today.getUTCMonth() + 1 : +e.toYear * 12 + (DATA.months.indexOf(e.toMonth) + 1 || 12);
       const slot = key => $('[data-slot="' + key + '"]', box);
       const input = key => $('[data-field="' + key + '"]', box);
       if (!e.fromMonth) fail(slot("fromMonth"), "Chọn tháng bắt đầu làm việc.");
       if (!e.fromYear) fail(slot("fromYear"), "Chọn năm bắt đầu làm việc.");
-      if (!e.toMonth) fail(slot("toMonth"), "Chọn tháng kết thúc làm việc.");
+      if (!ongoing && !e.toMonth) fail(slot("toMonth"), "Chọn tháng kết thúc làm việc.");
       if (!e.toYear) fail(slot("toYear"), "Chọn năm kết thúc làm việc.");
       if (!e.companyName.trim()) fail(input("companyName"), "Nhập tên công ty.");
       if (!e.positionAgo.trim()) fail(input("positionAgo"), "Nhập vị trí công việc.");
       if (window.FinnieTextFormat.descriptionLength(e.desPositionAgo)<100) fail(input("desPositionAgo"), "Mô tả công việc cần ít nhất 100 ký tự (còn thiếu "+(100-window.FinnieTextFormat.descriptionLength(e.desPositionAgo))+" ký tự).");
-      if (e.fromMonth && e.fromYear && e.toMonth && e.toYear && start > end) fail($('[data-slot="toYear"]', box), "Thời gian kết thúc không được trước thời gian bắt đầu.");
+      if (e.fromMonth && e.fromYear && (ongoing || (e.toMonth && e.toYear)) && start > end) fail($('[data-slot="toYear"]', box), "Thời gian kết thúc không được trước thời gian bắt đầu.");
     });
     if (errors.length) { toast(errors[0].message); if (typeof window.revealCVField === "function") window.revealCVField(errors[0].el); errors[0].el.focus(); errors[0].el.scrollIntoView({block:"center"}); return false; }
     return true;

@@ -71,7 +71,7 @@
     const topH=personalH+18+eduH;
     const exp=model.experiences.filter(e=>Object.values(e).some(x=>typeof x==='string'&&s(x))).map(e=>{
       const monthYear=(m,y)=>{const n=s(m).match(/\d+/);return [n?String(Number(n[0])).padStart(2,'0'):'',s(y)].filter(Boolean).join('/');};
-      const date=[monthYear(e.fromMonth,e.fromYear),monthYear(e.toMonth,e.toYear)].filter(Boolean).join(' - ');
+      const date=[monthYear(e.fromMonth,e.fromYear),e.toYear==='Hiện tại'?'Hiện tại':monthYear(e.toMonth,e.toYear)].filter(Boolean).join(' - ');
       const fields=[['CÔNG TY',s(e.companyName)||'—'],['THỜI GIAN',date||'—'],['VỊ TRÍ',s(e.positionAgo)||'—']].map(([k,val])=>{
         const max=k==='CÔNG TY'?292:187, size=k==='THỜI GIAN'?17:20;
         const ls=wrap(val,max-14,size,900); return {k,lines:ls,size,h:Math.max(28,ls.length*(size+4)+8)};

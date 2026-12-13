@@ -61,7 +61,7 @@
  for(const e of ['resize','cv-preview-rendered','cv-view-changed'])window.addEventListener(e,schedule);
  document.addEventListener('visibilitychange',schedule);
  const listen=(mq,fn)=>{if(mq.addEventListener)mq.addEventListener('change',fn);else mq.addListener?.(fn);};
- listen(reduced,schedule);listen(small,()=>{layer.replaceChildren();ocean.replaceChildren();populated=false;oceanPopulated=false;schedule();});
+ listen(reduced,schedule);listen(small,()=>{layer.replaceChildren();for(const node of Array.from(ocean.children)){if(node.tagName==='I')node.remove();}populated=false;oceanPopulated=false;schedule();});
  if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(schedule);observer.observe(paper);observer.observe(wrap);}
  if(typeof IntersectionObserver!=='undefined'){const observer=new IntersectionObserver(entries=>{inView=entries[0]?.isIntersecting??true;schedule();});observer.observe(paper);}
  window.FinnieCVTheme?.ready?.then(schedule,schedule);schedule();

@@ -1,0 +1,12 @@
+/* FINNIE: individual Christmas bulbs along the full header width. */
+.cv-editor.christmas-editor .pu-header.has-noel-string::after{content:none}
+.noel-string{display:none}
+.cv-editor.christmas-editor .noel-string{display:flex;position:absolute;left:0;right:0;bottom:-7px;height:14px;align-items:center;justify-content:space-around;pointer-events:none;overflow:hidden;z-index:2}
+.noel-string::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:linear-gradient(90deg,#729b94,#e2b97a,#729b94);opacity:.85}
+.noel-bulb{position:relative;flex:0 0 7px;height:8px;border-radius:48% 48% 46% 46%;transform:translateY(1px);background:radial-gradient(ellipse at 38% 27%,#fff 0 10%,var(--bulb) 36%,var(--bulb) 70%,#244d67 100%);color:var(--bulb);box-shadow:0 0 4px currentColor,0 0 9px currentColor;opacity:.85}
+.noel-bulb::before{content:"";position:absolute;top:-2px;left:2px;width:3px;height:3px;border-radius:1px;background:#647e74}
+.cv-editor.christmas-editor.christmas-animated .noel-bulb{animation:noel-bulb-pulse 3.2s var(--delay) ease-in-out infinite}
+@keyframes noel-bulb-pulse{0%,100%{opacity:.25;box-shadow:0 0 2px currentColor;transform:translateY(1px) scale(.83)}20%,42%{opacity:1;box-shadow:0 0 5px #fff9,0 0 10px currentColor,0 0 18px currentColor;transform:translateY(1px) scale(1.12)}65%{opacity:.55;box-shadow:0 0 5px currentColor;transform:translateY(1px) scale(.94)}}
+@media(max-width:640px){.noel-bulb{flex-basis:6px;height:7px}}
+@media(prefers-reduced-motion:reduce){.noel-string .noel-bulb{animation:none!important}}
+@media print{.noel-string{display:none!important}}

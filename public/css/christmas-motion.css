@@ -43,9 +43,6 @@ body.cv-editor.christmas-editor{--noel-ink:#123b5a;--noel-red:#9e2639;--noel-gol
 @keyframes co-kelp{from{transform:skewX(-5deg)}to{transform:skewX(8deg)}}
 .christmas-ocean[data-paused] i,.christmas-ocean[data-paused] i::before,.christmas-ocean[data-paused] i::after{animation-play-state:paused}
 .cv-editor.christmas-editor .pu-header{background:linear-gradient(110deg,#082f51,#0c5978 56%,#0a3b5e);border-bottom:2px solid #e4b96d;box-shadow:0 4px 18px #04274370}
-.cv-editor.christmas-editor .pu-header::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:8px;pointer-events:none;background:radial-gradient(circle at 8px 3px,#fff1ad 0 2px,#ffca6470 3px,transparent 5px) 0 0/34px 8px,radial-gradient(circle at 25px 4px,#ff8384 0 2px,#fc686350 3px,transparent 5px) 0 0/34px 8px}
-.cv-editor.christmas-editor.christmas-animated .pu-header::after{animation:co-lights 3.5s ease-in-out infinite alternate}
-@keyframes co-lights{from{opacity:.55}to{opacity:1}}
 .cv-editor.christmas-editor .pu-header a.flex>span:last-child>span:first-child{color:#ffe8ac;text-shadow:0 1px 2px #653f16}
 .cv-editor.christmas-editor .pu-header a.flex>span:last-child>span:last-child{color:#bfeeff}
 .cv-editor.christmas-editor .editor-heading,.cv-editor.christmas-editor .draft-menu,.cv-editor.christmas-editor .editor-step .cv-card,.cv-editor.christmas-editor .submit-bar,.cv-editor.christmas-editor .preview-bar{background:#f7fcff;border-color:#b5dfec;box-shadow:0 5px 18px #062e4c29}
@@ -92,6 +89,6 @@ body.cv-editor.christmas-editor{--noel-ink:#123b5a;--noel-red:#9e2639;--noel-gol
 .cv-editor.christmas-editor #christmasMotionToggle{background:#fff0cf;color:#772638;border-color:#e3b66d;min-height:32px}
 .cv-editor.christmas-editor #christmasMotionToggle[aria-pressed=false]{background:#123f5a;color:#e0f3fb;border-color:#77b1cb}
 @media(max-width:640px){.co-floor{height:17%}.co-floor::before,.co-floor::after{width:52px}.cv-editor.christmas-editor #christmasMotionToggle{font-size:10px;padding:5px 6px;white-space:normal;max-width:72px;line-height:1.15}.cv-editor.christmas-editor .pu-header>.mx-auto{gap:6px}.cv-editor.christmas-editor .pu-header .ml-auto{gap:5px}}
-@media(prefers-reduced-motion:reduce){.christmas-ocean i,.christmas-ocean i::before,.christmas-ocean i::after,.cv-editor.christmas-editor .pu-header::after{animation:none!important}.christmas-ocean .co-bubble,.christmas-ocean .co-snow,.christmas-ocean .co-fish,.christmas-ocean .co-star{display:none}}
+@media(prefers-reduced-motion:reduce){.christmas-ocean i,.christmas-ocean i::before,.christmas-ocean i::after{animation:none!important}.christmas-ocean .co-bubble,.christmas-ocean .co-snow,.christmas-ocean .co-fish,.christmas-ocean .co-star{display:none}}
 }
 @media print{.christmas-ocean{display:none!important}}

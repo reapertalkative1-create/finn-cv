@@ -73,3 +73,23 @@ test('Christmas portrait clips both vertical slices without distorting the image
   assert.ok(!calls.slice(calls.indexOf(photos[0])+1).some(c=>c[0]==='draw'&&c[1]===background&&c[6]<400&&c[7]<769));
  }
 });
+
+test('Christmas overlay ships the supplied self-contained SVG and loads it before rendering',async()=>{
+ const asset=readFileSync(new URL('../public/assets/template/noel-portrait-frame.svg',import.meta.url),'utf8');
+ const embedded=asset.match(/href="data:image\/webp;base64,([A-Za-z0-9+/=]+)"/);
+ assert.ok(embedded);const bytes=Buffer.from(embedded[1],'base64');
+ assert.equal(bytes.length,240064);assert.equal(bytes.subarray(0,4).toString(),'RIFF');
+ assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+ assert.match(asset,/viewBox="0 0 1105 1424"/);
+ const helper=readFileSync(new URL('../public/js/christmas-portrait-frame.js',import.meta.url),'utf8');
+ let requested;const window={};
+ class MockImage{naturalWidth=1105;naturalHeight=1424;set src(v){requested=v;this.onload();}}
+ runInNewContext(helper,{window,Image:MockImage});
+ assert.equal(await window.FinnieChristmasPortraitFrame.prepare(),true);
+ assert.equal(requested,'/assets/template/noel-portrait-frame.svg');
+ for(const page of ['index.html','admin.html']){
+  const html=readFileSync(new URL('../public/'+page,import.meta.url),'utf8');
+  const pos=html.indexOf('js/christmas-portrait-frame.js?rev=svg-2');
+  assert.ok(pos>=0&&pos<html.indexOf('js/christmas-original.js?rev=noel-frame-svg-2'));
+ }
+});

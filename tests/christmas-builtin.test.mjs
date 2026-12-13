@@ -26,7 +26,15 @@ test('Christmas preview uses the seasonal empty portrait only when no real photo
  const icon=readFileSync(new URL('../public/assets/template/avatar-noel.webp',import.meta.url));
  assert.equal(icon.subarray(0,4).toString(),'RIFF');
  assert.equal(icon.subarray(8,12).toString(),'WEBP');
- assert.match(source,/if\(avatar\?\.naturalWidth\)[\s\S]*?else if\(drawEmptyPortrait/);
+ assert.match(source,/if\(avatar\?\.naturalWidth\)[\s\S]*?else drawEmptyPortrait\(c,personalExtra\);/);
  assert.match(theme,/if\(data\.active==='christmas'\)\{\[image\]=await Promise\.all\(\[christmasImage\(\),window\.FinnieChristmasOriginal\?\.preparePortrait\(\)\]/);
  assert.match(source,/img\.src='\/assets\/template\/avatar-noel\.webp'/);
+});
+
+test('Christmas empty portrait preserves foreground and follows the stretched template',()=>{
+ const source=readFileSync(new URL('../public/js/christmas-original.js',import.meta.url),'utf8');
+ assert.match(source,/p\.clip\(new Path2D\(portraitOpening\)\)/);
+ assert.match(source,/c\.drawImage\(emptyPortraitLayer,0,600,800,800,0,300,400,400\+extra\)/);
+ assert.match(source,/else drawEmptyPortrait\(c,personalExtra\);/);
+ assert.doesNotMatch(source,/else if\(drawEmptyPortrait[^\n]*crop\(/);
 });

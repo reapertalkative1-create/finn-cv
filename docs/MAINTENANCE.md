@@ -8,8 +8,8 @@
 - `public/js/image-export.js`, `christmas-original.js`: dựng ảnh CV; không liên quan đến chuyển động header.
 - `public/js/cv-theme.js`: đọc mẫu CV đang dùng. `christmas-motion.js`: quản lý trạng thái chuyển động toàn trang.
 - `public/js/noel-layers.js` + `public/css/noel-layers.css`: nền Noel toàn trang.
-- `public/assets/noel-header/`: manifest, 103 SVG gốc, `integrate.js` (tải/ghép SVG) và `integrate.css` (bố cục/chuyển động/first paint). 3 hình nút được lưu nhưng không vẽ đè nút HTML. Sửa CSS ở đây khi muốn chỉnh header.
-- `public/index.html`: có class `nh103-boot` ngay từ HTML. `public/assets/noel-header/boot.js` là script ngoài chạy trước Tailwind, tương thích CSP của Worker (không cho inline script). Không còn lớp trang trí header cũ trong HTML/CSS. Chỉ bỏ trạng thái chờ khi header sẵn sàng, lỗi, không phải Noel hoặc hết hạn 12 giây. Không chuyển sang header mới sau khi đã chọn dự phòng trong lần tải đó.
+- `public/assets/noel-header/`: manifest, 103 SVG gốc, `integrate.css`, hai tệp HTML SVG đã ghép sẵn. 3 hình nút lưu trong asset, không vẽ đè nút HTML thật. Chạy `npm run header:build` sau khi sửa SVG/manifest.
+- `public/index.html`: chỉ chứa header mới với 2 vị trí chèn SVG. `src/header-page.mjs` chèn SVG trước khi Worker trả HTML. Không còn boot script, timeout hoặc loader header ở trình duyệt. Header giữ nguyên độc lập với mẫu CV; nút hiệu ứng điều khiển header và nền Noel (nếu đang chọn mẫu Noel).
 
 ## Backend
 - `src/worker.mjs`: router API, lưu hồ sơ, R2/Drive, lịch sử chỉnh sửa.

@@ -92,3 +92,39 @@ body.cv-editor.christmas-editor{--noel-ink:#123b5a;--noel-red:#9e2639;--noel-gol
 @media(prefers-reduced-motion:reduce){.christmas-ocean i,.christmas-ocean i::before,.christmas-ocean i::after{animation:none!important}.christmas-ocean .co-bubble,.christmas-ocean .co-snow,.christmas-ocean .co-fish,.christmas-ocean .co-star{display:none}}
 }
 @media print{.christmas-ocean{display:none!important}}
+
+/* Header motion: independent decorative layers, no string lights. */
+@media screen {
+.cv-editor.christmas-editor .pu-header{isolation:isolate;background:radial-gradient(ellipse at 48% -80%,#45cbe2 0%,transparent 65%),linear-gradient(110deg,#062743,#105d79 55%,#092d50);border-bottom:1px solid #e4b96d}
+.cv-editor.christmas-editor .pu-header>.mx-auto{position:relative;z-index:1}
+.noel-header-art{display:none}
+.cv-editor.christmas-editor .noel-header-art{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.noel-header-art::before{content:"";position:absolute;inset:-70% -20%;background:conic-gradient(from 170deg at 50% 0%,transparent 0deg,#9feeff35 12deg,transparent 26deg,#c7faff30 42deg,transparent 60deg);opacity:.65}
+.noel-header-art::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 110%,#54caff35,transparent 65%)}
+.noel-header-star{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);background:#ffebad;clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);opacity:.65}
+.noel-header-snow{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#e1faff;opacity:.45}
+.noel-header-bell{position:absolute;left:var(--x);top:-3px;width:26px;height:36px;transform-origin:50% 0;color:#ffdc91}
+.noel-header-bell svg{width:100%;height:100%}
+.cv-editor.christmas-editor .noel-brand-letter{display:inline-block;white-space:pre;color:#ffe8ac;text-shadow:0 1px 2px #653f16}
+.cv-editor.christmas-editor .noel-brand-sub .noel-brand-letter{color:#c9f5ff;text-shadow:0 1px 2px #08364f}
+.cv-editor.christmas-editor .noel-brand-mark{box-shadow:0 0 12px #9ceeff40}
+.cv-editor.christmas-animated .noel-header-art::before{animation:nh-rays 12s ease-in-out infinite alternate}
+.cv-editor.christmas-animated .noel-header-art::after{animation:nh-water 9s ease-in-out infinite alternate}
+.cv-editor.christmas-animated .noel-header-star{animation:nh-star var(--t) ease-in-out var(--d) infinite}
+.cv-editor.christmas-animated .noel-header-snow{animation:nh-snow var(--t) linear var(--d) infinite}
+.cv-editor.christmas-animated .noel-header-bell{animation:nh-bell 6s ease-in-out var(--d) infinite}
+.cv-editor.christmas-animated .noel-brand-mark img{animation:nh-float 5s ease-in-out infinite}
+.cv-editor.christmas-animated .noel-brand-letter{animation:nh-letter 5.8s ease-in-out calc(var(--i)*.12s) infinite}
+.cv-editor.christmas-animated .noel-brand-sub .noel-brand-letter{animation:nh-sub 6s ease-in-out calc(var(--i)*.10s) infinite}
+@keyframes nh-rays{from{transform:translateX(-8%) rotate(-4deg)}to{transform:translateX(8%) rotate(4deg)}}
+@keyframes nh-water{from{opacity:.25;transform:translateX(-10%)}to{opacity:.85;transform:translateX(10%)}}
+@keyframes nh-star{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.18)}}
+@keyframes nh-snow{0%{opacity:0;transform:translate3d(0,-20px,0)}20%,70%{opacity:.6}100%{opacity:0;transform:translate3d(14px,65px,0)}}
+@keyframes nh-bell{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes nh-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes nh-letter{0%,62%,100%{transform:translateY(0);color:#ffe8ac;text-shadow:0 1px 2px #653f16}18%{transform:translateY(-1.5px);color:#fff9e7;text-shadow:0 0 7px #ffe8a9,0 1px 2px #653f16}}
+@keyframes nh-sub{0%,70%,100%{color:#c9f5ff;text-shadow:0 1px 2px #08364f}25%{color:#fff;text-shadow:0 0 6px #a9eeff}}
+@media(max-width:640px){.noel-header-bell,.noel-header-art i:nth-of-type(n+13){display:none}.cv-editor.christmas-editor .noel-brand-letter{animation-name:nh-sub}.cv-editor.christmas-editor .noel-brand-mark{flex-shrink:0}}
+@media(prefers-reduced-motion:reduce){.noel-header-art,.noel-header-art *, .noel-header-art::before,.noel-header-art::after,.noel-brand-letter,.noel-brand-mark img{animation:none!important}}
+}
+@media print{.noel-header-art{display:none!important}}

@@ -103,7 +103,7 @@
       items.forEach((opt,i) => {
         const el = document.createElement("div");
         el.className = "select-option" + (opt === value ? " selected" : "");
-        el.textContent = opt; el.id = listWrap.id + "-" + i; el.setAttribute("role", "option"); el.setAttribute("aria-selected", String(opt === value));
+        el.textContent = opt; if (host.classList.contains("u431-choice") && opt === "Hiện tại") el.dataset.present = ""; el.id = listWrap.id + "-" + i; el.setAttribute("role", "option"); el.setAttribute("aria-selected", String(opt === value));
         el.addEventListener("click", () => {
           api.setValue(opt);
           close(); if (!touchLayout()) trigger.focus();

@@ -1,5 +1,37 @@
 /* Original Christmas raster template; coordinates normalized to reference 1101 x 1376. */
 (function(){'use strict';
+ const bannerCache=new WeakMap();
+ function cleanBanner(image){
+   if(bannerCache.has(image))return bannerCache.get(image);
+   const x=320,y=136,w=470,h=75,q=2;
+   const patch=document.createElement('canvas');patch.width=w*q;patch.height=h*q;
+   const pc=patch.getContext('2d');pc.drawImage(image,x*image.naturalWidth/1101,y*image.naturalHeight/1376,w*image.naturalWidth/1101,h*image.naturalHeight/1376,0,0,w*q,h*q);
+   const mask=document.createElement('canvas');mask.width=w*q;mask.height=h*q;const mc=mask.getContext('2d');
+   const outline=[[323,149],[350,147],[389,144],[450,141],[472,138],[510,138],[540,139],[650,139],[710,138],[738,137],[753,145],[779,150],[781,205],[747,207],[730,199],[704,194],[678,198],[650,202],[470,202],[447,198],[420,195],[396,200],[382,209],[346,209],[325,206]];
+   mc.filter='blur(3px)';mc.beginPath();outline.forEach(([px,py],i)=>i?mc.lineTo((px-x)*q,(py-y)*q):mc.moveTo((px-x)*q,(py-y)*q));mc.closePath();mc.fill();
+   const pixels=pc.getImageData(0,0,w*q,h*q),a=pixels.data,m=mc.getImageData(0,0,w*q,h*q).data;
+   const stops=[[136,140,22,43],[140,180,34,50],[145,226,46,55],[150,228,45,55],[155,222,39,53],[160,218,31,49],[165,215,24,46],[170,210,18,44],[175,205,12,42],[180,201,6,40],[185,197,2,37],[190,192,1,35],[195,190,1,32],[200,186,1,31],[205,194,2,34],[211,210,7,37]];
+   for(let j=0;j<h*q;j++){
+     const py=y+j/q;let k=0;while(k<stops.length-2&&py>stops[k+1][0])k++;const lo=stops[k],hi=stops[k+1],t=(py-lo[0])/(hi[0]-lo[0]);const rgb=lo.slice(1).map((v,i)=>v+(hi[i+1]-v)*t);
+     for(let i=0;i<w*q;i++){
+       const p=(j*w*q+i)*4;let alpha=m[p+3]/255;if(!alpha)continue;
+       const r=a[p],g=a[p+1],b=a[p+2];if((py<141||py>199)&&(b>r*1.03||(g>200&&b>g*.94&&r<g*1.04)))continue;
+       const falloff=((x+i/q-550)/235)**2;for(let c=0;c<3;c++)a[p+c]=Math.round(a[p+c]*(1-alpha)+(rgb[c]-[22,3,8][c]*falloff)*alpha);
+     }
+   }
+   pc.putImageData(pixels,0,0);bannerCache.set(image,patch);return patch;
+ }
+ function drawBannerTitle(c,image,role){
+   if(!role||role==='VỊ TRÍ ỨNG TUYỂN')return;
+   c.save();c.drawImage(cleanBanner(image),320,136,470,75);
+   let n=49;const font=()=>{c.font='900 '+n+'px "Nunito Sans", Arial, sans-serif';};font();while(n>12&&c.measureText(role).width>424){n--;font();}
+   c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineCap='round';
+   const x=552,y=174;
+   c.strokeStyle='#650b0d';c.fillStyle='#650b0d';c.lineWidth=6;c.strokeText(role,x,y+3.5);c.fillText(role,x,y+3.5);
+   c.strokeStyle='#a33c16';c.lineWidth=3.6;c.strokeText(role,x,y);
+   const gold=c.createLinearGradient(0,y-n*.46,0,y+n*.46);gold.addColorStop(0,'#fffce0');gold.addColorStop(.36,'#fff0b0');gold.addColorStop(1,'#ffbf48');c.fillStyle=gold;c.fillText(role,x,y);
+   c.strokeStyle='#ffdf83';c.lineWidth=.8;c.strokeText(role,x,y);c.restore();
+ }
  function render(canvas,model,avatar,scale,measureOnly,image){
  const c=canvas.getContext('2d'),v=model.values,W=1024,k=W/1101;
  const s=x=>String(x??'').trim(),font=(n,b=800)=>{c.font=b+' '+n+'px "Nunito Sans", Arial, sans-serif';};
@@ -22,7 +54,7 @@
  // Keep top decoration unchanged; extend only the area below the heading.
  if(personalExtra){crop(0,0,1101,300);crop(0,300,1101,400,0,300,1101,400+personalExtra);}
  // Replace the preprinted job title, retaining the red banner border.
- c.save();c.beginPath();c.rect(322,145,460,54);c.clip();crop(320,197,460,8,322,145,460,54);let role=s(v.position).toLocaleUpperCase('vi')||'VỊ TRÍ ỨNG TUYỂN',n=44;font(n,900);while(n>12&&c.measureText(role).width>450){font(--n,900);}c.textAlign='center';c.fillStyle='#fff2a0';c.strokeStyle='#8e160a';c.lineWidth=3;c.strokeText(role,552,174);c.fillText(role,552,174);c.restore();
+ drawBannerTitle(c,image,s(v.position).toLocaleUpperCase('vi'));
  if(avatar?.naturalWidth){const x=48,y=280,w=310,h=380+personalExtra,r=Math.max(w/avatar.naturalWidth,h/avatar.naturalHeight);c.save();c.beginPath();c.roundRect(x,y,w,h,38);c.clip();c.drawImage(avatar,x+(w-avatar.naturalWidth*r)/2,y+(h-avatar.naturalHeight*r)/2,avatar.naturalWidth*r,avatar.naturalHeight*r);c.restore();crop(0,540,235,158,0,540+personalExtra,235,158);}
  let y=303;
  rows.forEach((row,i)=>{const h=rowH[i];crop(418,304+Math.min(i,4)*69,641,65,418,y,641,h-3);if(i>=5){patch(470,y+7,580,h-17);text(row[0]+':',472,y+h/2,20);}else patch(688,y+7,350,h-17);rowLines[i].forEach((l,j)=>text(l,700,y+h/2+(j-(rowLines[i].length-1)/2)*27,22));y+=h;});

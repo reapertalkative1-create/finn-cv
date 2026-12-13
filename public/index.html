@@ -27,11 +27,11 @@
     --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   }
 </style>
-<link rel="stylesheet" href="css/style.css?rev=description-150">
+<link rel="stylesheet" href="css/style.css?rev=description-150-compact-dock">
 <link rel="stylesheet" href="css/dialog.css?rev=mobile-touch">
 <link rel="stylesheet" href="css/calendar.css?rev=studio-mobile">
 <link rel="stylesheet" href="css/motion.css?rev=1">
-<link rel="stylesheet" href="css/studio.css?rev=1">
+<link rel="stylesheet" href="css/studio.css?rev=compact-dock-1">
 <link rel="stylesheet" href="css/portrait-editor.css?rev=069">
 <link rel="stylesheet" href="css/christmas-motion.css?rev=header-colors-1">
 <link rel="stylesheet" href="css/noel-layers.css?rev=art-1">
@@ -77,7 +77,7 @@
 <div class="mobile-view-switch" role="group" aria-label="Chế độ hiển thị"><button type="button" id="editViewBtn" aria-pressed="true">Nhập thông tin</button><button type="button" id="previewViewBtn" aria-pressed="false">Xem trước CV</button></div>
   <div class="splitter" id="splitter" data-mobile-view="edit">
     <section class="panel panel-left" id="panelLeft">
-      <div class="editor-heading"><div><h1>Tạo hồ sơ ứng tuyển</h1><p id="stepStatus">Bước 1 / 4 · Cá nhân</p></div><button type="button" class="btn-outline new-cv" id="newCvBtn">+ Tạo CV mới</button></div><nav class="step-tabs" role="tablist" aria-label="Các nhóm thông tin CV"><button type="button" role="tab" id="tab-0" aria-controls="step-0" aria-selected="true" tabindex="0" data-step="0"><span>01</span>Cá nhân</button><button type="button" role="tab" id="tab-1" aria-controls="step-1" aria-selected="false" tabindex="-1" data-step="1"><span>02</span>Địa chỉ</button><button type="button" role="tab" id="tab-2" aria-controls="step-2" aria-selected="false" tabindex="-1" data-step="2"><span>03</span>Học vấn & kỹ năng</button><button type="button" role="tab" id="tab-3" aria-controls="step-3" aria-selected="false" tabindex="-1" data-step="3"><span>04</span>Kinh nghiệm & HR</button></nav>
+      <div class="editor-heading"><div><h1>Tạo hồ sơ ứng tuyển</h1><p id="stepStatus">Bước 1 / 4 · Cá nhân</p><p class="editor-save-note">Xuất ảnh sẽ lưu hồ sơ tại FINNIE HR.</p></div><button type="button" class="btn-outline new-cv" id="newCvBtn">+ Tạo CV mới</button></div><nav class="step-tabs" role="tablist" aria-label="Các nhóm thông tin CV"><button type="button" role="tab" id="tab-0" aria-controls="step-0" aria-selected="true" tabindex="0" data-step="0"><span>01</span>Cá nhân</button><button type="button" role="tab" id="tab-1" aria-controls="step-1" aria-selected="false" tabindex="-1" data-step="1"><span>02</span>Địa chỉ</button><button type="button" role="tab" id="tab-2" aria-controls="step-2" aria-selected="false" tabindex="-1" data-step="2"><span>03</span>Học vấn & kỹ năng</button><button type="button" role="tab" id="tab-3" aria-controls="step-3" aria-selected="false" tabindex="-1" data-step="3"><span>04</span>Kinh nghiệm & HR</button></nav>
       <div class="panel-inner">
         <form class="form" id="cvForm" novalidate autocomplete="off">
 <details class="draft-menu"><summary>Bản nháp trên thiết bị <span>Tuỳ chọn</span></summary>
@@ -273,7 +273,7 @@
       </div>
 
       <div class="submit-bar">
-        <div class="image-export-options"><label for="imageFormat">Định dạng</label><select id="imageFormat" aria-label="Định dạng ảnh"><option value="png">PNG · Sắc nét</option><option value="jpg">JPG · Nhẹ</option></select><label for="imageScale">Độ phân giải</label><select id="imageScale" aria-label="Độ phân giải"><option value="1">1024 px</option><option value="2" selected>2048 px · HD</option><option value="4">4096 px · 4K</option></select></div><p id="exportHint" class="export-hint" role="status"></p><p class="export-hint export-disclosure"><span class="export-disclosure-full">Khi xuất ảnh, thông tin hồ sơ sẽ được gửi và lưu vào kho tuyển dụng FINNIE HR. Chỉ gửi dữ liệu bạn được phép cung cấp.</span><span class="export-disclosure-short">Xuất ảnh sẽ lưu hồ sơ tại FINNIE HR. Chỉ gửi dữ liệu được phép.</span></p><div class="submit-bar-inner">
+        <div class="image-export-options"><label for="imageFormat">Định dạng</label><select id="imageFormat" aria-label="Định dạng ảnh"><option value="png">PNG · Sắc nét</option><option value="jpg">JPG · Nhẹ</option></select><label for="imageScale">Độ phân giải</label><select id="imageScale" aria-label="Độ phân giải"><option value="1">1024 px</option><option value="2" selected>2048 px · HD</option><option value="4">4096 px · 4K</option></select></div><p id="exportHint" class="export-hint" role="status"></p><div class="submit-bar-inner">
           <div class="step-controls"><button type="button" class="step-prev" id="prevStepBtn" disabled>‹ Quay lại</button><button type="button" class="step-next" id="nextStepBtn">Tiếp theo ›</button></div>
           <button class="btn-export" type="button" id="submitBtn">
             <svg class="ico"><use href="#i-download"></use></svg>

@@ -123,3 +123,35 @@ test('Header mounts once, preserves controls, and avoids a late switch after the
   const timeout = await simulateHeader(source, manifest, 'timeout');
   assert.equal(timeout.ready, false);
 });
+
+test('Header first paint is compatible with Worker CSP and contains no legacy animated artwork', () => {
+  const html = read('public/index.html');
+  const worker = read('src/worker.mjs');
+  const css = read('public/css/christmas-motion.css');
+  assert.match(worker, /script-src 'self' 'unsafe-eval';/);
+  assert.match(html, /<html[^>]*class="[^"]*\bnh103-boot\b/);
+  assert.match(html, /<script src="assets\/noel-header\/boot\.js\?rev=[^"]+"><\/script>/);
+  assert.ok(html.indexOf('assets/noel-header/boot.js') < html.indexOf('assets/vendor/tailwind.js'));
+  assert.doesNotMatch(html, /<script>\s*[\s\S]*?FinnieHeaderBoot/);
+  assert.doesNotMatch(html, /class="noel-header-art"|class="noel-brand-letter"/);
+  assert.doesNotMatch(css, /\.noel-header-art|@keyframes nh-bell/);
+});
+
+test('External boot releases the initial placeholder on success or deadline', () => {
+  const source = read('public/assets/noel-header/boot.js');
+  for (const timeout of [false, true]) {
+    const classes = new Set(['nh103-boot']);
+    const window = {};
+    let callback, cleared = false;
+    vm.runInNewContext(source, {
+      window, document: {documentElement: {classList: {remove: c => classes.delete(c)}}},
+      setTimeout(fn, ms) { assert.equal(ms, 12000); callback = fn; return 1; },
+      clearTimeout() { cleared = true; }
+    });
+    assert.equal(classes.has('nh103-boot'), true);
+    if (timeout) callback(); else window.FinnieHeaderBoot.finish();
+    assert.equal(classes.has('nh103-boot'), false);
+    assert.equal(window.FinnieHeaderBoot.expired, timeout);
+    assert.equal(cleared, true);
+  }
+});

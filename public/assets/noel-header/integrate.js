@@ -1,4 +1,4 @@
-/* Original 103-layer Christmas header. Keeps real controls and the legacy fallback. */
+/* Original 103-layer Christmas header. Keeps real controls and a plain, non-animated fallback. */
 (function () {
   'use strict';
 
@@ -11,7 +11,10 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const header = document.querySelector('.cv-editor .pu-header');
   const brand = header?.querySelector('a.flex');
-  if (!header || !brand) return;
+  if (!header || !brand) {
+    window.FinnieHeaderBoot?.finish();
+    return;
+  }
 
   const root = new URL('./', document.currentScript.src);
   const boot = window.FinnieHeaderBoot;
@@ -133,7 +136,7 @@
       finish();
     } catch (error) {
       status = 'fallback';
-      console.warn('FINNIE header: original artwork unavailable; existing header retained.', error);
+      console.warn('FINNIE header: original artwork unavailable; plain header retained.', error);
       finish();
     }
   }

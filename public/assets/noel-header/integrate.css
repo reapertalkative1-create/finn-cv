@@ -1,7 +1,6 @@
-/* Header layout, first paint, motion and responsive rules. */
+/* Header layout, CSP-safe first paint, motion and responsive rules. */
 @media screen{
 html.nh103-boot .cv-editor .pu-header{background:#082d56!important;border-bottom:1px solid #55dfff!important;box-shadow:0 3px 12px #07385866!important;isolation:isolate}
-html.nh103-boot .cv-editor .pu-header>.noel-header-art{display:none!important}
 html.nh103-boot .cv-editor .pu-header>.mx-auto{position:relative;z-index:1}
 html.nh103-boot .cv-editor .pu-header>.mx-auto>a.flex{visibility:hidden;flex:none;width:174px;height:64px}
 @media(max-width:640px){html.nh103-boot .cv-editor .pu-header>.mx-auto>a.flex{width:112px;height:54px}html.nh103-boot .cv-editor .pu-header>.mx-auto{padding-inline:6px;gap:3px}}
@@ -9,7 +8,6 @@ html.nh103-boot .cv-editor .pu-header>.mx-auto>a.flex{visibility:hidden;flex:non
 
 .nh103-scene,.nh103-logo{display:none}
 .cv-editor.christmas-editor .pu-header.nh103-ready{isolation:isolate;background:#082d56;border-bottom:1px solid #55dfff;box-shadow:0 3px 12px #07385866}
-.cv-editor.christmas-editor .nh103-ready>.noel-header-art{display:none}
 .cv-editor.christmas-editor .nh103-ready>.nh103-scene{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
 .cv-editor.christmas-editor .pu-header.nh103-ready>.mx-auto{position:relative;z-index:1}
 .cv-editor.christmas-editor .nh103-ready a.nh103-brand{position:relative;flex:none;gap:0;min-width:0}

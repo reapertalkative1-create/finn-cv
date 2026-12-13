@@ -2,7 +2,7 @@
 (function(){'use strict';
  const bannerCache=new WeakMap();
  // Seasonal preview only. Never assign this image to the candidate's portrait input.
- let emptyPortrait=null, emptyPortraitPromise=null, emptyPortraitLayer=null;
+ let emptyPortrait=null, emptyPortraitPromise=null;
  function preparePortrait(){
    if(!emptyPortraitPromise){
      emptyPortraitPromise=new Promise(resolve=>{
@@ -16,23 +16,16 @@
  }
  // The path traces the actual opening, excluding the ribbon, snow and foreground mascot.
  const portraitOpening='M 48 334 L 60 309 Q 91 296 119 285 L 128 299 L 131 275 Q 153 272 179 274 Q 202 282 222 273 Q 244 270 268 277 Q 295 279 315 274 Q 349 280 357 309 L 357 612 Q 356 645 329 656 L 286 661 Q 270 650 254 660 L 220 664 L 226 620 Q 227 614 218 615 L 191 620 L 205 608 Q 211 601 203 594 Q 196 588 187 603 L 184 606 L 190 585 Q 189 576 181 578 Q 176 579 174 590 L 169 608 L 163 610 Q 169 597 164 583 Q 161 570 144 562 Q 121 548 100 543 Q 86 534 69 536 Q 56 536 47 545 L 48 334 Z';
- function drawEmptyPortrait(c,extra){
-   if(!emptyPortrait?.naturalWidth)return;
-   if(!emptyPortraitLayer){
-     const layer=document.createElement('canvas');
-     layer.width=800;layer.height=1400;
-     const p=layer.getContext('2d');
-     p.scale(2,2);p.imageSmoothingQuality='high';
-     p.clip(new Path2D(portraitOpening));
-     const x=45,y=272,w=315,h=394;
-     const r=Math.max(w/emptyPortrait.naturalWidth,h/emptyPortrait.naturalHeight);
-     const iw=emptyPortrait.naturalWidth*r,ih=emptyPortrait.naturalHeight*r;
-     p.drawImage(emptyPortrait,x+(w-iw)/2,y+(h-ih)/2,iw,ih);
-     emptyPortraitLayer=layer;
-   }
-   // Match the original template's two vertical sections when personal rows expand.
-   c.drawImage(emptyPortraitLayer,0,0,800,600,0,0,400,300);
-   c.drawImage(emptyPortraitLayer,0,600,800,800,0,300,400,400+extra);
+ function drawPortrait(c,photo,extra){
+   if(!photo?.naturalWidth||!photo.naturalHeight)return;
+   const opening=new Path2D(portraitOpening),x=45,y=272,w=315,h=394+extra;
+   const r=Math.max(w/photo.naturalWidth,h/photo.naturalHeight),iw=photo.naturalWidth*r,ih=photo.naturalHeight*r;
+   const paint=()=>c.drawImage(photo,x+(w-iw)/2,y+(h-ih)/2,iw,ih);
+   if(!extra){c.save();c.clip(opening);paint();c.restore();return;}
+   // Match the two slices of the background without stretching the portrait itself.
+   c.save();c.beginPath();c.rect(0,0,400,300);c.clip();c.clip(opening);paint();c.restore();
+   c.save();c.beginPath();c.rect(0,300,400,400+extra);c.clip();
+   const base=c.getTransform();c.translate(0,300);c.scale(1,(400+extra)/400);c.translate(0,-300);c.clip(opening);c.setTransform(base);paint();c.restore();
  }
  function cleanBanner(image){
    if(bannerCache.has(image))return bannerCache.get(image);
@@ -88,8 +81,8 @@
  if(personalExtra){crop(0,0,1101,300);crop(0,300,1101,400,0,300,1101,400+personalExtra);}
  // Replace the preprinted job title, retaining the red banner border.
  drawBannerTitle(c,image,s(v.position).toLocaleUpperCase('vi'));
- if(avatar?.naturalWidth){const x=48,y=280,w=310,h=380+personalExtra,r=Math.max(w/avatar.naturalWidth,h/avatar.naturalHeight);c.save();c.beginPath();c.roundRect(x,y,w,h,38);c.clip();c.drawImage(avatar,x+(w-avatar.naturalWidth*r)/2,y+(h-avatar.naturalHeight*r)/2,avatar.naturalWidth*r,avatar.naturalHeight*r);c.restore();crop(0,540,235,158,0,540+personalExtra,235,158);}
- else drawEmptyPortrait(c,personalExtra);
+ // Use the same real opening for uploaded, pasted and placeholder portraits.
+ drawPortrait(c,avatar?.naturalWidth&&avatar.naturalHeight?avatar:emptyPortrait,personalExtra);
  let y=303;
  rows.forEach((row,i)=>{const h=rowH[i];crop(418,304+Math.min(i,4)*69,641,65,418,y,641,h-3);if(i>=5){patch(470,y+7,580,h-17);text(row[0]+':',472,y+h/2,20);}else patch(688,y+7,350,h-17);rowLines[i].forEach((l,j)=>text(l,700,y+h/2+(j-(rowLines[i].length-1)/2)*27,22));y+=h;});
  const ey=700+personalExtra;crop(0,700,1101,174,0,ey,1101,174+eduExtra);patch(55,807+personalExtra,970,32+eduExtra);eduLines.forEach((l,j)=>text(l,63,823+personalExtra+j*29,23));

@@ -1,3 +1,4 @@
+import {cvTheme} from './cv-theme.mjs';
 import {attachGmail} from './gmail-api.mjs';
 import {attachBridge} from './bridge.mjs';
 import {renderTick,bandwidthNotice,EXHAUSTED} from './render-monitor.mjs';
@@ -101,7 +102,7 @@ async function editRoute(req,e,ctx,id,action){
  });ctx?.waitUntil?.(maintain(e).catch(()=>{}));return json(result);
 }
 
-async function route(req,e,ctx){const u=new URL(req.url),p=u.pathname,m=req.method;if(p==='/api/render/notice'&&m==='GET')return json(await bandwidthNotice(e));if(!['GET','HEAD'].includes(m))csrf(req);
+async function route(req,e,ctx){const u=new URL(req.url),p=u.pathname,m=req.method;if(p==='/api/render/notice'&&m==='GET')return json(await bandwidthNotice(e));if(!['GET','HEAD'].includes(m))csrf(req);if(p==='/api/cv-theme')return json(await cvTheme(req,e,()=>auth(req,e,true)));
  if(p==='/api/login'&&m==='POST')return security.login(req,e);if(p==='/api/security'||p.startsWith('/api/security/'))return security.route(req,e,p,m);if(p==='/api/logout'&&m==='POST'){const s=await session(req,e);if(s)await run(e,'DELETE FROM sessions WHERE token=?',s.token);return json({ok:true},200,{'Set-Cookie':cookie('',0,e)});}if(p==='/api/cv/access'&&m==='GET'){const a=await session(req,e);return json({role:a?.role||'guest',shareUpload:!!e.TELEGRAM,editableModel:true});}if(p==='/api/session'&&m==='GET'){const a=await auth(req,e);return json({role:a.role,telegram:!!e.TELEGRAM&&a.role==='admin',shareUpload:!!e.TELEGRAM});}
  if(p.startsWith('/api/telegram/')){await auth(req,e,true);if(!e.TELEGRAM)throw error(404,'Chưa cấu hình dịch vụ Telegram.');const tg=e.TELEGRAM;
   if(p==='/api/telegram/status'&&m==='GET')return json(await tg.status());

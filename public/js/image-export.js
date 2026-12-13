@@ -23,7 +23,7 @@
   }
   const art={};
   const artReady=Promise.all(Object.entries(artData).map(([name,url])=>{const i=new Image();art[name]=i;i.src=url;return readyImage(i).catch(()=>null);}));
-  const fontsReady=Promise.all([textReady.catch(()=>null),artReady]);
+  const fontsReady=Promise.all([textReady.catch(()=>null),artReady,window.FinnieCVTheme?.ready]);
   function schoolLabel(degree){
     if (['Đại học','Cao đẳng'].includes(degree)) return 'Trường học';
     const match=/^([1-9]|1[0-2])\/12$/.exec(degree);
@@ -31,7 +31,8 @@
     const grade=Number(match[1]);
     return grade<=5?'Trường tiểu học':grade<=9?'Trường THCS':'Trường THPT';
   }
-  function render(canvas, model, avatar, scale=1, measureOnly=false) {
+  function render(canvas, model, avatar, scale=1, measureOnly=false, theme=window.FinnieCVTheme) {
+    const seasonal=theme?.active==='christmas',custom=theme?.image;
     const c = canvas.getContext('2d');
     if (!c) throw new Error('Trình duyệt không hỗ trợ vẽ CV hoặc thiếu bộ nhớ.');
     const font = (size, weight=700) => {c.font = `${weight} ${size}px ${family}`;};
@@ -120,9 +121,11 @@
     function megaphone(x,y){c.save();c.translate(x,y);c.rotate(-.22);rr(-5,25,24,52,9,'#0755c5','#fff',3);c.beginPath();c.moveTo(-28,-15);c.lineTo(45,-41);c.lineTo(45,36);c.lineTo(-28,14);c.closePath();c.fillStyle=gradient(0,-40,0,80,[[0,'#fff'],[1,'#6ab5f7']]);c.fill();c.strokeStyle='#fff';c.lineWidth=4;c.stroke();ellipse(45,-3,21,39,'#ffcf42','#fff',4);ellipse(45,-3,11,24,'#f49b00');c.restore();}
     function drawArt(key,x,y,w,h){const i=art[key];if(i && i.complete && i.naturalWidth){c.drawImage(i,x,y,w,h);return true;}return false;}
     c.fillStyle=gradient(0,0,0,H,[[0,'#10a2ec'],[.24,'#41b5f5'],[.52,'#65c6f9'],[.8,'#43b4f2'],[1,'#149ce9']]);c.fillRect(0,0,W,H);
+    if(custom){const k=W/custom.naturalWidth,h=custom.naturalHeight*k;for(let y=0;y<H;y+=h)c.drawImage(custom,0,y,W,h);}
+    if(seasonal){for(let i=0;i<170;i++){const x=(i*137+29)%W,y=(i*293+17)%H;ellipse(x,y,2+i%4,2+i%4,'#ffffffc0');}}
     if(!drawArt('header',0,0,1024,180)){mascot(28,8,1.3);megaphone(892,72);text('CV ỨNG TUYỂN',512,44,52,900,'white','center','#063a9d');text('Vị trí ứng tuyển',512,87,25,800,'white','center');}
     // Keep the original glossy outer frame for short positions; expand only when necessary.
-    rr(286,108,452,67+roleExtra,32,gradient(0,108,0,67+roleExtra,[[0,'#146fd6'],[.32,'#0958d2'],[1,'#063387']]),'#a8edff',2,5);
+    rr(286,108,452,67+roleExtra,32,gradient(0,108,0,67+roleExtra,seasonal?[[0,'#ff6262'],[.32,'#d51728'],[1,'#810c20']]:[[0,'#146fd6'],[.32,'#0958d2'],[1,'#063387']]),'#a8edff',2,5);
     roleLines.forEach((t,i)=>{const yy=141+i*(roleSize+8);c.save();c.shadowColor='#001b68';c.shadowBlur=4;c.shadowOffsetY=3;font(roleSize,900);c.textAlign='center';c.lineWidth=2.4;c.strokeStyle='#c77800';c.strokeText(t,512,yy);c.fillStyle=gradient(0,yy-roleSize/2,0,roleSize,[[0,'#fff7a8'],[.45,'#ffe35c'],[1,'#ffb71a']]);c.fillText(t,512,yy);c.restore();});
     // Portrait: dedicated glossy frame, rounded independently of data panels.
     const px=38, py=top+(personalH-photoH)/2, pw=320;
@@ -176,10 +179,10 @@
     for(const e of extra){const h=76+e.lines.reduce((n,l)=>n+l.length*29+6,0);panel(20,y,984,h);pill(e.title,32,y+8,Math.min(650,960),50);let yy=y+77;for(const l of e.lines){ellipse(47,yy,5,5,'#0875d8');lines(l,65,yy,29,22,700);yy+=l.length*29+6;}y+=h+12;}
     // Always retain the same glossy artwork, regardless of HR name.
     const hr='HR HỖ TRỢ '+(upper(v.introducer)||'FINNIE');
-    const footerArt=drawArt('footer',0,H-224,1024,224);
+    const footerArt=!seasonal&&drawArt('footer',0,H-224,1024,224);
     if(!footerArt){
       cloud(20,H-32,1.3);cloud(750,H-24,1.5);
-      const py=H-190;rr(230,py,564,105,51,gradient(0,py,0,105,[[0,'#ff89d2'],[.45,'#ef2497'],[1,'#c50965']]),'#fff3fa',5,14);
+      const py=H-190;rr(230,py,564,105,51,gradient(0,py,0,105,seasonal?[[0,'#ff8b79'],[.45,'#df2336'],[1,'#8b091c']]:[[0,'#ff89d2'],[.45,'#ef2497'],[1,'#c50965']]),'#fff3fa',5,14);
     }
     // Raised lettering follows a shallow convex arc across the pink banner.
     // Grapheme clusters keep Vietnamese accents attached during rotation.
@@ -245,6 +248,7 @@
     for(let d=layout.depth;d>0;d-=.65)paintLayer(d,false);
     paintLayer(0,true);
     c.restore();
+    if(seasonal){function gift(x,y,w){rr(x,y,w,w*.8,6,'#c8162b','#fff0b2',2);rr(x+w*.42,y,w*.16,w*.8,2,'#ffd568');rr(x,y+w*.3,w,w*.13,2,'#ffd568');ellipse(x+w*.35,y-4,w*.2,8,'#ffcf51');ellipse(x+w*.65,y-4,w*.2,8,'#ffcf51');}gift(38,H-105,80);gift(122,H-76,57);c.save();c.translate(W-96,H-32);for(let j=0;j<3;j++){const y=-45-j*34,w=65-j*14;c.beginPath();c.moveTo(0,y-75);c.lineTo(-w,y);c.lineTo(w,y);c.closePath();c.fillStyle=['#087749','#0a9259','#13a565'][j];c.fill();c.strokeStyle='#ddfaff';c.lineWidth=5;c.stroke();}star(0,-190,17);c.restore();for(const [x,y] of [[25,top-5],[W-25,top-5],[28,eduY-7],[W-28,expY-7]]){for(let j=0;j<5;j++)ellipse(x+j*7-14,y+(j%2)*3,9,6,'#f7fdff');}}
     return {width:canvas.width,height:canvas.height};
   }
   function filename(model,ext){return window.FinnieFilename.filename(model.values,ext);}

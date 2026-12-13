@@ -20,5 +20,5 @@ export async function cvTheme(req,env,admin){
   ids.add(t.id);return {id:t.id,name:t.name.trim(),image:t.image};
  });
  if(!ids.has(data.active))throw fail(400,'Không tìm thấy mẫu.');
- const original=data.original||'';if(typeof original!=='string'||original.length>4000000||(original&&!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(original)))throw fail(400,'Ảnh mẫu PNG không hợp lệ.');if(data.active==='christmas'&&!original)throw fail(400,'Hãy tải ảnh Giáng sinh gốc trước.');const result={active:data.active,templates,original};await bucket.put(KEY,JSON.stringify(result));return result;
+ const original=data.original||'';if(typeof original!=='string'||original.length>4000000||(original&&!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(original)))throw fail(400,'Ảnh mẫu PNG không hợp lệ.');const result={active:data.active,templates,original};await bucket.put(KEY,JSON.stringify(result));return result;
 }

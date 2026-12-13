@@ -12,7 +12,7 @@
        img.src='/assets/template/avatar-noel.webp';
      });
    }
-   return emptyPortraitPromise;
+   return Promise.all([emptyPortraitPromise,window.FinnieChristmasPortraitFrame?.prepare()]);
  }
  // The path traces the actual opening, excluding the ribbon, snow and foreground mascot.
  const portraitOpening='M 48 334 L 60 309 Q 91 296 119 285 L 128 299 L 131 275 Q 153 272 179 274 Q 202 282 222 273 Q 244 270 268 277 Q 295 279 315 274 Q 349 280 357 309 L 357 612 Q 356 645 329 656 L 286 661 Q 270 650 254 660 L 220 664 L 226 620 Q 227 614 218 615 L 191 620 L 205 608 Q 211 601 203 594 Q 196 588 187 603 L 184 606 L 190 585 Q 189 576 181 578 Q 176 579 174 590 L 169 608 L 163 610 Q 169 597 164 583 Q 161 570 144 562 Q 121 548 100 543 Q 86 534 69 536 Q 56 536 47 545 L 48 334 Z';
@@ -82,7 +82,8 @@
  // Replace the preprinted job title, retaining the red banner border.
  drawBannerTitle(c,image,s(v.position).toLocaleUpperCase('vi'));
  // Use the same real opening for uploaded, pasted and placeholder portraits.
- drawPortrait(c,avatar?.naturalWidth&&avatar.naturalHeight?avatar:emptyPortrait,personalExtra);
+ const photo=avatar?.naturalWidth&&avatar.naturalHeight?avatar:emptyPortrait;
+ if(!window.FinnieChristmasPortraitFrame?.draw(c,photo,personalExtra))drawPortrait(c,photo,personalExtra);
  let y=303;
  rows.forEach((row,i)=>{const h=rowH[i];crop(418,304+Math.min(i,4)*69,641,65,418,y,641,h-3);if(i>=5){patch(470,y+7,580,h-17);text(row[0]+':',472,y+h/2,20);}else patch(688,y+7,350,h-17);rowLines[i].forEach((l,j)=>text(l,700,y+h/2+(j-(rowLines[i].length-1)/2)*27,22));y+=h;});
  const ey=700+personalExtra;crop(0,700,1101,174,0,ey,1101,174+eduExtra);patch(55,807+personalExtra,970,32+eduExtra);eduLines.forEach((l,j)=>text(l,63,823+personalExtra+j*29,23));

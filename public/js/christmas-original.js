@@ -1,6 +1,32 @@
 /* Original Christmas raster template; coordinates normalized to reference 1101 x 1376. */
 (function(){'use strict';
  const bannerCache=new WeakMap();
+ // Seasonal preview only. Never assign this image to the candidate's portrait input.
+ let emptyPortrait=null, emptyPortraitPromise=null;
+ function preparePortrait(){
+   if(!emptyPortraitPromise){
+     emptyPortraitPromise=new Promise(resolve=>{
+       const img=new Image();
+       img.onload=()=>{emptyPortrait=img;resolve();};
+       img.onerror=()=>{emptyPortraitPromise=null;resolve();};
+       img.src='/assets/template/avatar-noel.webp';
+     });
+   }
+   return emptyPortraitPromise;
+ }
+ function drawEmptyPortrait(c,x,y,w,h){
+   if(!emptyPortrait?.naturalWidth)return false;
+   c.save();
+   c.beginPath();c.roundRect(x,y,w,h,38);c.clip();
+   const g=c.createLinearGradient(x,y,x,y+h);
+   g.addColorStop(0,'#dceefb');g.addColorStop(1,'#c5e4f8');
+   c.fillStyle=g;c.fillRect(x,y,w,h);
+   const r=Math.min(w/emptyPortrait.naturalWidth,h/emptyPortrait.naturalHeight);
+   const iw=emptyPortrait.naturalWidth*r,ih=emptyPortrait.naturalHeight*r;
+   c.drawImage(emptyPortrait,x+(w-iw)/2,y+(h-ih)/2,iw,ih);
+   c.restore();
+   return true;
+ }
  function cleanBanner(image){
    if(bannerCache.has(image))return bannerCache.get(image);
    const x=320,y=136,w=470,h=75,q=2;
@@ -56,6 +82,7 @@
  // Replace the preprinted job title, retaining the red banner border.
  drawBannerTitle(c,image,s(v.position).toLocaleUpperCase('vi'));
  if(avatar?.naturalWidth){const x=48,y=280,w=310,h=380+personalExtra,r=Math.max(w/avatar.naturalWidth,h/avatar.naturalHeight);c.save();c.beginPath();c.roundRect(x,y,w,h,38);c.clip();c.drawImage(avatar,x+(w-avatar.naturalWidth*r)/2,y+(h-avatar.naturalHeight*r)/2,avatar.naturalWidth*r,avatar.naturalHeight*r);c.restore();crop(0,540,235,158,0,540+personalExtra,235,158);}
+ else if(drawEmptyPortrait(c,48,280,310,380+personalExtra)){crop(0,540,235,158,0,540+personalExtra,235,158);}
  let y=303;
  rows.forEach((row,i)=>{const h=rowH[i];crop(418,304+Math.min(i,4)*69,641,65,418,y,641,h-3);if(i>=5){patch(470,y+7,580,h-17);text(row[0]+':',472,y+h/2,20);}else patch(688,y+7,350,h-17);rowLines[i].forEach((l,j)=>text(l,700,y+h/2+(j-(rowLines[i].length-1)/2)*27,22));y+=h;});
  const ey=700+personalExtra;crop(0,700,1101,174,0,ey,1101,174+eduExtra);patch(55,807+personalExtra,970,32+eduExtra);eduLines.forEach((l,j)=>text(l,63,823+personalExtra+j*29,23));
@@ -64,5 +91,5 @@
  if(s(v.introducer)&&s(v.introducer).toUpperCase()!=='FINNIE'){patch(400,jy+319+jobExtra,410,52);let hr='HR HỖ TRỢ '+s(v.introducer).toUpperCase();let n=30;font(n);while(n>12&&c.measureText(hr).width>400)font(--n);text(hr,605,jy+345+jobExtra,n,'#102e59','center');}
  return {width:canvas.width,height:canvas.height};
  }
- window.FinnieChristmasOriginal={render};
+ window.FinnieChristmasOriginal={render,preparePortrait};
 })();

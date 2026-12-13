@@ -19,3 +19,14 @@ test('Admin can activate built-in Christmas without uploading any image',async()
 test('Admin has no original upload control and uses the built-in preview',()=>{
  const html=readFileSync(new URL('../public/admin.html',import.meta.url),'utf8');const section=html.match(/<section class="admin-card" id="cvThemeManager"[\s\S]*?<\/section>/)[0];assert.match(section,/data-original-preview/);assert.doesNotMatch(section,/type="file"|data-upload|data-original-file/);
 });
+
+test('Christmas preview uses the seasonal empty portrait only when no real photo exists',()=>{
+ const source=readFileSync(new URL('../public/js/christmas-original.js',import.meta.url),'utf8');
+ const theme=readFileSync(new URL('../public/js/cv-theme.js',import.meta.url),'utf8');
+ const icon=readFileSync(new URL('../public/assets/template/avatar-noel.webp',import.meta.url));
+ assert.equal(icon.subarray(0,4).toString(),'RIFF');
+ assert.equal(icon.subarray(8,12).toString(),'WEBP');
+ assert.match(source,/if\(avatar\?\.naturalWidth\)[\s\S]*?else if\(drawEmptyPortrait/);
+ assert.match(theme,/if\(data\.active==='christmas'\)\{\[image\]=await Promise\.all\(\[christmasImage\(\),window\.FinnieChristmasOriginal\?\.preparePortrait\(\)\]/);
+ assert.match(source,/img\.src='\/assets\/template\/avatar-noel\.webp'/);
+});

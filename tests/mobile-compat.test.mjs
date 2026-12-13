@@ -24,7 +24,18 @@ test('Mobile UI: touch-friendly date selection, deferred preview and refreshed s
  assert.match(app,/if \(previewHidden\(\)\) measuredHeight=renderer\.measure\(model\)\.height/);
  assert.match(layout,/cv-view-changed/);
  assert.match(html,/js\/app\.js\?rev=calendar-431/);
- assert.match(html,/js\/image-export\.js\?rev=education-uppercase/);
+ for(const page of ['index.html','admin.html']){
+  const source=read('public/'+page);
+  const scripts=Array.from(source.matchAll(/<script\s+src="([^"]+)"/g),m=>m[1]);
+  const required=['js/cv-theme.js','js/christmas-original.js','js/image-export.js'];
+  const indexes=required.map(path=>{
+   const matches=scripts.map((url,i)=>({url,i})).filter(x=>x.url.split('?')[0]===path);
+   assert.equal(matches.length,1,page+': '+path+' must load exactly once');
+   assert.match(matches[0].url,/\?rev=.+/);
+   return matches[0].i;
+  });
+  assert.ok(indexes[0]<indexes[1]&&indexes[1]<indexes[2],page+': theme scripts must load in dependency order');
+ }
  assert.match(html,/mobile-save-help/);
  for(const name of ['index.html','admin.html','login.html'])assert.match(read('public/'+name),/js\/dialog\.js\?rev=mobile-touch/);
 });

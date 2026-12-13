@@ -8,8 +8,8 @@
 - `public/js/image-export.js`, `christmas-original.js`: dựng ảnh CV; không liên quan đến chuyển động header.
 - `public/js/cv-theme.js`: đọc mẫu CV đang dùng. `christmas-motion.js`: quản lý trạng thái chuyển động toàn trang.
 - `public/js/noel-layers.js` + `public/css/noel-layers.css`: nền Noel toàn trang.
-- `public/assets/noel-header/`: manifest, 103 SVG gốc, `integrate.css`, hai tệp HTML SVG đã ghép sẵn. 3 hình nút lưu trong asset, không vẽ đè nút HTML thật. Chạy `npm run header:build` sau khi sửa SVG/manifest.
-- `public/index.html`: chỉ chứa header mới với 2 vị trí chèn SVG. `src/header-page.mjs` chèn SVG trước khi Worker trả HTML. Không còn boot script, timeout hoặc loader header ở trình duyệt. Header giữ nguyên độc lập với mẫu CV; nút hiệu ứng điều khiển header và nền Noel (nếu đang chọn mẫu Noel).
+- `public/assets/noel-header/`: lưu 103 SVG gốc và manifest để tham khảo; không tải vào giao diện.
+- `public/index.html`: một header FINNIE duy nhất cho mọi mẫu. `public/css/christmas-motion.css` chỉ đổi màu header khi dùng mẫu Noel. Không còn loader, placeholder, SVG ghép hoặc xử lý header trên Worker.
 
 ## Backend
 - `src/worker.mjs`: router API, lưu hồ sơ, R2/Drive, lịch sử chỉnh sửa.

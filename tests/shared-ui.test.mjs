@@ -49,56 +49,20 @@ test('Shared picker preserves selection, removes duplicates and rejects unknown 
   assert.deepEqual(Array.from(picker.value), ['B', 'A']);
 });
 
-test('Header is static HTML, has no asynchronous loader, and preserves all original layers', () => {
+test('One original FINNIE header for all themes, Christmas changes colors only', () => {
   const html = read('public/index.html');
-  const css = read('public/assets/noel-header/integrate.css');
-  const manifest = JSON.parse(read('public/assets/noel-header/layers.json'));
-  const art = read('public/assets/noel-header/header-scene.html') + read('public/assets/noel-header/header-logo.html');
-  assert.equal(manifest.layers.length, 103);
-  assert.equal(new Set(manifest.layers.map(l => l.file)).size, 103);
-  const shown = manifest.layers.filter((_, i) => i < 93 || i >= 96);
-  assert.deepEqual([...art.matchAll(/data-layer="([^"]+)"/g)].map(m => m[1]), shown.map(l => l.name));
-  for (const layer of manifest.layers) {
-    const svg = read('public/assets/noel-header/' + layer.file);
-    assert.match(svg, /<svg/);
-    if (shown.includes(layer)) {
-      const href = svg.match(/href="(data:image\/png;base64,[^"]+)"/)[1];
-      assert.ok(art.includes('href="' + href + '" x="' + layer.x + '" y="' + layer.y + '" width="' + layer.w + '" height="' + layer.h + '"'), layer.file);
-    }
-  }
-  assert.equal((art.match(/class="nh103-letter"/g) || []).length, 18);
-  assert.doesNotMatch(html, /nh103-boot|noel-header\/(?:boot|integrate)\.js|noel-header-art/);
-  assert.match(html, /<!--NH103_LOGO-->/);
-  assert.match(html, /<!--NH103_SCENE-->/);
-  assert.match(css, /\.nh103-animated \.nh103-letter/);
-  for (const id of ['christmasMotionToggle', 'adminLink', 'logoutBtn']) assert.ok(html.includes('id="' + id + '"'));
-});
-
-test('Worker returns the final header in the first HTML response without a client loader', async () => {
-  const {renderHeaderPage} = await import('../src/header-page.mjs');
-  const requests = [];
-  const assets = {async fetch(req) {
-    requests.push(new URL(req.url).pathname);
-    return new Response(read('public' + new URL(req.url).pathname));
-  }};
-  const html = read('public/index.html');
-  const response = await renderHeaderPage(new Response(html, {headers: {'content-length': '1', 'etag': 'old'}}), assets, 'https://example.test/');
-  const body = await response.text();
-  assert.match(body, /<svg[^>]+class="nh103-logo"/);
-  assert.match(body, /<svg[^>]+class="nh103-scene"/);
-  assert.equal((body.match(/data-layer="/g) || []).length, 100);
-  assert.doesNotMatch(body, /<!--NH103_|nh103-boot|noel-header\/(?:boot|integrate)\.js/);
-  assert.equal(requests.length, 2);
-  assert.equal(response.headers.get('content-length'), null);
-  assert.equal(response.headers.get('etag'), null);
-  assert.equal(response.headers.get('cache-control'), 'no-store');
-});
-
-test('Missing static artwork does not block the CV page or cause a delayed header swap', async () => {
-  const {renderHeaderPage} = await import('../src/header-page.mjs');
-  const response = await renderHeaderPage(new Response(read('public/index.html')), {fetch: async () => new Response('', {status:404})}, 'https://example.test/');
-  const html = await response.text();
-  assert.equal(response.status, 200);
-  assert.match(html, /nh103-brand-fallback/);
-  assert.doesNotMatch(html, /<!--NH103_|nh103-boot|noel-header\/(?:boot|integrate)\.js/);
+  const css = read('public/css/christmas-motion.css');
+  const js = read('public/js/christmas-motion.js');
+  const worker = read('src/worker.mjs');
+  const headers = html.match(/<header class="pu-header[\s\S]*?<\/header>/g);
+  assert.equal(headers.length, 1);
+  assert.match(headers[0], /assets\/finn-mascot\.svg/);
+  assert.match(headers[0], /FINNIE HR<\/span>/);
+  assert.match(headers[0], /CREATE-CV<\/span>/);
+  for (const id of ['christmasMotionToggle','adminLink','logoutBtn']) assert.ok(headers[0].includes('id="' + id + '"'));
+  assert.doesNotMatch(html, /nh103-|NH103_|noel-header\/integrate/);
+  assert.doesNotMatch(worker, /renderHeaderPage/);
+  assert.match(css, /\.cv-editor\.christmas-editor \.pu-header\s*\{/);
+  assert.match(js, /toggle\.hidden=!allow/);
+  assert.doesNotMatch(js, /nh103-animated/);
 });

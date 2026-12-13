@@ -43,14 +43,13 @@
    const christmas=window.FinnieCVTheme?.active==='christmas',allow=christmas&&!reduced.matches;
    document.body.classList.toggle('christmas-editor',christmas);
    document.body.classList.toggle('christmas-animated',allow&&enabled&&!document.hidden);
-   document.body.classList.toggle('nh103-animated',!reduced.matches&&enabled&&!document.hidden);
    ocean.hidden=!christmas;
    if(christmas)populateOcean();
    ocean.toggleAttribute('data-paused',!allow||!enabled||document.hidden);
-   toggle.hidden=reduced.matches;
+   toggle.hidden=!allow;
    toggle.setAttribute('aria-pressed',String(enabled));
    toggle.textContent=enabled?'❄ Hiệu ứng: Bật':'❄ Hiệu ứng: Tắt';
-   toggle.title=enabled?'Tắt hiệu ứng chuyển động':'Bật hiệu ứng chuyển động';
+   toggle.title=enabled?'Tắt hiệu ứng Giáng sinh toàn trang':'Bật hiệu ứng Giáng sinh toàn trang';
    scroller.classList.toggle('christmas-water',christmas);
    const w=paper.offsetWidth,h=paper.offsetHeight,show=allow&&enabled&&w>0&&h>0&&paper.height>200;
    layer.hidden=!show;

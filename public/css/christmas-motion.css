@@ -42,9 +42,22 @@ body.cv-editor.christmas-editor{--noel-ink:#123b5a;--noel-red:#9e2639;--noel-gol
 @keyframes co-swim{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.5}86%{opacity:.5}100%{transform:translate3d(130vw,18px,0);opacity:0}}
 @keyframes co-kelp{from{transform:skewX(-5deg)}to{transform:skewX(8deg)}}
 .christmas-ocean[data-paused] i,.christmas-ocean[data-paused] i::before,.christmas-ocean[data-paused] i::after{animation-play-state:paused}
-.cv-editor.christmas-editor .pu-header{background:linear-gradient(110deg,#082f51,#0c5978 56%,#0a3b5e);border-bottom:2px solid #e4b96d;box-shadow:0 4px 18px #04274370}
+/* Christmas header: colors only; keep the original FINNIE layout. */
+.cv-editor.christmas-editor .pu-header{
+  background:linear-gradient(110deg,#123b32 0%,#205144 48%,#6b2639 100%);
+  box-shadow:inset 0 -1px #d9b66f,0 5px 22px #092f4b28;
+}
+.cv-editor.christmas-editor .pu-header .v5-nav{
+  background:#ffffff0d;
+  border-color:#e7d3a94d;
+  color:#fff6e6;
+}
+.cv-editor.christmas-editor .pu-header .v5-nav:hover{
+  background:#ffffff20;
+  border-color:#e7d3a9;
+}
 .cv-editor.christmas-editor .pu-header a.flex>span:last-child>span:first-child{color:#ffe8ac;text-shadow:0 1px 2px #653f16}
-.cv-editor.christmas-editor .pu-header a.flex>span:last-child>span:last-child{color:#bfeeff}
+.cv-editor.christmas-editor .pu-header a.flex>span:last-child>span:last-child{color:#e0ecdf}
 .cv-editor.christmas-editor .editor-heading,.cv-editor.christmas-editor .draft-menu,.cv-editor.christmas-editor .editor-step .cv-card,.cv-editor.christmas-editor .submit-bar,.cv-editor.christmas-editor .preview-bar{background:#f7fcff;border-color:#b5dfec;box-shadow:0 5px 18px #062e4c29}
 .cv-editor.christmas-editor .editor-heading{border-top:2px solid #e4bd72}
 .cv-editor.christmas-editor .editor-heading h1{color:#982b3e}
@@ -88,7 +101,7 @@ body.cv-editor.christmas-editor{--noel-ink:#123b5a;--noel-red:#9e2639;--noel-gol
 .cv-editor.christmas-editor .toast:not(.error){background:#0a4d6a;border-color:#b8dbe5;color:#fff3d5}
 .cv-editor.christmas-editor #christmasMotionToggle{background:#fff0cf;color:#772638;border-color:#e3b66d;min-height:32px}
 .cv-editor.christmas-editor #christmasMotionToggle[aria-pressed=false]{background:#123f5a;color:#e0f3fb;border-color:#77b1cb}
-@media(max-width:640px){.co-floor{height:17%}.co-floor::before,.co-floor::after{width:52px}.cv-editor.christmas-editor #christmasMotionToggle{font-size:10px;padding:5px 6px;white-space:normal;max-width:72px;line-height:1.15}.cv-editor.christmas-editor .pu-header>.mx-auto{gap:6px}.cv-editor.christmas-editor .pu-header .ml-auto{gap:5px}}
+@media(max-width:640px){.co-floor{height:17%}.co-floor::before,.co-floor::after{width:52px}.cv-editor.christmas-editor #christmasMotionToggle{font-size:10px;padding:5px 6px;white-space:normal;max-width:72px;line-height:1.15}}
 @media(prefers-reduced-motion:reduce){.christmas-ocean i,.christmas-ocean i::before,.christmas-ocean i::after{animation:none!important}.christmas-ocean .co-bubble,.christmas-ocean .co-snow,.christmas-ocean .co-fish,.christmas-ocean .co-star{display:none}}
 }
 @media print{.christmas-ocean{display:none!important}}

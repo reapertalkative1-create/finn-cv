@@ -32,7 +32,8 @@
     return grade<=5?'Trường tiểu học':grade<=9?'Trường THCS':'Trường THPT';
   }
   function render(canvas, model, avatar, scale=1, measureOnly=false, theme=window.FinnieCVTheme) {
-    const seasonal=theme?.active==='christmas',custom=theme?.image;
+    if(theme?.active==='christmas'&&theme.image)return window.FinnieChristmasOriginal.render(canvas,model,avatar,scale,measureOnly,theme.image);
+    const seasonal=false,custom=theme?.image;
     const c = canvas.getContext('2d');
     if (!c) throw new Error('Trình duyệt không hỗ trợ vẽ CV hoặc thiếu bộ nhớ.');
     const font = (size, weight=700) => {c.font = `${weight} ${size}px ${family}`;};

@@ -11,7 +11,7 @@ export async function cvTheme(req,env,admin){
  if(req.method!=='PUT')throw fail(405,'Phương thức không hợp lệ.');
  const reader=req.body?.getReader();if(!reader)throw fail(400,'Thiếu dữ liệu.');
  let length=0;const parts=[];
- try{while(true){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>6000000){await reader.cancel();throw fail(413,'Kho mẫu vượt 6 MB.');}parts.push(value);}}finally{reader.releaseLock();}
+ try{while(true){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>10000000){await reader.cancel();throw fail(413,'Kho mẫu vượt 10 MB.');}parts.push(value);}}finally{reader.releaseLock();}
  let data;try{data=JSON.parse(await new Blob(parts).text());}catch{throw fail(400,'Dữ liệu không hợp lệ.');}
  if(!Array.isArray(data.templates)||data.templates.length>5)throw fail(400,'Tối đa 5 mẫu.');
  const ids=new Set(['default','christmas']);
@@ -20,5 +20,5 @@ export async function cvTheme(req,env,admin){
   ids.add(t.id);return {id:t.id,name:t.name.trim(),image:t.image};
  });
  if(!ids.has(data.active))throw fail(400,'Không tìm thấy mẫu.');
- const result={active:data.active,templates};await bucket.put(KEY,JSON.stringify(result));return result;
+ const original=data.original||'';if(typeof original!=='string'||original.length>4000000||(original&&!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(original)))throw fail(400,'Ảnh mẫu PNG không hợp lệ.');if(data.active==='christmas'&&!original)throw fail(400,'Hãy tải ảnh Giáng sinh gốc trước.');const result={active:data.active,templates,original};await bucket.put(KEY,JSON.stringify(result));return result;
 }

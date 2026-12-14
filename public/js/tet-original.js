@@ -21,6 +21,43 @@
   p.globalCompositeOperation='destination-in';p.drawImage(portraitMask,0,0,740,780);
   c.drawImage(layer,0,y,w,h);layer.width=layer.height=1;
  }
+ function extendTetWater(c,image,sx,sy,extra){
+  const left=230,top=360,bottom=395;
+  const seam=[[0,383],[20,383],[27,380],[36,376],[45,374],[60,374],[72,375],[85,376],[110,376],[120,378],[130,378],[142,378],[150,376],[160,376],[170,376],[180,375],[205,374],[230,374]];
+  const w=Math.round(left*sx),h=Math.round((bottom-top)*sy),e=Math.max(1,Math.round(extra*sy));
+  const patch=document.createElement('canvas');patch.width=w;patch.height=h;
+  const p=patch.getContext('2d',{willReadFrequently:true});
+  p.drawImage(image,0,top*sy,left*sx,(bottom-top)*sy,0,0,w,h);
+  const original=p.getImageData(0,0,w,h).data;
+  // Sample only clear ocean at the far left, away from frame, stars and flowers.
+  const tw=24,th=48;
+  p.drawImage(image,0,260*sy,8*sx,24*sy,0,0,tw,th);
+  const water=p.getImageData(0,0,tw,th).data;
+  patch.height=h+e;
+  const out=p.createImageData(w,h+e),dst=out.data;
+  let segment=0;
+  const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+  const isWater=(i)=>original[i]<65&&original[i+2]>105&&original[i+2]>original[i]*1.6&&original[i+1]>original[i]*1.15;
+  for(let x=0;x<w;x++){
+   const lx=(x+.5)*left/w;
+   while(segment<seam.length-2&&lx>seam[segment+1][0])segment++;
+   const [ax,ay]=seam[segment],[bx,by]=seam[segment+1];
+   const cut=Math.max(1,Math.min(h-1,Math.round((ay+(by-ay)*(lx-ax)/(bx-ax)-top)*h/(bottom-top))));
+   const upper=((cut-1)*w+x)*4,lower=(cut*w+x)*4;
+   const fadeA=isWater(upper)?Math.min(e/2,3*sy):0;
+   const fadeB=isWater(lower)?Math.min(e/2,3*sy):0;
+   for(let y=0;y<h+e;y++){
+    const di=(y*w+x)*4;
+    if(y<cut||y>=cut+e){const si=((y<cut?y:y-e)*w+x)*4;for(let ch=0;ch<4;ch++)dst[di+ch]=original[si+ch];continue;}
+    const dy=y-cut,phase=dy%(2*th-2),wy=phase<th?phase:2*th-2-phase;
+    const wi=(wy*tw+Math.min(tw-1,Math.floor(x*tw/w)))*4;
+    const a=1-smooth((dy+1)/Math.max(1,fadeA)),b=1-smooth((e-dy)/Math.max(1,fadeB));
+    for(let ch=0;ch<3;ch++)dst[di+ch]=water[wi+ch]*(1-a-b)+original[upper+ch]*a+original[lower+ch]*b;
+    dst[di+3]=255;
+   }
+  }
+  p.putImageData(out,0,0);c.drawImage(patch,0,top,left,bottom-top+extra);patch.width=patch.height=1;
+ }
  function render(canvas,model,avatar,scale=1,measureOnly=false,image){
   const c=canvas.getContext('2d'),v=model.values||{},s=x=>String(x??'').trim().normalize('NFC');
   const font=(n,b=800)=>{c.font=b+' '+n+'px "Nunito Sans",Arial,sans-serif';};
@@ -58,9 +95,11 @@
   // Keep the original left portrait, sign, mascot and blossoms at a fixed size.
   // Extend neutral ocean below the portrait; the right information column grows independently.
   crop(0,0,RW,150);
-  crop(0,150,230,224);
-  if(personalExtra)crop(0,374,230,1,0,374,230,personalExtra);
-  crop(0,374,230,41,0,374+personalExtra);
+  if(personalExtra){
+   crop(0,150,230,210);
+   extendTetWater(c,image,sx,sy,personalExtra);
+   crop(0,395,230,20,0,395+personalExtra);
+  }else crop(0,150,230,265);
   crop(230,150,430,55);
   crop(230,205,430,10,230,205,430,10+personalExtra);
   crop(230,215,430,200,230,215+personalExtra);

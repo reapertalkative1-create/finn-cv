@@ -35,7 +35,7 @@ test('Tet keeps the original portrait geometry fixed when personal fields expand
  const canvas={width:0,height:0,getContext:()=>c};
  const layers=[];
  class Image{set src(url){assert.equal(url,'/assets/template/tet-portrait-alpha.png');this.naturalWidth=740;this.naturalHeight=780;this.onload();}}
- const document={createElement(){const list=[],ctx={setTransform(){},drawImage(...args){list.push({mode:this.globalCompositeOperation||'source-over',args});}};const layer={width:0,height:0,getContext:()=>ctx};layers.push({layer,list});return layer;}};
+ const document={createElement(){const list=[],ctx={setTransform(){},drawImage(...args){list.push({mode:this.globalCompositeOperation||'source-over',args});},getImageData(x,y,w,h){const data=new Uint8ClampedArray(w*h*4);for(let i=0;i<data.length;i+=4){data[i]=12;data[i+1]=110;data[i+2]=185;data[i+3]=255;}return {data,width:w,height:h};},createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4),width:w,height:h};},putImageData(data){this.painted=data;}};const layer={width:0,height:0,getContext:()=>ctx};layers.push({layer,list});return layer;}};
  runInNewContext(read('public/js/tet-original.js').toString(),{window,Image,document});
  const renderer=window.FinnieTetOriginal;await renderer.preparePortrait();
  function render(values){draws.length=0;const m={values,experiences:[],languages:[]};const q=renderer.render(canvas,m,photo,1,true,image);const r=renderer.render(canvas,m,photo,1,false,image);assert.equal(q.height,r.height);const {layer,list}=layers.at(-1);assert.equal(list.length,2);assert.equal(list[0].args[0],photo);assert.equal(list[1].mode,'destination-in');assert.equal(list[1].args[0].naturalWidth,740);return {height:r.height,photo:list[0].args.slice(1),left:draws.find(a=>a[0]===image&&a[5]===0&&a[6]===150).slice(1),placement:draws.find(a=>a[0]===layer).slice(1)};}
@@ -45,4 +45,6 @@ test('Tet keeps the original portrait geometry fixed when personal fields expand
  assert.equal(initial.height,empty.height);assert.ok(long.height>initial.height);
  assert.deepEqual(initial.photo,empty.photo);assert.deepEqual(initial.photo,long.photo);
  assert.deepEqual(initial.left,long.left);assert.deepEqual(initial.placement,long.placement);
+ assert.ok(layers.some(l=>l.list.some(d=>d.args[0]===image&&Math.abs(d.args[2]-260*image.naturalHeight/825)<1e-8)),'Water texture must be sampled from clear original artwork');
+ assert.doesNotMatch(read('public/js/tet-original.js').toString(),/crop\(0,374,230,1,/);
 });

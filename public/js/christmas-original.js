@@ -69,7 +69,7 @@
  function render(canvas,model,avatar,scale=1,measureOnly=false,image){
    const c=canvas.getContext('2d'),v=model.values||{},W=1024,k=W/1101;
    if(!c)throw Error('Trình duyệt không hỗ trợ vẽ CV.');
-   const s=x=>String(x??'').trim(),upper=x=>s(x).toLocaleUpperCase('vi');
+   const s=x=>String(x??'').trim().normalize('NFC'),upper=x=>s(x).toLocaleUpperCase('vi');
    const font=(n,b=700)=>{c.font=b+' '+n+'px "Nunito Sans", Arial, sans-serif';};
    function wrap(value,max,n=22,b=700){
      font(n,b);const out=[];
@@ -125,15 +125,30 @@
    const blue=(y,h)=>grad(y,h,[[0,'#62bfff'],[.4,'#1975df'],[1,'#073894']]);
    function bullet(x,y){c.beginPath();c.arc(x,y,5.5,0,Math.PI*2);c.fillStyle=blue(y-6,12);c.fill();}
    function iconFor(label,x,y){const i={'HỌ VÀ TÊN':0,'NGÀY SINH':1,'QUỐC TỊCH':2,'SỐ ĐIỆN THOẠI':3,'ĐỊA CHỈ':4,'GIỚI TÍNH':0,'DÂN TỘC':2,'EMAIL':0,'TELEGRAM':0}[label];const sy=[318,389,459,528,598][i];if(sy!==undefined)crop(429,sy,35,34,x,y,26,26);}
-   // Keep the existing portrait mask and original header. Stretch only the central region when needed.
-   slice(0,[475,515],700,personalExtra,0);
+   // The portrait column is invariant: never resize its photo, frame, bow or mascot.
+   // Add only neutral ocean background below it. Grow the right column independently.
+   crop(0,0,1101,300);
+   crop(0,300,410,390);
+   if(personalExtra)crop(0,690,410,1,0,690,410,personalExtra);
+   crop(0,690,410,10,0,690+personalExtra);
+   crop(410,300,691,175);
+   crop(410,475,691,40,410,475,691,40+personalExtra);
+   crop(410,515,691,185,410,515+personalExtra);
    drawBannerTitle(c,image,upper(v.position));
-   drawPortrait(c,avatar?.naturalWidth&&avatar.naturalHeight?avatar:emptyPortrait,personalExtra,k*scale);
+   drawPortrait(c,avatar?.naturalWidth&&avatar.naturalHeight?avatar:emptyPortrait,0,k*scale);
    // Fully cover the labels baked into the raster, even in gaps between new cards.
-   c.fillStyle=light(302,350+personalExtra);c.fillRect(420,302,635,350+personalExtra);
-   rr(417,300,643,354+personalExtra,22,light(300,354+personalExtra),'#b3dbf4',1.5);
+   c.fillStyle=light(300,356+personalExtra);c.fillRect(417,300,643,356+personalExtra);
+   rr(417,300,643,356+personalExtra,22,light(300,356+personalExtra),'#b3dbf4',1.5);
    let y=302;const pad=Math.max(0,(346+personalExtra-personalNeed)/Math.max(1,personal.length));
-   for(const row of personal){const h=row.h+pad;rr(421,y,635,h,17,light(y,h));iconFor(row.label,433,y+(h-27)/2);lines(row.labels,465,y+h/2-(row.labels.length-1)*11.5,23,19,900);lines(row.lines,696,y+h/2-(row.lines.length-1)*13,26,22,800);y+=h+4;}
+   for(const row of personal){
+     const h=row.h+pad;rr(421,y,635,h,17,light(y,h));
+     iconFor(row.label,433,y+(h-27)/2);
+     c.save();c.beginPath();c.rect(465,y+3,205,h-6);c.clip();
+     lines(row.labels,465,y+h/2-(row.labels.length-1)*11.5,23,19,900);c.restore();
+     c.save();c.beginPath();c.rect(696,y+3,351,h-6);c.clip();
+     lines(row.lines,696,y+h/2-(row.lines.length-1)*13,26,22,800);c.restore();
+     y+=h+4;
+   }
    // Education: keep the snow-covered heading and books outside the stretch strip.
    const ey=personalExtra;slice(700,[793,815],874,eduExtra,ey);
    rr(37,768+ey,1027,90+eduExtra,19,light(768+ey,90+eduExtra),'#83bce7',1.5);

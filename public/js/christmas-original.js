@@ -1,49 +1,37 @@
 /* Original Christmas raster template; coordinates normalized to reference 1101 x 1376. */
 (function(){'use strict';
  const bannerCache=new WeakMap();
- // Seasonal preview only. Never assign this image to the candidate's portrait input.
- let emptyPortrait=null, emptyPortraitPromise=null;
+ let emptyPortrait=null, portraitMask=null, pending=null, maskCache=null;
+ function loadImage(url){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Không tải được '+url));img.src=url;});}
  function preparePortrait(){
-   if(!emptyPortraitPromise){
-     emptyPortraitPromise=new Promise(resolve=>{
-       const img=new Image();
-       img.onload=()=>{emptyPortrait=img;resolve();};
-       img.onerror=()=>{emptyPortraitPromise=null;resolve();};
-       img.src='/assets/template/avatar-noel.webp';
-     });
-   }
-   return emptyPortraitPromise;
+   if(!pending)pending=Promise.all([
+     loadImage('/assets/template/avatar-noel.webp').catch(()=>null),
+     loadImage('/assets/template/noel-original-photo-mask.png')
+   ]).then(([photo,mask])=>{if(mask.naturalWidth!==2048||mask.naturalHeight!==2559)throw Error('Mặt nạ ảnh Noel không đúng kích thước.');emptyPortrait=photo;portraitMask=mask;}).catch(e=>{pending=null;throw e;});
+   return pending;
  }
- // The path traces the actual opening, excluding the ribbon, snow and foreground mascot.
- const portraitOpening='M 48 334 L 60 309 Q 91 296 119 285 L 128 299 L 131 275 Q 153 272 179 274 Q 202 282 222 273 Q 244 270 268 277 Q 295 279 315 274 Q 349 280 357 309 L 357 612 Q 356 645 329 656 L 286 661 Q 270 650 254 660 L 220 664 L 226 620 Q 227 614 218 615 L 191 620 L 205 608 Q 211 601 203 594 Q 196 588 187 603 L 184 606 L 190 585 Q 189 576 181 578 Q 176 579 174 590 L 169 608 L 163 610 Q 169 597 164 583 Q 161 570 144 562 Q 121 548 100 543 Q 86 534 69 536 Q 56 536 47 545 L 48 334 Z';
- // Preserve the original PNG artwork. Only the existing photo opening is editable.
- function openingPath(extra){
-   if(!extra)return new Path2D(portraitOpening);
-   const tokens=portraitOpening.match(/[MLQZ]|\d+(?:\.\d+)?/g);
-   const points=[];let x=0,y=0,i=0;
-   const mapY=v=>v<=300?v:300+(v-300)*(400+extra)/400;
-   function add(nx,ny){
-     if(points.length&&(y<300&&ny>300||y>300&&ny<300)){
-       points.push('L '+(x+(nx-x)*(300-y)/(ny-y))+' 300');
-     }
-     points.push((points.length?'L ':'M ')+nx+' '+mapY(ny));x=nx;y=ny;
-   }
-   while(i<tokens.length){
-     const op=tokens[i++];
-     if(op==='M'||op==='L'){add(+tokens[i++],+tokens[i++]);}
-     else if(op==='Q'){
-       const ax=x,ay=y,cx=+tokens[i++],cy=+tokens[i++],bx=+tokens[i++],by=+tokens[i++];
-       for(let n=1;n<=32;n++){const t=n/32,u=1-t;add(u*u*ax+2*u*t*cx+t*t*bx,u*u*ay+2*u*t*cy+t*t*by);}
-     }else if(op==='Z')break;
-   }
-   return new Path2D(points.join(' ')+' Z');
+ // Raster alpha, extracted from original artwork. No Path2D or polygon clipping.
+ function getMask(extra,k){
+   const w=Math.ceil(410*k),h=Math.ceil((700+extra)*k);
+   if(maskCache?.extra===extra&&maskCache.k===k)return maskCache.canvas;
+   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+   const p=canvas.getContext('2d');p.imageSmoothingQuality='high';
+   const sx=portraitMask.naturalWidth/1101,sy=portraitMask.naturalHeight/1376;
+   const split=Math.round(300*k),bottom=Math.round((700+extra)*k);
+   p.drawImage(portraitMask,0,0,410*sx,300*sy,0,0,410*k,split);
+   p.drawImage(portraitMask,0,300*sy,410*sx,400*sy,0,split,410*k,bottom-split);
+   maskCache={extra,k,canvas};return canvas;
  }
- function drawPortrait(c,photo,extra){
-   if(!photo?.naturalWidth||!photo.naturalHeight)return;
-   const x=45,y=272,w=315,h=394+extra;
+ function drawPortrait(c,photo,extra,k){
+   if(!photo?.naturalWidth||!photo.naturalHeight||!portraitMask)return;
+   const mask=getMask(extra,k),layer=document.createElement('canvas');layer.width=mask.width;layer.height=mask.height;
+   const p=layer.getContext('2d');p.imageSmoothingQuality='high';
+   const x=34,y=258,w=342,h=414+extra;
    const r=Math.max(w/photo.naturalWidth,h/photo.naturalHeight),iw=photo.naturalWidth*r,ih=photo.naturalHeight*r;
-   c.save();c.clip(openingPath(extra));
-   c.drawImage(photo,x+(w-iw)/2,y+(h-ih)/2,iw,ih);c.restore();
+   p.drawImage(photo,(x+(w-iw)/2)*k,(y+(h-ih)/2)*k,iw*k,ih*k);
+   p.globalCompositeOperation='destination-in';p.drawImage(mask,0,0);
+   c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(layer,0,0);c.restore();
+   layer.width=1;layer.height=1;
  }
  function cleanBanner(image){
    if(bannerCache.has(image))return bannerCache.get(image);
@@ -97,10 +85,8 @@
  crop(0,0,1101,700,0,0,1101,700+personalExtra);
  // Keep top decoration unchanged; extend only the area below the heading.
  if(personalExtra){crop(0,0,1101,300);crop(0,300,1101,400,0,300,1101,400+personalExtra);}
- // Replace the preprinted job title, retaining the red banner border.
  drawBannerTitle(c,image,s(v.position).toLocaleUpperCase('vi'));
- // Use the same real opening for uploaded, pasted and placeholder portraits.
- drawPortrait(c,avatar?.naturalWidth&&avatar.naturalHeight?avatar:emptyPortrait,personalExtra);
+ drawPortrait(c,avatar?.naturalWidth&&avatar.naturalHeight?avatar:emptyPortrait,personalExtra,k*scale);
  let y=303;
  rows.forEach((row,i)=>{const h=rowH[i];crop(418,304+Math.min(i,4)*69,641,65,418,y,641,h-3);if(i>=5){patch(470,y+7,580,h-17);text(row[0]+':',472,y+h/2,20);}else patch(688,y+7,350,h-17);rowLines[i].forEach((l,j)=>text(l,700,y+h/2+(j-(rowLines[i].length-1)/2)*27,22));y+=h;});
  const ey=700+personalExtra;crop(0,700,1101,174,0,ey,1101,174+eduExtra);patch(55,807+personalExtra,970,32+eduExtra);eduLines.forEach((l,j)=>text(l,63,823+personalExtra+j*29,23));

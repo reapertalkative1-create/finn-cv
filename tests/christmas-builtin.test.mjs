@@ -22,61 +22,47 @@ test('Admin has no original upload control and uses the built-in preview',()=>{
 });
 
 const source=readFileSync(new URL('../public/js/christmas-original.js',import.meta.url),'utf8');
-async function portraitHarness(){
- const calls=[],window={};
- const placeholder={naturalWidth:300,naturalHeight:400};
- class MockImage{constructor(){return placeholder;}}
- Object.defineProperty(placeholder,'src',{set(){this.onload();}});
- class MockPath{constructor(path){this.path=path;}}
- runInNewContext(source,{window,Image:MockImage,Path2D:MockPath});
+test('Approved Christmas PNG alpha mask is present and unchanged',()=>{
+ const png=readFileSync(new URL('../public/assets/template/noel-original-photo-mask.png',import.meta.url));
+ assert.equal(png.readUInt32BE(16),2048);assert.equal(png.readUInt32BE(20),2559);assert.equal(png[25],6);
+ assert.equal(createHash('sha256').update(png).digest('hex'),'1aaced008e9924466f6ab992bfff2ae25fa35d5b293687b8b28f1520739ac736');
+ assert.doesNotMatch(source,/new Path2D|FinnieChristmasPortraitFrame|paintBackground/);
+});
+async function harness(){
+ const window={},calls=[],layers=[],requests=[];
+ const placeholder={naturalWidth:192,naturalHeight:192},mask={naturalWidth:2048,naturalHeight:2559},photo={naturalWidth:300,naturalHeight:400},background={naturalWidth:2048,naturalHeight:2559};
+ class MockImage{set src(url){requests.push(url);Object.assign(this,url.includes('mask.png')?mask:placeholder);this.onload();}}
+ const document={createElement(){const canvas={width:0,height:0};const draws=[];const ctx={drawImage(...args){draws.push({mode:this.globalCompositeOperation||'source-over',args});}};canvas.getContext=()=>ctx;layers.push({canvas,draws});return canvas;}};
+ runInNewContext(source,{window,document,Image:MockImage});
  await window.FinnieChristmasOriginal.preparePortrait();
- const background={naturalWidth:1101,naturalHeight:1376},portrait={naturalWidth:300,naturalHeight:400};
- const base={};
- let stack=0;
- const ctx={measureText:t=>({width:t.length*10}),createLinearGradient:()=>({addColorStop(){}}),
- save(){stack++;calls.push(['save']);},restore(){stack--;calls.push(['restore']);},
- clip(p){calls.push(['clip',p?.path]);},rect(...a){calls.push(['rect',...a]);},beginPath(){},
- scale(...a){calls.push(['scale',...a]);},translate(...a){calls.push(['translate',...a]);},
- getTransform(){return base;},setTransform(t){assert.equal(t,base);calls.push(['resetTransform']);},
- drawImage(...a){calls.push(['draw',...a]);},fillRect(){},fillText(){}};
+ assert.deepEqual(requests,['/assets/template/avatar-noel.webp','/assets/template/noel-original-photo-mask.png']);
+ let depth=0;
+ const ctx={measureText:t=>({width:t.length*10}),createLinearGradient:()=>({addColorStop(){}}),save(){depth++;},restore(){depth--;},scale(){},setTransform(...args){assert.deepEqual(args,[1,0,0,1,0,0]);},drawImage(...args){calls.push(args);},fillRect(){},fillText(){}};
  const canvas={getContext:()=>ctx};
- function render(avatar,extra,scale=1){calls.length=0;stack=0;
-  window.FinnieChristmasOriginal.render(canvas,{values:extra?{gender:'Nam'}:{}},avatar,scale,false,background);
-  assert.equal(stack,0);return calls.slice();}
- return {render,portrait,placeholder,background};
+ function render(input,extra,scale){calls.length=0;window.FinnieChristmasOriginal.render(canvas,{values:extra?{gender:'Nam'}:{}},input,scale,false,background);assert.equal(depth,0);return layers.at(-1);}
+ return {render,calls,layers,photo,background};
 }
-test('Christmas preview selects real photo over seasonal placeholder',async()=>{
+test('Christmas real and default portraits use PNG alpha, preserve ratio and draw once',async()=>{
+ const {render,calls,layers,photo}=await harness();
+ for(const extra of [0,69])for(const scale of [1,2,4])for(const input of [photo,null,{naturalWidth:300,naturalHeight:0}]){
+  const layer=render(input,extra,scale);
+  assert.equal(layer.draws.length,2);
+  const [p,m]=layer.draws;
+  assert.equal(p.mode,'source-over');assert.equal(m.mode,'destination-in');
+  if(input===photo)assert.equal(p.args[0],photo);else assert.equal(p.args[0].naturalWidth,192);
+  assert.ok(Math.abs(p.args[3]/p.args[4]-p.args[0].naturalWidth/p.args[0].naturalHeight)<1e-10);
+  const maskLayer=layers.find(x=>x.canvas===m.args[0]);assert.ok(maskLayer);
+  assert.equal(maskLayer.draws.length,2);const [a,b]=maskLayer.draws.map(d=>d.args);
+  assert.equal(a[6]+a[8],b[6]);assert.equal(b[6]+b[8],Math.round((700+extra)*1024/1101*scale));
+  assert.equal(calls.filter(a=>a[0]===layer.canvas).length,1);
+ }
+});
+test('Christmas theme waits for the approved mask and both pages load only the original renderer',()=>{
  const theme=readFileSync(new URL('../public/js/cv-theme.js',import.meta.url),'utf8');
- const icon=readFileSync(new URL('../public/assets/template/avatar-noel.webp',import.meta.url));
- assert.equal(icon.subarray(0,4).toString(),'RIFF');
- assert.equal(icon.subarray(8,12).toString(),'WEBP');
  assert.match(theme,/if\(data\.active==='christmas'\)\{\[image\]=await Promise\.all\(\[christmasImage\(\),window\.FinnieChristmasOriginal\?\.preparePortrait\(\)\]/);
- assert.match(source,/img\.src='\/assets\/template\/avatar-noel\.webp'/);
- const {render,portrait,placeholder}=await portraitHarness();
- for(const [input,expected] of [[portrait,portrait],[null,placeholder],[{naturalWidth:300,naturalHeight:0},placeholder]]){
-  const calls=render(input,false);const photos=calls.filter(c=>c[0]==='draw'&&(c[1]===portrait||c[1]===placeholder));
-  assert.equal(photos.length,1);assert.equal(photos[0][1],expected);
-  assert.ok(calls.findIndex(c=>c[0]==='clip'&&c[1]?.startsWith('M 48 334'))<calls.indexOf(photos[0]));
-  assert.ok(calls.some(c=>c[0]==='clip'&&c[1]?.startsWith('M 48 334')));
- }
-});
-test('Original Christmas artwork stays intact with a single continuous photo clip',async()=>{
- const {render,portrait,placeholder,background}=await portraitHarness();
- for(const input of [portrait,null])for(const scale of [1,2,4]){
-  const expected=input||placeholder,calls=render(input,true,scale),photos=calls.filter(c=>c[0]==='draw'&&c[1]===expected);
-  assert.equal(photos.length,1);
-  assert.ok(Math.abs(photos[0][4]/photos[0][5]-expected.naturalWidth/expected.naturalHeight)<1e-10);
-  const clips=calls.filter(c=>c[0]==='clip');
-  assert.equal(clips.length,1);assert.match(clips[0][1],/^M 48 /);assert.match(clips[0][1],/ Z$/);
-  assert.ok(calls.indexOf(clips[0])<calls.indexOf(photos[0]));
-  assert.ok(!calls.slice(calls.indexOf(photos[0])+1).some(c=>c[0]==='draw'&&c[1]===background&&c[6]<400&&c[7]<769));
- }
-});
-test('Original Christmas template is used without replacement frame or background patch',()=>{
- assert.doesNotMatch(source,/FinnieChristmasPortraitFrame|paintBackground|noel-portrait-frame/);
  for(const page of ['index.html','admin.html']){
   const html=readFileSync(new URL('../public/'+page,import.meta.url),'utf8');
   assert.doesNotMatch(html,/js\/christmas-portrait-frame\.js/);
-  assert.match(html,/js\/christmas-original\.js\?rev=original-art-5/);
+  assert.match(html,/js\/christmas-original\.js\?rev=noel-alpha-6/);
  }
 });

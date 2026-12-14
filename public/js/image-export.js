@@ -255,7 +255,7 @@
     return {width:canvas.width,height:canvas.height};
   }
   function filename(model,ext){return window.FinnieFilename.filename(model.values,ext);}
-  function measure(model){const canvas=document.createElement('canvas');return render(canvas,model,null,1,true);}
+  function measure(model,theme=window.FinnieCVTheme){const canvas=document.createElement('canvas');return render(canvas,model,null,1,true,theme);}
   function fits(height,scale){return [1,2,4].includes(scale)&&height*scale<=16384&&W*height*scale*scale<=32e6;}
   function maskedModel(model, mode='public'){
     const v={...model.values,introducer:mode==='admin'?(upper(model.values.introducer)||'FINNIE'):'FINNIE'};
@@ -264,13 +264,13 @@
     if(v.phone)v.phone='••••••••';
     return {...model,values:v};
   }
-  async function createBlob(model,avatar,type='png',scale=1,quality=.94){
+  async function createBlob(model,avatar,type='png',scale=1,quality=.94,theme=window.FinnieCVTheme){
     await fontsReady;
     if(!avatar || !avatar.getAttribute('src')) throw new Error('Thiếu ảnh chân dung.');
     try{await readyImage(avatar);}catch(_){throw new Error('Ảnh chân dung không hợp lệ.');}
     if(!avatar.naturalWidth || !avatar.naturalHeight) throw new Error('Ảnh chân dung không hợp lệ.');
     const out=document.createElement('canvas'),ext=type==='jpg'?'jpg':'png';let blob;
-    try {render(out,model,avatar,scale);blob=await new Promise((resolve,reject)=>out.toBlob(b=>b?resolve(b):reject(new Error('Không tạo được ảnh.')),ext==='jpg'?'image/jpeg':'image/png',quality));}
+    try {render(out,model,avatar,scale,false,theme);blob=await new Promise((resolve,reject)=>out.toBlob(b=>b?resolve(b):reject(new Error('Không tạo được ảnh.')),ext==='jpg'?'image/jpeg':'image/png',quality));}
     finally {out.width=1;out.height=1;}
     return blob;
   }

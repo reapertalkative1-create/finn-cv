@@ -95,7 +95,7 @@
    if(['Đại học','Cao đẳng'].includes(v.degree))eduData.push(['THỜI GIAN',[v.fromYear,v.toYear].filter(Boolean).join(' – ')],['CHUYÊN NGÀNH',upper(v.major)],['XẾP LOẠI TỐT NGHIỆP',v.classification]);
    const edu=eduData.filter(r=>s(r[1])).map(([label,val])=>({label,lines:wrap(val,454,23,800)})),eduRows=[];
    for(let i=0;i<edu.length;i+=2){const pair=edu.slice(i,i+2);eduRows.push({pair,h:Math.max(76,...pair.map(x=>39+x.lines.length*28))});}
-   const eduNeed=eduRows.reduce((n,r)=>n+r.h+8,0),eduExtra=Math.max(0,eduNeed-62);
+   const eduNeed=eduRows.reduce((n,r)=>n+r.h+8,0),eduExtra=Math.max(0,eduNeed-27);
    const monthYear=(m,y)=>{const n=s(m).match(/\d+/);return [n?String(Number(n[0])).padStart(2,'0'):'',s(y)].filter(Boolean).join('/');};
    const exp=(model.experiences||[]).filter(e=>Object.values(e).some(x=>typeof x==='string'&&s(x))).map(e=>{
      const date=[monthYear(e.fromMonth,e.fromYear),e.toYear==='Hiện tại'?'Hiện tại':monthYear(e.toMonth,e.toYear)].filter(Boolean).join(' - ');
@@ -207,13 +207,21 @@
      lines(row.lines,696,y+h/2-(row.lines.length-1)*11.5,23,20,800);c.restore();
      y+=h+4;
    }
-   // Education: keep the snow-covered heading and books outside the stretch strip.
-   const ey=personalExtra;slice(700,[793,815],874,eduExtra,ey);
-   rr(37,768+ey,1027,90+eduExtra,19,light(768+ey,90+eduExtra),'#83bce7',1.5);
-   // Restore the original books and bow before painting the clean cards.
-   crop(925,700,143,90,925,700+ey);
-   let yy=793+ey;
-   for(const row of eduRows){for(const [i,item] of row.pair.entries()){const x=43+i*493,w=row.pair.length===1?1015:485;rr(x,yy,w,row.h,15,light(yy,row.h));text(item.label+':',x+15,yy+20,20,900);lines(item.lines,x+15,yy+48,28,23,800);}yy+=row.h+8;}
+   // Preserve the original header, books, snow and lower rim. Only extend the neutral interior.
+   const ey=personalExtra;
+   slice(700,[800,804],874,eduExtra,ey);
+   c.fillStyle=light(774+ey,26);c.fillRect(49,774+ey,860,26);
+   c.fillStyle=light(800+ey,32+eduExtra);c.fillRect(40,800+ey,1020,32+eduExtra);
+   let yy=805+ey;
+   for(const row of eduRows){
+     for(const [i,item] of row.pair.entries()){
+       const x=43+i*510,w=row.pair.length===1?1012:502;
+       rr(x,yy,w,row.h,15,light(yy,row.h));
+       c.save();c.beginPath();c.rect(x+12,yy+4,w-24,row.h-8);c.clip();
+       text(item.label+':',x+15,yy+20,20,900);lines(item.lines,x+15,yy+48,28,23,800);c.restore();
+     }
+     yy+=row.h+8;
+   }
    // Work: never scale the original heading or stretch the lower Christmas tree/coral.
    const jy=personalExtra+eduExtra;slice(874,[970,1020],1146,jobExtra,jy);
    yy=951+jy;

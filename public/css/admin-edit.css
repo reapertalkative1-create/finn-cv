@@ -16,3 +16,6 @@
 .cv-edit-languages .multiselect-host.open .select-panel{z-index:50}
 .cv-edit-languages .chip{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:760px){.cv-edit-languages .multiselect-trigger{font-size:16px}.cv-edit-languages .multi-option{min-height:44px}}
+
+/* Preserve image aspect ratio; scroll the preview rather than squeezing the CV. */
+.cv-edit-preview-scroll{max-height:63dvh;overflow:auto;overscroll-behavior:contain;min-width:0;border-radius:10px}.cv-edit-preview-scroll #cvEditPreview{display:block;width:100%;height:auto;max-height:none;object-fit:contain;box-sizing:border-box}@media(max-width:760px){.cv-edit-preview-scroll{max-height:none;overflow:visible;overscroll-behavior:auto}}

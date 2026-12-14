@@ -31,7 +31,7 @@ test('Three built-in theme options, separate renderer and motion',()=>{
 
 test('Tet keeps the original portrait geometry fixed when personal fields expand',async()=>{
  const window={},draws=[],image={naturalWidth:2048,naturalHeight:2559},photo={naturalWidth:400,naturalHeight:500};
- const c=new Proxy({measureText(t){return {width:[...String(t)].length*7};},createLinearGradient(){return {addColorStop(){}};},drawImage(...a){draws.push(a);}},{get(o,k){return k in o?o[k]:()=>{};}});
+ const c=new Proxy({measureText(t){return {width:[...String(t)].length*7};},createLinearGradient(){return {addColorStop(){}};},createRadialGradient(){return {addColorStop(){}};},drawImage(...a){draws.push(a);}},{get(o,k){return k in o?o[k]:()=>{};}});
  const canvas={width:0,height:0,getContext:()=>c};
  const layers=[];
  class Image{set src(url){assert.equal(url,'/assets/template/tet-portrait-alpha.png');this.naturalWidth=740;this.naturalHeight=780;this.onload();}}
@@ -47,4 +47,15 @@ test('Tet keeps the original portrait geometry fixed when personal fields expand
  assert.deepEqual(initial.left,long.left);assert.deepEqual(initial.placement,long.placement);
  assert.ok(layers.some(l=>l.list.some(d=>d.args[0]===image&&Math.abs(d.args[2]-260*image.naturalHeight/825)<1e-8)),'Water texture must be sampled from clear original artwork');
  assert.doesNotMatch(read('public/js/tet-original.js').toString(),/crop\(0,374,230,1,/);
+});
+
+test('Tet glow is deterministic and limited to the inserted water',()=>{
+ const source=read('public/js/tet-original.js').toString();
+ const helper=source.slice(source.indexOf(' function addTetAmbientGlow('),source.indexOf(' function render('));
+ const glow=runInNewContext(helper+'\naddTetAmbientGlow');
+ const collect=extra=>{const events=[];const ctx=new Proxy({createRadialGradient(...args){events.push(['glow',...args]);return {addColorStop(){}};},rect(...args){events.push(['clip',...args]);}},{get(o,k){return k in o?o[k]:()=>{};}});glow(ctx,extra);return events;};
+ assert.deepEqual(collect(0),[]);
+ const a=collect(134);assert.deepEqual(a,collect(134));assert.deepEqual(a[0],['clip',7,389,216,113]);
+ assert.ok(a.filter(e=>e[0]==='glow').length>5);
+ assert.ok(collect(350).length>a.length);
 });

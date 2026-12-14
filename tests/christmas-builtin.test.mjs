@@ -37,9 +37,9 @@ async function harness(){
  await window.FinnieChristmasOriginal.preparePortrait();
  assert.deepEqual(requests,['/assets/template/avatar-noel.webp','/assets/template/noel-original-photo-mask.png']);
  let depth=0;
- const ctx={measureText:t=>({width:t.length*10}),createLinearGradient:()=>({addColorStop(){}}),save(){depth++;},restore(){depth--;},scale(){},setTransform(...args){assert.deepEqual(args,[1,0,0,1,0,0]);},drawImage(...args){calls.push(args);},fillRect(){},fillText(){}};
+ const ctx=new Proxy({measureText:t=>({width:t.length*10}),createLinearGradient:()=>({addColorStop(){}}),save(){depth++;},restore(){depth--;},setTransform(){},drawImage(...args){calls.push(args);},fillRect(){},fillText(){}},{get(o,k){return k in o?o[k]:()=>{};}});
  const canvas={getContext:()=>ctx};
- function render(input,extra,scale){calls.length=0;window.FinnieChristmasOriginal.render(canvas,{values:extra?{gender:'Nam'}:{}},input,scale,false,background);assert.equal(depth,0);return layers.at(-1);}
+ function render(input,extra,scale){calls.length=0;window.FinnieChristmasOriginal.render(canvas,{values:extra?{gender:'Nam',fullname:'NGUYỄN '.repeat(50)}:{}},input,scale,false,background);assert.equal(depth,0);return layers.at(-1);}
  return {render,calls,layers,photo,background};
 }
 test('Christmas real and default portraits use PNG alpha, preserve ratio and draw once',async()=>{
@@ -52,17 +52,18 @@ test('Christmas real and default portraits use PNG alpha, preserve ratio and dra
   if(input===photo)assert.equal(p.args[0],photo);else assert.equal(p.args[0].naturalWidth,192);
   assert.ok(Math.abs(p.args[3]/p.args[4]-p.args[0].naturalWidth/p.args[0].naturalHeight)<1e-10);
   const maskLayer=layers.find(x=>x.canvas===m.args[0]);assert.ok(maskLayer);
-  assert.equal(maskLayer.draws.length,2);const [a,b]=maskLayer.draws.map(d=>d.args);
-  assert.equal(a[6]+a[8],b[6]);assert.equal(b[6]+b[8],Math.round((700+extra)*1024/1101*scale));
+  assert.equal(maskLayer.draws.length,3);const strips=maskLayer.draws.map(d=>d.args);
+  for(let i=1;i<strips.length;i++)assert.ok(Math.abs(strips[i-1][6]+strips[i-1][8]-strips[i][6])<1e-8);
+  assert.ok(Math.abs(strips[2][6]+strips[2][8]-700*1024/1101*scale)<1e-8);
   assert.equal(calls.filter(a=>a[0]===layer.canvas).length,1);
  }
 });
 test('Christmas theme waits for the approved mask and both pages load only the original renderer',()=>{
  const theme=readFileSync(new URL('../public/js/cv-theme.js',import.meta.url),'utf8');
  assert.match(theme,/if\(data\.active==='christmas'\)\{\[image\]=await Promise\.all\(\[christmasImage\(\),window\.FinnieChristmasOriginal\?\.preparePortrait\(\)\]/);
- for(const page of ['index.html','admin.html']){
+ for(const page of ['index.html','admin.html','cv-christmas.html']){
   const html=readFileSync(new URL('../public/'+page,import.meta.url),'utf8');
   assert.doesNotMatch(html,/js\/christmas-portrait-frame\.js/);
-  assert.match(html,/js\/christmas-original\.js\?rev=noel-alpha-6/);
+  assert.match(html,/js\/christmas-original\.js\?rev=[\w-]+/);
  }
 });

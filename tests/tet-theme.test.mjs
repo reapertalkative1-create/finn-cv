@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {runInNewContext} from 'node:vm';
 import {tetAsset,TET_URL,TET_SHA256} from '../src/tet-asset.mjs';
 import {cvTheme} from '../src/cv-theme.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url));
@@ -22,4 +23,19 @@ test('Three built-in theme options, separate renderer and motion',()=>{
  const source=read('public/js/image-export.js').toString();assert.match(source,/active==='tet'&&theme.image/);assert.match(source,/active==='christmas'&&theme.image/);
  assert.match(read('public/js/tet-original.js').toString(),/clip\(new Path2D\(opening\)\)/);
  assert.match(read('public/js/christmas-motion.js').toString(),/tet-animated/);
+});
+
+test('Tet keeps the original portrait geometry fixed when personal fields expand',()=>{
+ const window={},draws=[],image={naturalWidth:2048,naturalHeight:2559},photo={naturalWidth:400,naturalHeight:500};
+ const c=new Proxy({measureText(t){return {width:[...String(t)].length*7};},createLinearGradient(){return {addColorStop(){}};},drawImage(...a){draws.push(a);}},{get(o,k){return k in o?o[k]:()=>{};}});
+ const canvas={width:0,height:0,getContext:()=>c};
+ runInNewContext(read('public/js/tet-original.js').toString(),{window,Path2D:class{}});
+ const renderer=window.FinnieTetOriginal;
+ function render(values){draws.length=0;const m={values,experiences:[],languages:[]};const q=renderer.render(canvas,m,photo,1,true,image);const r=renderer.render(canvas,m,photo,1,false,image);assert.equal(q.height,r.height);return {height:r.height,photo:draws.find(a=>a[0]===photo).slice(1),left:draws.find(a=>a[0]===image&&a[5]===0&&a[6]===150).slice(1)};}
+ const initial=render({fullname:'NGUYỄN VĂN A',folk:'Kinh'});
+ const empty=render({fullname:'NGUYỄN VĂN A',folk:''});
+ const long=render({fullname:'NGUYỄN '.repeat(100),folk:'Ra Glai',address:'Địa chỉ thử nghiệm '.repeat(30)});
+ assert.equal(initial.height,empty.height);assert.ok(long.height>initial.height);
+ assert.deepEqual(initial.photo,empty.photo);assert.deepEqual(initial.photo,long.photo);
+ assert.deepEqual(initial.left,long.left);
 });

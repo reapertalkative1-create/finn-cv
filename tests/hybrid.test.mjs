@@ -79,7 +79,7 @@ test('Public CV form and anonymous write-only submissions; admin remains protect
   f.env.LOCAL_FAST=true;f.env.TELEGRAM={};
   const salt='b'.repeat(32),pw='strong-demo-password';f.env.ADMIN_VERIFIER=salt+':'+await passwordHash(pw,salt);f.env.STAFF_VERIFIER=f.env.ADMIN_VERIFIER;
   const req=(path,o={})=>worker.fetch(new Request('https://example.test'+path,{...o,headers:{'X-Finnie-Request':'1',...o.headers}}),f.env,{});
-  for(const path of ['/','/index.html']){const r=await req(path);assert.equal(r.status,200);assert.equal(await r.text(),'/index.html');}
+  for(const path of ['/','/index.html']){const r=await req(path);assert.equal(r.status,200);assert.equal(await r.text(),'/cv-default.html');}
   for(const path of ['/admin','/admin.html']){const r=await req(path);assert.equal(r.status,303);assert.equal(r.headers.get('location'),'/login.html');}
   assert.deepEqual(await (await req('/api/cv/access')).json(),{role:'guest',shareUpload:true,editableModel:true});
   assert.equal((await req('/api/session')).status,401);

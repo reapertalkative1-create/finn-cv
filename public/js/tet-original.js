@@ -5,11 +5,12 @@
  const W=1024,RW=660,RH=825,k=W/RW;
  const opening='M 94 150 Q 144 142 184 146 Q 211 147 212 168 L 212 336 Q 212 350 197 355 L 194 351 L 185 350 L 175 345 L 169 350 L 165 341 L 157 342 L 151 349 L 143 345 L 135 352 L 128 348 L 126 334 L 131 324 L 125 322 L 114 326 L 108 328 L 115 317 L 120 312 L 114 309 L 102 319 L 99 320 L 105 304 L 100 299 L 94 302 L 90 317 Q 89 297 73 294 Q 49 286 29 301 L 29 211 L 36 205 L 37 231 L 33 245 L 51 253 L 61 244 L 60 211 L 55 198 L 58 190 L 73 179 L 92 158 Z';
  function render(canvas,model,avatar,scale=1,measureOnly=false,image){
-  const c=canvas.getContext('2d'),v=model.values||{},s=x=>String(x??'').trim();
+  const c=canvas.getContext('2d'),v=model.values||{},s=x=>String(x??'').trim().normalize('NFC');
   const font=(n,b=800)=>{c.font=b+' '+n+'px "Nunito Sans",Arial,sans-serif';};
   const wrap=(value,width,n,b=700)=>{font(n,b);const lines=[];for(const p of s(value).split(/\n/)){let line='';for(const word of p.split(/\s+/)){if(line&&c.measureText(line+' '+word).width>width){lines.push(line);line='';}if(c.measureText(word).width>width){for(const ch of Array.from(word)){if(line&&c.measureText(line+ch).width>width){lines.push(line);line='';}line+=ch;}}else line+=(line?' ':'')+word;}if(line)lines.push(line);}return lines.length?lines:['—'];};
-  const rows=[['HỌ VÀ TÊN',v.fullname],['NGÀY SINH',v.birthdate],['QUỐC TỊCH',v.country],['SỐ ĐIỆN THOẠI',v.phone],['ĐỊA CHỈ',v.address],['GIỚI TÍNH',v.gender],['DÂN TỘC',v.folk],['EMAIL / TELEGRAM',v.email]].filter((r,i)=>i<5||s(r[1]));
-  const rowLines=rows.map(r=>wrap(r[1],214,13.5)),rowHeights=rowLines.map(l=>Math.max(38,l.length*17+14));
+  // Allocate all eight rows; changing a selection must not resize the CV.
+  const rows=[['HỌ VÀ TÊN',s(v.fullname)||'HỌ VÀ TÊN'],['NGÀY SINH',v.birthdate],['GIỚI TÍNH',v.gender],['QUỐC TỊCH',v.country],['DÂN TỘC',v.folk],['SỐ ĐIỆN THOẠI',v.phone],[s(v.email).startsWith('@')?'TELEGRAM':'EMAIL',v.email],['ĐỊA CHỈ',v.address]];
+  const rowLines=rows.map(r=>wrap(r[1],214,13.5)),rowHeights=rowLines.map((l,i)=>Math.max(38,Math.max(i===0||i===7?2:1,l.length)*17+14));
   const personalExtra=rowHeights.reduce((a,b)=>a+b,0)-190;
   const edu=wrap([v.degree,v.school,[v.fromYear,v.toYear].filter(Boolean).join(' – '),v.major,v.classification].filter(Boolean).join(' · '),480,14);
   const eduExtra=Math.max(0,(edu.length-1)*18);
@@ -26,7 +27,7 @@
   const H=Math.ceil((RH+personalExtra+eduExtra+jobExtra)*k);
   if(measureOnly)return {width:W,height:H};
   if(![1,2,4].includes(scale)||H*scale>16384||W*H*scale*scale>32e6)throw Error('CV quá dài. Hãy chọn độ phân giải thấp hơn.');
-  canvas.width=W*scale;canvas.height=H*scale;c.scale(k*scale,k*scale);c.textBaseline='middle';c.imageSmoothingQuality='high';
+  if(canvas.width!==W*scale)canvas.width=W*scale;if(canvas.height!==H*scale)canvas.height=H*scale;c.setTransform(k*scale,0,0,k*scale,0,0);c.clearRect(0,0,RW,H/k);c.textBaseline='middle';c.imageSmoothingQuality='high';
   const sx=image.naturalWidth/RW,sy=image.naturalHeight/RH;
   function crop(x,y,w,h,dx=x,dy=y,dw=w,dh=h){c.drawImage(image,x*sx,y*sy,w*sx,h*sy,dx,dy,dw,dh);}
   function text(value,x,y,n=14,b=800,color='#102e59',align='left'){font(n,b);c.textAlign=align;c.fillStyle=color;c.fillText(value,x,y);}
@@ -37,16 +38,22 @@
     let n=max;font(n,900);while(n>10&&c.measureText(value).width>w-8)font(--n,900);
     c.textAlign='center';c.lineJoin='round';c.lineWidth=2.5;c.strokeStyle='#8f2109';c.strokeText(value,x+w/2,y+h/2+1);c.fillStyle='#fff0a1';c.fillText(value,x+w/2,y+h/2);c.restore();
   }
-  // Keep ornaments and headings intact, stretch only the three content areas.
-  crop(0,0,RW,150);crop(0,150,RW,210,0,150,RW,210+personalExtra);crop(0,360,RW,55,0,360+personalExtra);
+  // Keep the original left portrait, sign, mascot and blossoms at a fixed size.
+  // Extend neutral ocean below the portrait; the right information column grows independently.
+  crop(0,0,RW,150);
+  crop(0,150,230,224);
+  if(personalExtra)crop(0,374,230,1,0,374,230,personalExtra);
+  crop(0,374,230,41,0,374+personalExtra);
+  crop(230,150,430,55);
+  crop(230,205,430,10,230,205,430,10+personalExtra);
+  crop(230,215,430,200,230,215+personalExtra);
   crop(0,415,RW,38,0,415+personalExtra,RW,38+eduExtra);crop(0,453,RW,62,0,453+personalExtra+eduExtra);
   crop(0,515,RW,86,0,515+personalExtra+eduExtra,RW,86+jobExtra);crop(0,601,RW,224,0,601+personalExtra+eduExtra+jobExtra);
   const role=s(v.position).toLocaleUpperCase('vi');if(role&&role!=='VỊ TRÍ ỨNG TUYỂN')redTitle(role,190,74,265,40);
   // Draw only within the actual portrait opening; the hanging Tet sign, mascot and blossoms remain in front.
-  c.save();c.translate(0,150);c.scale(1,(210+personalExtra)/210);c.translate(0,-150);c.clip(new Path2D(opening));
+  c.save();c.clip(new Path2D(opening));
   if(avatar?.naturalWidth&&avatar.naturalHeight){
-    c.translate(0,150);c.scale(1,210/(210+personalExtra));c.translate(0,-150);
-    const x=28,y=145,w=185,h=215+personalExtra,r=Math.max(w/avatar.naturalWidth,h/avatar.naturalHeight);
+    const x=28,y=145,w=185,h=215,r=Math.max(w/avatar.naturalWidth,h/avatar.naturalHeight);
     c.drawImage(avatar,x+(w-avatar.naturalWidth*r)/2,y+(h-avatar.naturalHeight*r)/2,avatar.naturalWidth*r,avatar.naturalHeight*r);
   }else{
     // Seasonal headwear on the existing blue silhouette (a red Vietnamese khan dong).
@@ -56,13 +63,17 @@
     c.fillStyle='#ffe9a0';c.beginPath();c.moveTo(0,-12);c.lineTo(6,-5);c.lineTo(0,2);c.lineTo(-6,-5);c.closePath();c.fill();c.restore();
   }
   c.restore();
+  // Erase old raster labels before drawing the new cards, including the gaps.
+  const infoFill=c.createLinearGradient(0,160,0,353+personalExtra);infoFill.addColorStop(0,'#e4f3ff');infoFill.addColorStop(1,'#b9dcf3');c.fillStyle=infoFill;c.fillRect(240,160,386,193+personalExtra);
   panel(240,160,386,193+personalExtra,'#e4f3ff','#b9dcf3',12);
   let y=161;
   for(const [i,row] of rows.entries()){
     const h=rowHeights[i];panel(241,y,384,h-3,'#e6f5ff','#c0dff4',11);
-    if(i<5)crop(247,170+i*38,17,19,248,y+(h-19)/2,17,19);
+    const iconIndex={'HỌ VÀ TÊN':0,'NGÀY SINH':1,'GIỚI TÍNH':0,'QUỐC TỊCH':2,'DÂN TỘC':2,'SỐ ĐIỆN THOẠI':3,'EMAIL':0,'TELEGRAM':0,'ĐỊA CHỈ':4}[row[0]];
+    if(iconIndex!==undefined)crop(247,170+iconIndex*38,17,19,248,y+(h-19)/2,17,19);
     text(row[0]+':',270,y+h/2,12,900);
-    rowLines[i].forEach((l,j)=>text(l,403,y+(h-3)/2+(j-(rowLines[i].length-1)/2)*17,13.5,800));y+=h;
+    c.save();c.beginPath();c.rect(403,y+2,214,h-4);c.clip();
+    rowLines[i].forEach((l,j)=>text(l,403,y+(h-3)/2+(j-(rowLines[i].length-1)/2)*17,13.5,800));c.restore();y+=h;
   }
   const ey=personalExtra;panel(35,432+ey,485,19+eduExtra,'#dff0ff','#cae6f8',3);
   edu.forEach((l,i)=>text(l,39,441+ey+i*18,14,700));

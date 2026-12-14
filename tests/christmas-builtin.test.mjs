@@ -89,7 +89,33 @@ test('Christmas overlay ships the supplied self-contained SVG and loads it befor
  assert.equal(requested,'/assets/template/noel-portrait-frame.svg');
  for(const page of ['index.html','admin.html']){
   const html=readFileSync(new URL('../public/'+page,import.meta.url),'utf8');
-  const pos=html.indexOf('js/christmas-portrait-frame.js?rev=svg-2');
+  const pos=html.indexOf('js/christmas-portrait-frame.js?rev=svg-fit-3');
   assert.ok(pos>=0&&pos<html.indexOf('js/christmas-original.js?rev=noel-frame-svg-2'));
+ }
+});
+
+test('Christmas frame fills its personal column without covering neighboring sections',async()=>{
+ const helper=readFileSync(new URL('../public/js/christmas-portrait-frame.js',import.meta.url),'utf8');
+ const window={},frame={naturalWidth:1105,naturalHeight:1424},photo={naturalWidth:300,naturalHeight:400};
+ class MockImage{constructor(){return frame;}}
+ Object.defineProperty(frame,'src',{set(){this.onload();}});
+ class MockPath{constructor(path){this.path=path;}}
+ runInNewContext(helper,{window,Image:MockImage,Path2D:MockPath});
+ assert.equal(await window.FinnieChristmasPortraitFrame.prepare(),true);
+ for(const extra of [0,69,207]){
+  const draws=[],rects=[];const transform={};let depth=0;
+  const c={getTransform:()=>transform,setTransform(t){assert.equal(t,transform);},save(){depth++;},restore(){depth--;},beginPath(){},rect(...args){rects.push(args);},clip(){},translate(){},scale(){},createLinearGradient:()=>({addColorStop(){}}),fillRect(){},drawImage(...args){draws.push(args);}};
+  assert.equal(window.FinnieChristmasPortraitFrame.draw(c,photo,extra),true);
+  assert.equal(depth,0);assert.deepEqual(rects[0],[0,208,410,492+extra]);
+  const overlays=draws.filter(a=>a[0]===frame),portraits=draws.filter(a=>a[0]===photo);
+  assert.equal(overlays.length,3);assert.equal(portraits.length,3);
+  assert.ok(draws.indexOf(overlays[0])>draws.indexOf(portraits[2]));
+  assert.equal(overlays[0][7],428);
+  assert.ok(1054*overlays[0][7]/1105<410);
+  assert.ok(1054*overlays[0][7]/1105>400);
+  const last=overlays[2];
+  const visibleBottom=last[6]+(1343-last[2])*last[8]/last[4];
+  assert.ok(Math.abs(visibleBottom-(698+extra))<1e-8);
+  for(const p of portraits)assert.ok(Math.abs(p[3]/p[4]-.75)<1e-8);
  }
 });

@@ -3,7 +3,24 @@
 (function(){
  'use strict';
  const W=1024,RW=660,RH=825,k=W/RW;
- const opening='M 94 150 Q 144 142 184 146 Q 211 147 212 168 L 212 336 Q 212 350 197 355 L 194 351 L 185 350 L 175 345 L 169 350 L 165 341 L 157 342 L 151 349 L 143 345 L 135 352 L 128 348 L 126 334 L 131 324 L 125 322 L 114 326 L 108 328 L 115 317 L 120 312 L 114 309 L 102 319 L 99 320 L 105 304 L 100 299 L 94 302 L 90 317 Q 89 297 73 294 Q 49 286 29 301 L 29 211 L 36 205 L 37 231 L 33 245 L 51 253 L 61 244 L 60 211 L 55 198 L 58 190 L 73 179 L 92 158 Z';
+ let portraitMask=null,portraitPending=null;
+ function preparePortrait(){
+  if(!portraitPending)portraitPending=new Promise((resolve,reject)=>{
+   const mask=new Image();mask.onload=()=>{if(mask.naturalWidth!==740||mask.naturalHeight!==780){reject(Error('Mặt nạ ảnh Tết không đúng kích thước.'));return;}portraitMask=mask;resolve();};mask.onerror=()=>reject(Error('Không tải được mặt nạ ảnh Tết.'));mask.src='/assets/template/tet-portrait-alpha.png';
+  }).catch(e=>{portraitPending=null;throw e;});
+  return portraitPending;
+ }
+ function drawPortrait(c,avatar,scale){
+  if(!portraitMask)throw Error('Mặt nạ ảnh Tết chưa tải xong.');
+  // Raster alpha extracted from the supplied 2048 x 2559 image, crop (0,380,740,780).
+  const w=740*RW/2048,h=780*RH/2559,y=380*RH/2559;
+  const layer=document.createElement('canvas');layer.width=Math.ceil(w*k*scale);layer.height=Math.ceil(h*k*scale);
+  const p=layer.getContext('2d');p.setTransform(layer.width/740,0,0,layer.height/780,0,0);p.imageSmoothingQuality='high';
+  const x0=80,y0=65,w0=580,h0=692,r=Math.max(w0/avatar.naturalWidth,h0/avatar.naturalHeight),iw=avatar.naturalWidth*r,ih=avatar.naturalHeight*r;
+  p.drawImage(avatar,x0+(w0-iw)/2,y0+(h0-ih)/2,iw,ih);
+  p.globalCompositeOperation='destination-in';p.drawImage(portraitMask,0,0,740,780);
+  c.drawImage(layer,0,y,w,h);layer.width=layer.height=1;
+ }
  function render(canvas,model,avatar,scale=1,measureOnly=false,image){
   const c=canvas.getContext('2d'),v=model.values||{},s=x=>String(x??'').trim().normalize('NFC');
   const font=(n,b=800)=>{c.font=b+' '+n+'px "Nunito Sans",Arial,sans-serif';};
@@ -51,10 +68,9 @@
   crop(0,515,RW,86,0,515+personalExtra+eduExtra,RW,86+jobExtra);crop(0,601,RW,224,0,601+personalExtra+eduExtra+jobExtra);
   const role=s(v.position).toLocaleUpperCase('vi');if(role&&role!=='VỊ TRÍ ỨNG TUYỂN')redTitle(role,190,74,265,40);
   // Draw only within the actual portrait opening; the hanging Tet sign, mascot and blossoms remain in front.
-  c.save();c.clip(new Path2D(opening));
+  c.save();
   if(avatar?.naturalWidth&&avatar.naturalHeight){
-    const x=28,y=145,w=185,h=215,r=Math.max(w/avatar.naturalWidth,h/avatar.naturalHeight);
-    c.drawImage(avatar,x+(w-avatar.naturalWidth*r)/2,y+(h-avatar.naturalHeight*r)/2,avatar.naturalWidth*r,avatar.naturalHeight*r);
+    drawPortrait(c,avatar,scale);
   }else{
     // Seasonal headwear on the existing blue silhouette (a red Vietnamese khan dong).
     c.save();c.translate(121,186);const g=c.createLinearGradient(0,-22,0,12);g.addColorStop(0,'#f54632');g.addColorStop(1,'#970e21');c.fillStyle=g;
@@ -82,5 +98,5 @@
   const hr=s(v.introducer).toLocaleUpperCase('vi');if(hr&&hr!=='FINNIE')redTitle('HR HỖ TRỢ '+hr,235,641+jy+jobExtra,252,37,24);
   return {width:canvas.width,height:canvas.height};
  }
- window.FinnieTetOriginal={render};
+ window.FinnieTetOriginal={render,preparePortrait};
 })();

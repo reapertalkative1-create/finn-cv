@@ -21,21 +21,28 @@ test('Tet activation preserves existing options and requires admin',async()=>{
 test('Three built-in theme options, separate renderer and motion',()=>{
  const html=read('public/admin.html').toString();for(const id of ['default','christmas','tet'])assert.match(html,new RegExp('data-theme-choice="'+id+'"'));
  const source=read('public/js/image-export.js').toString();assert.match(source,/active==='tet'&&theme.image/);assert.match(source,/active==='christmas'&&theme.image/);
- assert.match(read('public/js/tet-original.js').toString(),/clip\(new Path2D\(opening\)\)/);
+ assert.doesNotMatch(read('public/js/tet-original.js').toString(),/Path2D/);
+ assert.match(read('public/js/tet-original.js').toString(),/destination-in/);
+ const mask=read('public/assets/template/tet-portrait-alpha.png');
+ assert.equal(mask.readUInt32BE(16),740);assert.equal(mask.readUInt32BE(20),780);
+ assert.equal(createHash('sha256').update(mask).digest('hex'),'89e65343dd673c432e2292afa7e8caf4042629ade42e9a07854610805258837c');
  assert.match(read('public/js/christmas-motion.js').toString(),/tet-animated/);
 });
 
-test('Tet keeps the original portrait geometry fixed when personal fields expand',()=>{
+test('Tet keeps the original portrait geometry fixed when personal fields expand',async()=>{
  const window={},draws=[],image={naturalWidth:2048,naturalHeight:2559},photo={naturalWidth:400,naturalHeight:500};
  const c=new Proxy({measureText(t){return {width:[...String(t)].length*7};},createLinearGradient(){return {addColorStop(){}};},drawImage(...a){draws.push(a);}},{get(o,k){return k in o?o[k]:()=>{};}});
  const canvas={width:0,height:0,getContext:()=>c};
- runInNewContext(read('public/js/tet-original.js').toString(),{window,Path2D:class{}});
- const renderer=window.FinnieTetOriginal;
- function render(values){draws.length=0;const m={values,experiences:[],languages:[]};const q=renderer.render(canvas,m,photo,1,true,image);const r=renderer.render(canvas,m,photo,1,false,image);assert.equal(q.height,r.height);return {height:r.height,photo:draws.find(a=>a[0]===photo).slice(1),left:draws.find(a=>a[0]===image&&a[5]===0&&a[6]===150).slice(1)};}
+ const layers=[];
+ class Image{set src(url){assert.equal(url,'/assets/template/tet-portrait-alpha.png');this.naturalWidth=740;this.naturalHeight=780;this.onload();}}
+ const document={createElement(){const list=[],ctx={setTransform(){},drawImage(...args){list.push({mode:this.globalCompositeOperation||'source-over',args});}};const layer={width:0,height:0,getContext:()=>ctx};layers.push({layer,list});return layer;}};
+ runInNewContext(read('public/js/tet-original.js').toString(),{window,Image,document});
+ const renderer=window.FinnieTetOriginal;await renderer.preparePortrait();
+ function render(values){draws.length=0;const m={values,experiences:[],languages:[]};const q=renderer.render(canvas,m,photo,1,true,image);const r=renderer.render(canvas,m,photo,1,false,image);assert.equal(q.height,r.height);const {layer,list}=layers.at(-1);assert.equal(list.length,2);assert.equal(list[0].args[0],photo);assert.equal(list[1].mode,'destination-in');assert.equal(list[1].args[0].naturalWidth,740);return {height:r.height,photo:list[0].args.slice(1),left:draws.find(a=>a[0]===image&&a[5]===0&&a[6]===150).slice(1),placement:draws.find(a=>a[0]===layer).slice(1)};}
  const initial=render({fullname:'NGUYỄN VĂN A',folk:'Kinh'});
  const empty=render({fullname:'NGUYỄN VĂN A',folk:''});
  const long=render({fullname:'NGUYỄN '.repeat(100),folk:'Ra Glai',address:'Địa chỉ thử nghiệm '.repeat(30)});
  assert.equal(initial.height,empty.height);assert.ok(long.height>initial.height);
  assert.deepEqual(initial.photo,empty.photo);assert.deepEqual(initial.photo,long.photo);
- assert.deepEqual(initial.left,long.left);
+ assert.deepEqual(initial.left,long.left);assert.deepEqual(initial.placement,long.placement);
 });

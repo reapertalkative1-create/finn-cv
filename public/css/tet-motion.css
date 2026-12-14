@@ -28,3 +28,6 @@ body.cv-editor.tet-editor{isolation:isolate;background:linear-gradient(155deg,#9
 @media(max-width:640px){.tet-lantern{width:35px;height:48px}.tet-lantern:nth-child(2){width:30px;height:42px}.tet-firework{width:60px;height:60px}.tet-petal:nth-of-type(n+16){display:none}}
 @media(prefers-reduced-motion:reduce){.tet-stage *{animation:none!important}}
 @media print{.tet-stage{display:none!important}}
+
+/* Standalone Tet page: button styling without loading Noel CSS. */
+.tet-editor #christmasMotionToggle{border:1px solid #d6af65;border-radius:7px;padding:5px 9px;font-size:.72rem;font-weight:800;white-space:nowrap;cursor:pointer}.tet-editor #christmasMotionToggle[hidden]{display:none!important}@media print{.tet-editor #christmasMotionToggle{display:none!important}}

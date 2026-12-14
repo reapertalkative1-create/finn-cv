@@ -663,6 +663,7 @@
       experiences: state.experiences.map(e=>({...e})),
       languages: [...state.languages] };
   }
+  let themePending=!!window.FinnieCVTheme?.fixed&&window.FinnieCVTheme.fixed!=='default';
   let lastPreviewError = "";
   let measuredHeight = 1280;
   // Colour reflects presence of content, not validity. Update independently of Canvas.
@@ -676,6 +677,7 @@
   function refreshInputColours() { $$(liveInputs, $("#cvForm")).forEach(refreshInputColour); }
   function sync() {
     refreshInputColours();
+    if(themePending)return;
     try {
       const renderer=window.FinnieImageCV, model=renderer.maskedModel(getImageModel());
       // Avoid repeatedly allocating and painting a full-resolution canvas behind the mobile form.
@@ -691,7 +693,7 @@
       console.error(err);
     }
   }
-  window.FinnieImageCV.fontsReady.then(scheduleSync).catch(console.warn);
+  window.FinnieImageCV.fontsReady.then(()=>{themePending=false;scheduleSync();}).catch(err=>{themePending=false;console.warn(err);scheduleSync();});
   window.addEventListener("cv-view-changed", scheduleSync);
   window.matchMedia("(max-width: 1023px)").addListener?.(scheduleSync);
 

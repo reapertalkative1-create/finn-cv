@@ -32,6 +32,7 @@
     return grade<=5?'Trường tiểu học':grade<=9?'Trường THCS':'Trường THPT';
   }
   function render(canvas, model, avatar, scale=1, measureOnly=false, theme=window.FinnieCVTheme) {
+    if(theme?.fixed&&theme.fixed!=='default'&&!theme.image)throw new Error('Không tải được hình mẫu CV. Vui lòng tải lại trang.');
     if(theme?.active==='christmas'&&theme.image)return window.FinnieChristmasOriginal.render(canvas,model,avatar,scale,measureOnly,theme.image);
     if(theme?.active==='tet'&&theme.image)return window.FinnieTetOriginal.render(canvas,model,avatar,scale,measureOnly,theme.image);
     const seasonal=false,custom=theme?.image;

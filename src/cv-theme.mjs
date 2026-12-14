@@ -1,12 +1,13 @@
 /* Shared CV theme settings. Images are decorative backgrounds, not flattened CVs. */
 const KEY='settings/cv-theme-v1.json';
 const fail=(status,message)=>Object.assign(new Error(message),{status});
+export async function readCVTheme(env){
+ const obj=await env.CV_BUCKET?.get(KEY);
+ return obj?JSON.parse(await obj.text()):{active:'default',templates:[]};
+}
 export async function cvTheme(req,env,admin){
  const bucket=env.CV_BUCKET;
- if(req.method==='GET'){
-  const obj=await bucket.get(KEY);
-  return obj?JSON.parse(await obj.text()):{active:'default',templates:[]};
- }
+ if(req.method==='GET')return readCVTheme(env);
  await admin();
  if(req.method!=='PUT')throw fail(405,'Phương thức không hợp lệ.');
  const reader=req.body?.getReader();if(!reader)throw fail(400,'Thiếu dữ liệu.');

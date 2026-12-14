@@ -83,8 +83,11 @@
      }return out;
    }
    function schoolLabel(degree){if(['Đại học','Cao đẳng'].includes(degree))return 'TRƯỜNG HỌC';const m=/^([1-9]|1[0-2])\/12$/.exec(degree);return m?(+m[1]<=5?'TRƯỜNG TIỂU HỌC':+m[1]<=9?'TRƯỜNG THCS':'TRƯỜNG THPT'):'';}
-   const personal=[['HỌ VÀ TÊN',upper(v.fullname)||'HỌ VÀ TÊN'],['NGÀY SINH',v.birthdate||'—'],['GIỚI TÍNH',v.gender],['QUỐC TỊCH',v.country||'—'],['DÂN TỘC',v.folk],['SỐ ĐIỆN THOẠI',s(v.phone)||'—'],[s(v.email).startsWith('@')?'TELEGRAM':'EMAIL',s(v.email)],['ĐỊA CHỈ',v.address||'—']].filter(r=>s(r[1])).map(([label,val])=>{
-     const labels=wrap(label+':',205,19,900),lines=wrap(val,351,22,800);return {label,labels,lines,h:Math.max(39,labels.length*23+10,lines.length*26+10)};
+   // Reserve all eight fields up front. A selection updates text, not geometry.
+   const personal=[['HỌ VÀ TÊN',upper(v.fullname)||'HỌ VÀ TÊN'],['NGÀY SINH',v.birthdate],['GIỚI TÍNH',v.gender],['QUỐC TỊCH',v.country],['DÂN TỘC',v.folk],['SỐ ĐIỆN THOẠI',v.phone],[s(v.email).startsWith('@')?'TELEGRAM':'EMAIL',v.email],['ĐỊA CHỈ',v.address]].map(([label,val])=>{
+     const labels=wrap(label+':',205,19,900),lines=wrap(s(val)||'—',351,22,800);
+     const reserved=label==='HỌ VÀ TÊN'||label==='ĐỊA CHỈ'?2:1;
+     return {label,labels,lines,h:Math.max(39,labels.length*23+10,Math.max(reserved,lines.length)*26+10)};
    });
    const personalNeed=personal.reduce((sum,r)=>sum+r.h+4,0),personalExtra=Math.max(0,personalNeed-346);
    const eduData=[['TRÌNH ĐỘ HỌC VẤN',v.degree||'—']];const school=schoolLabel(v.degree);
@@ -103,12 +106,12 @@
      return {fields,lines,h:Math.max(162,leftH,rightH)};
    });
    const skills=[...s(v.additionalSkills).slice(0,700).split(/\r?\n/).map(x=>x.replace(/^\s*[-•–—]\s*/,'')),...(model.languages||[])].map(s).filter(Boolean).map(x=>wrap(x,870,23,700));
-   const skillsH=skills.length?67+skills.reduce((n,l)=>n+l.length*29+6,0)+16:0;
+   const skillsH=skills.length?76+skills.reduce((n,l)=>n+l.length*29+6,0)+16:0;
    const jobNeed=exp.length?exp.reduce((n,e)=>n+e.h+12,0)+10:120;
    const jobExtra=Math.max(0,jobNeed+skillsH-157),H=Math.ceil((1376+personalExtra+eduExtra+jobExtra)*k);
    if(measureOnly)return {width:W,height:H};
    if(![1,2,4].includes(scale)||H*scale>16384||W*H*scale*scale>32e6)throw Error('CV quá dài. Hãy chọn độ phân giải thấp hơn.');
-   canvas.width=W*scale;canvas.height=H*scale;c.scale(k*scale,k*scale);c.textBaseline='middle';c.imageSmoothingQuality='high';c.lineJoin='round';c.lineCap='round';
+   if(canvas.width!==W*scale)canvas.width=W*scale;if(canvas.height!==H*scale)canvas.height=H*scale;c.setTransform(k*scale,0,0,k*scale,0,0);c.clearRect(0,0,1101,H/k);c.textBaseline='middle';c.imageSmoothingQuality='high';c.lineJoin='round';c.lineCap='round';
    const sx=image.naturalWidth/1101,sy=image.naturalHeight/1376;
    function crop(x,y,w,h,dx=x,dy=y,dw=w,dh=h){c.drawImage(image,x*sx,y*sy,w*sx,h*sy,dx,dy,dw,dh);}
    function slice(start,cut,end,extra,offset){ // preserve the header and bottom decoration; stretch only a neutral horizontal strip
@@ -121,12 +124,14 @@
    const light=(y,h)=>grad(y,h,[[0,'#f9fdff'],[1,'#d8edfb']]);
    const blue=(y,h)=>grad(y,h,[[0,'#62bfff'],[.4,'#1975df'],[1,'#073894']]);
    function bullet(x,y){c.beginPath();c.arc(x,y,5.5,0,Math.PI*2);c.fillStyle=blue(y-6,12);c.fill();}
-   function iconFor(label,x,y){const i={'HỌ VÀ TÊN':0,'NGÀY SINH':1,'QUỐC TỊCH':2,'SỐ ĐIỆN THOẠI':3,'ĐỊA CHỈ':4,'GIỚI TÍNH':0,'DÂN TỘC':2,'EMAIL':0,'TELEGRAM':0}[label];if(i!==undefined)crop(430,316+i*69,32,36,x,y,24,27);}
+   function iconFor(label,x,y){const i={'HỌ VÀ TÊN':0,'NGÀY SINH':1,'QUỐC TỊCH':2,'SỐ ĐIỆN THOẠI':3,'ĐỊA CHỈ':4,'GIỚI TÍNH':0,'DÂN TỘC':2,'EMAIL':0,'TELEGRAM':0}[label];const sy=[318,389,459,528,598][i];if(sy!==undefined)crop(429,sy,35,34,x,y,26,26);}
    // Keep the existing portrait mask and original header. Stretch only the central region when needed.
    slice(0,[475,515],700,personalExtra,0);
    drawBannerTitle(c,image,upper(v.position));
    drawPortrait(c,avatar?.naturalWidth&&avatar.naturalHeight?avatar:emptyPortrait,personalExtra,k*scale);
-   rr(417,300,643,351+personalExtra,22,light(300,351+personalExtra),'#b3dbf4',1.5);
+   // Fully cover the labels baked into the raster, even in gaps between new cards.
+   c.fillStyle=light(302,350+personalExtra);c.fillRect(420,302,635,350+personalExtra);
+   rr(417,300,643,354+personalExtra,22,light(300,354+personalExtra),'#b3dbf4',1.5);
    let y=302;const pad=Math.max(0,(346+personalExtra-personalNeed)/Math.max(1,personal.length));
    for(const row of personal){const h=row.h+pad;rr(421,y,635,h,17,light(y,h));iconFor(row.label,433,y+(h-27)/2);lines(row.labels,465,y+h/2-(row.labels.length-1)*11.5,23,19,900);lines(row.lines,696,y+h/2-(row.lines.length-1)*13,26,22,800);y+=h+4;}
    // Education: keep the snow-covered heading and books outside the stretch strip.

@@ -908,14 +908,25 @@
   /* Keep a fixed logical canvas width, without changing its actual resolution. */
   (function initPaperFit() {
     const wrap=$("#paperWrap"), paper=$("#capture-cv");
+    const scroll=wrap.parentElement;
+    const originalGutter=scroll.style.scrollbarGutter, originalAnchor=scroll.style.overflowAnchor, originalOverflow=scroll.style.overflowY;
+    let noelStable=false;
     function fit() {
+      const stable=window.FinnieCVTheme?.active==='christmas'&&window.innerWidth>=1024;
+      if(stable!==noelStable){
+        noelStable=stable;
+        scroll.style.scrollbarGutter=stable?'stable':originalGutter;
+        scroll.style.overflowAnchor=stable?'none':originalAnchor;
+        scroll.style.overflowY=stable?'scroll':originalOverflow;
+      }
       const avail=wrap.clientWidth;if(!avail)return;
       let w=Math.min(avail,1024);
       if(window.innerWidth>=1024 && $("#previewFitBtn").getAttribute("aria-pressed")==="true") {
-        const h=wrap.parentElement.clientHeight-16;
+        const h=scroll.clientHeight-16;
         if(h>0)w=Math.min(w,h*paper.width/Math.max(1,paper.height));
       }
-      paper.style.width=Math.max(1,Math.floor(w))+"px";
+      const next=Math.max(1,Math.floor(w))+"px";
+      if(paper.style.width!==next)paper.style.width=next;
     }
     window.addEventListener("resize",fit);window.addEventListener("cv-preview-rendered",fit);
     if(typeof ResizeObserver!=="undefined"){const observer=new ResizeObserver(fit);observer.observe(wrap);}

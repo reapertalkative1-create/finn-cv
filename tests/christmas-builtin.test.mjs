@@ -89,33 +89,35 @@ test('Christmas overlay ships the supplied self-contained SVG and loads it befor
  assert.equal(requested,'/assets/template/noel-portrait-frame.svg');
  for(const page of ['index.html','admin.html']){
   const html=readFileSync(new URL('../public/'+page,import.meta.url),'utf8');
-  const pos=html.indexOf('js/christmas-portrait-frame.js?rev=svg-fit-3');
+  const pos=html.indexOf('js/christmas-portrait-frame.js?rev=seamless-4');
   assert.ok(pos>=0&&pos<html.indexOf('js/christmas-original.js?rev=noel-frame-svg-2'));
  }
 });
 
-test('Christmas frame fills its personal column without covering neighboring sections',async()=>{
+test('Christmas overlay draws portrait once and composites contiguous integer rows',async()=>{
  const helper=readFileSync(new URL('../public/js/christmas-portrait-frame.js',import.meta.url),'utf8');
  const window={},frame={naturalWidth:1105,naturalHeight:1424},photo={naturalWidth:300,naturalHeight:400};
  class MockImage{constructor(){return frame;}}
  Object.defineProperty(frame,'src',{set(){this.onload();}});
  class MockPath{constructor(path){this.path=path;}}
- runInNewContext(helper,{window,Image:MockImage,Path2D:MockPath});
+ const layers=[];
+ const document={createElement(){const calls=[];const canvas={calls,getContext:()=>({drawImage(...a){calls.push(a);}})};layers.push(canvas);return canvas;}};
+ runInNewContext(helper,{window,Image:MockImage,Path2D:MockPath,document});
  assert.equal(await window.FinnieChristmasPortraitFrame.prepare(),true);
- for(const extra of [0,69,207]){
-  const draws=[],rects=[];const transform={};let depth=0;
-  const c={getTransform:()=>transform,setTransform(t){assert.equal(t,transform);},save(){depth++;},restore(){depth--;},beginPath(){},rect(...args){rects.push(args);},clip(){},translate(){},scale(){},createLinearGradient:()=>({addColorStop(){}}),fillRect(){},drawImage(...args){draws.push(args);}};
-  assert.equal(window.FinnieChristmasPortraitFrame.draw(c,photo,extra),true);
+ for(const extra of [0,69,207])for(const scale of [1,2,4])for(const input of [photo,null]){
+  const calls=[],rects=[],paths=[];let depth=0;
+  const t={a:scale*1024/1101,d:scale*1024/1101,b:0,c:0,e:0,f:0};
+  const c={getTransform:()=>t,save(){depth++;},restore(){depth--;},beginPath(){},rect(...a){rects.push(a);},clip(p){if(p)paths.push(p.path);},createLinearGradient:()=>({addColorStop(){}}),fillRect(){},drawImage(...a){calls.push(a);}};
+  assert.equal(window.FinnieChristmasPortraitFrame.draw(c,input,extra),true);
   assert.equal(depth,0);assert.deepEqual(rects[0],[0,208,410,492+extra]);
-  const overlays=draws.filter(a=>a[0]===frame),portraits=draws.filter(a=>a[0]===photo);
-  assert.equal(overlays.length,3);assert.equal(portraits.length,3);
-  assert.ok(draws.indexOf(overlays[0])>draws.indexOf(portraits[2]));
-  assert.equal(overlays[0][7],428);
-  assert.ok(1054*overlays[0][7]/1105<410);
-  assert.ok(1054*overlays[0][7]/1105>400);
-  const last=overlays[2];
-  const visibleBottom=last[6]+(1343-last[2])*last[8]/last[4];
-  assert.ok(Math.abs(visibleBottom-(698+extra))<1e-8);
-  for(const p of portraits)assert.ok(Math.abs(p[3]/p[4]-.75)<1e-8);
+  const layer=layers.at(-1),overlay=calls.at(-1);
+  assert.equal(overlay[0],layer);assert.equal(overlay[1],4);assert.equal(overlay[3],408);
+  assert.equal(calls.length,input?2:1);assert.equal(paths.length,input?1:0);
+  if(input){const p=calls[0];assert.equal(p[0],photo);assert.ok(Math.abs(p[3]/p[4]-.75)<1e-10);assert.match(paths[0],/^M .* Z$/);}
+  const parts=layer.calls;assert.equal(parts.length,3);assert.equal(parts[0][6],0);
+  for(let i=0;i<3;i++){assert.equal(parts[i][0],frame);assert.ok(Number.isInteger(parts[i][6]));assert.ok(Number.isInteger(parts[i][8]));if(i<2)assert.equal(parts[i][6]+parts[i][8],parts[i+1][6]);}
+  assert.equal(parts[2][6]+parts[2][8],layer.height);
+  const visibleBottom=overlay[2]+1343*(484/1343)+extra;
+  assert.equal(visibleBottom,692+extra);
  }
 });

@@ -17,9 +17,11 @@
    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
    const p=canvas.getContext('2d');p.imageSmoothingQuality='high';
    const sx=portraitMask.naturalWidth/1101,sy=portraitMask.naturalHeight/1376;
-   const split=Math.round(300*k),bottom=Math.round((700+extra)*k);
-   p.drawImage(portraitMask,0,0,410*sx,300*sy,0,0,410*k,split);
-   p.drawImage(portraitMask,0,300*sy,410*sx,400*sy,0,split,410*k,bottom-split);
+   // Use the same three raster strips as the portrait artwork. The mascot stays at its original scale.
+   const a=475,b=515;
+   p.drawImage(portraitMask,0,0,410*sx,a*sy,0,0,410*k,a*k);
+   p.drawImage(portraitMask,0,a*sy,410*sx,(b-a)*sy,0,a*k,410*k,(b-a+extra)*k);
+   p.drawImage(portraitMask,0,b*sy,410*sx,(700-b)*sy,0,(b+extra)*k,410*k,(700-b)*k);
    maskCache={extra,k,canvas};return canvas;
  }
  function drawPortrait(c,photo,extra,k){
@@ -64,36 +66,99 @@
    const gold=c.createLinearGradient(0,y-n*.46,0,y+n*.46);gold.addColorStop(0,'#fffce0');gold.addColorStop(.36,'#fff0b0');gold.addColorStop(1,'#ffbf48');c.fillStyle=gold;c.fillText(role,x,y);
    c.strokeStyle='#ffdf83';c.lineWidth=.8;c.strokeText(role,x,y);c.restore();
  }
- function render(canvas,model,avatar,scale,measureOnly,image){
- const c=canvas.getContext('2d'),v=model.values,W=1024,k=W/1101;
- const s=x=>String(x??'').trim(),font=(n,b=800)=>{c.font=b+' '+n+'px "Nunito Sans", Arial, sans-serif';};
- function wrap(t,w,n){font(n);const out=[];for(const p of s(t).split(/\n/)){let l='';for(const ch of Array.from(p)){if(l&&c.measureText(l+ch).width>w){out.push(l.trim());l='';}l+=ch;}if(l.trim())out.push(l.trim());}return out;}
- const rows=[['HỌ VÀ TÊN',v.fullname],['NGÀY SINH',v.birthdate],['QUỐC TỊCH',v.country],['SỐ ĐIỆN THOẠI',v.phone],['ĐỊA CHỈ',v.address],['GIỚI TÍNH',v.gender],['DÂN TỘC',v.folk],['EMAIL / TELEGRAM',v.email]].filter((r,i)=>i<5||s(r[1]));
- const edu=[v.degree,v.school,[v.fromYear,v.toYear].filter(Boolean).join(' – '),v.major,v.classification].filter(Boolean).join(' · ');
- const jobs=(model.experiences||[]).filter(e=>Object.values(e).some(s)).flatMap((e,i)=>{const period=[e.fromMonth,e.fromYear].filter(Boolean).join('/')+' – '+(e.toYear==='Hiện tại'?'Hiện tại':[e.toMonth,e.toYear].filter(Boolean).join('/'));return [...wrap('KINH NGHIỆM '+(i+1)+' · '+s(e.companyName)+' · '+s(e.positionAgo),930,22),...wrap(period,930,21),...wrap(e.desPositionAgo,930,21),''];});
- const extra=[s(v.additionalSkills),...(model.languages||[])].filter(Boolean);if(extra.length)jobs.push(...wrap('KỸ NĂNG & NGOẠI NGỮ: '+extra.join(' · '),930,21));
- const rowLines=rows.map(r=>wrap(r[1]||'—',340,22));const rowH=rowLines.map(l=>Math.max(69,l.length*27+24));const personalExtra=Math.max(0,rowH.reduce((a,b)=>a+b,0)-345);
- const eduLines=wrap(edu||'—',970,23),eduExtra=Math.max(0,eduLines.length*29-29);
- const jobExtra=Math.max(0,jobs.length*28+30-150),H=Math.ceil((1376+personalExtra+eduExtra+jobExtra)*k);
- if(measureOnly)return {width:W,height:H};
- if(![1,2,4].includes(scale)||H*scale>16384||W*H*scale*scale>32e6)throw Error('CV quá dài. Hãy chọn độ phân giải thấp hơn.');
- canvas.width=W*scale;canvas.height=H*scale;c.scale(k*scale,k*scale);c.textBaseline='middle';c.imageSmoothingQuality='high';
- const sx=image.naturalWidth/1101,sy=image.naturalHeight/1376;
- function crop(x,y,w,h,dx=x,dy=y,dw=w,dh=h){c.drawImage(image,x*sx,y*sy,w*sx,h*sy,dx,dy,dw,dh);}
- function text(t,x,y,n=22,color='#102e59',align='left'){font(n);c.fillStyle=color;c.textAlign=align;c.fillText(t,x,y);}
- function patch(x,y,w,h){const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#e8f4ff');g.addColorStop(1,'#cce6f8');c.fillStyle=g;c.fillRect(x,y,w,h);}
- crop(0,0,1101,700,0,0,1101,700+personalExtra);
- // Keep top decoration unchanged; extend only the area below the heading.
- if(personalExtra){crop(0,0,1101,300);crop(0,300,1101,400,0,300,1101,400+personalExtra);}
- drawBannerTitle(c,image,s(v.position).toLocaleUpperCase('vi'));
- drawPortrait(c,avatar?.naturalWidth&&avatar.naturalHeight?avatar:emptyPortrait,personalExtra,k*scale);
- let y=303;
- rows.forEach((row,i)=>{const h=rowH[i];crop(418,304+Math.min(i,4)*69,641,65,418,y,641,h-3);if(i>=5){patch(470,y+7,580,h-17);text(row[0]+':',472,y+h/2,20);}else patch(688,y+7,350,h-17);rowLines[i].forEach((l,j)=>text(l,700,y+h/2+(j-(rowLines[i].length-1)/2)*27,22));y+=h;});
- const ey=700+personalExtra;crop(0,700,1101,174,0,ey,1101,174+eduExtra);patch(55,807+personalExtra,970,32+eduExtra);eduLines.forEach((l,j)=>text(l,63,823+personalExtra+j*29,23));
- const jy=874+personalExtra+eduExtra;crop(0,874,1101,272,0,jy,1101,272+jobExtra);if(jobs.length){patch(73,jy+86,955,150+jobExtra);jobs.forEach((l,j)=>text(l,85,jy+100+j*28,21));}
- crop(0,1146,1101,230,0,jy+272+jobExtra,1101,230);
- if(s(v.introducer)&&s(v.introducer).toUpperCase()!=='FINNIE'){patch(400,jy+319+jobExtra,410,52);let hr='HR HỖ TRỢ '+s(v.introducer).toUpperCase();let n=30;font(n);while(n>12&&c.measureText(hr).width>400)font(--n);text(hr,605,jy+345+jobExtra,n,'#102e59','center');}
- return {width:canvas.width,height:canvas.height};
+ function render(canvas,model,avatar,scale=1,measureOnly=false,image){
+   const c=canvas.getContext('2d'),v=model.values||{},W=1024,k=W/1101;
+   if(!c)throw Error('Trình duyệt không hỗ trợ vẽ CV.');
+   const s=x=>String(x??'').trim(),upper=x=>s(x).toLocaleUpperCase('vi');
+   const font=(n,b=700)=>{c.font=b+' '+n+'px "Nunito Sans", Arial, sans-serif';};
+   function wrap(value,max,n=22,b=700){
+     font(n,b);const out=[];
+     for(const para of s(value).split(/\r?\n/)){
+       let line='';for(const word of para.split(/\s+/).filter(Boolean)){
+         const next=line?line+' '+word:word;if(c.measureText(next).width<=max){line=next;continue;}
+         if(line){out.push(line);line='';}
+         if(c.measureText(word).width<=max){line=word;continue;}
+         for(const ch of Array.from(word)){if(line&&c.measureText(line+ch).width>max){out.push(line);line='';}line+=ch;}
+       }if(line)out.push(line);
+     }return out;
+   }
+   function schoolLabel(degree){if(['Đại học','Cao đẳng'].includes(degree))return 'TRƯỜNG HỌC';const m=/^([1-9]|1[0-2])\/12$/.exec(degree);return m?(+m[1]<=5?'TRƯỜNG TIỂU HỌC':+m[1]<=9?'TRƯỜNG THCS':'TRƯỜNG THPT'):'';}
+   const personal=[['HỌ VÀ TÊN',upper(v.fullname)||'HỌ VÀ TÊN'],['NGÀY SINH',v.birthdate||'—'],['GIỚI TÍNH',v.gender],['QUỐC TỊCH',v.country||'—'],['DÂN TỘC',v.folk],['SỐ ĐIỆN THOẠI',s(v.phone)||'—'],[s(v.email).startsWith('@')?'TELEGRAM':'EMAIL',s(v.email)],['ĐỊA CHỈ',v.address||'—']].filter(r=>s(r[1])).map(([label,val])=>{
+     const labels=wrap(label+':',205,19,900),lines=wrap(val,351,22,800);return {label,labels,lines,h:Math.max(39,labels.length*23+10,lines.length*26+10)};
+   });
+   const personalNeed=personal.reduce((sum,r)=>sum+r.h+4,0),personalExtra=Math.max(0,personalNeed-346);
+   const eduData=[['TRÌNH ĐỘ HỌC VẤN',v.degree||'—']];const school=schoolLabel(v.degree);
+   if(school)eduData.push([school,upper(v.school)]);
+   if(['Đại học','Cao đẳng'].includes(v.degree))eduData.push(['THỜI GIAN',[v.fromYear,v.toYear].filter(Boolean).join(' – ')],['CHUYÊN NGÀNH',upper(v.major)],['XẾP LOẠI TỐT NGHIỆP',v.classification]);
+   const edu=eduData.filter(r=>s(r[1])).map(([label,val])=>({label,lines:wrap(val,454,23,800)})),eduRows=[];
+   for(let i=0;i<edu.length;i+=2){const pair=edu.slice(i,i+2);eduRows.push({pair,h:Math.max(76,...pair.map(x=>39+x.lines.length*28))});}
+   const eduNeed=eduRows.reduce((n,r)=>n+r.h+8,0),eduExtra=Math.max(0,eduNeed-62);
+   const monthYear=(m,y)=>{const n=s(m).match(/\d+/);return [n?String(Number(n[0])).padStart(2,'0'):'',s(y)].filter(Boolean).join('/');};
+   const exp=(model.experiences||[]).filter(e=>Object.values(e).some(x=>typeof x==='string'&&s(x))).map(e=>{
+     const date=[monthYear(e.fromMonth,e.fromYear),e.toYear==='Hiện tại'?'Hiện tại':monthYear(e.toMonth,e.toYear)].filter(Boolean).join(' - ');
+     const fields=[['CÔNG TY',s(e.companyName)||'—'],['THỜI GIAN',date||'—'],['VỊ TRÍ',s(e.positionAgo)||'—']].map(([label,val])=>{const size=label==='THỜI GIAN'?18:22,max=label==='CÔNG TY'?290:182,lines=wrap(val,max-16,size,900);return {label,size,lines,h:Math.max(32,lines.length*(size+5)+10)};});
+     const desc=s(e.desPositionAgo).split(/\r?\n/).map(x=>x.replace(/^\s*[-•–—]\s*/,'').trim()).filter(Boolean);
+     const lines=(desc.length?desc:['Chưa cập nhật.']).map(x=>wrap(x,474,22,700));
+     const leftH=49+fields.reduce((n,f)=>n+f.h,0)+20,rightH=72+lines.reduce((n,l)=>n+l.length*27+5,0)+12;
+     return {fields,lines,h:Math.max(162,leftH,rightH)};
+   });
+   const skills=[...s(v.additionalSkills).slice(0,700).split(/\r?\n/).map(x=>x.replace(/^\s*[-•–—]\s*/,'')),...(model.languages||[])].map(s).filter(Boolean).map(x=>wrap(x,870,23,700));
+   const skillsH=skills.length?67+skills.reduce((n,l)=>n+l.length*29+6,0)+16:0;
+   const jobNeed=exp.length?exp.reduce((n,e)=>n+e.h+12,0)+10:120;
+   const jobExtra=Math.max(0,jobNeed+skillsH-157),H=Math.ceil((1376+personalExtra+eduExtra+jobExtra)*k);
+   if(measureOnly)return {width:W,height:H};
+   if(![1,2,4].includes(scale)||H*scale>16384||W*H*scale*scale>32e6)throw Error('CV quá dài. Hãy chọn độ phân giải thấp hơn.');
+   canvas.width=W*scale;canvas.height=H*scale;c.scale(k*scale,k*scale);c.textBaseline='middle';c.imageSmoothingQuality='high';c.lineJoin='round';c.lineCap='round';
+   const sx=image.naturalWidth/1101,sy=image.naturalHeight/1376;
+   function crop(x,y,w,h,dx=x,dy=y,dw=w,dh=h){c.drawImage(image,x*sx,y*sy,w*sx,h*sy,dx,dy,dw,dh);}
+   function slice(start,cut,end,extra,offset){ // preserve the header and bottom decoration; stretch only a neutral horizontal strip
+     const [a,b]=cut;crop(0,start,1101,a-start,0,start+offset);crop(0,a,1101,b-a,0,a+offset,1101,b-a+extra);crop(0,b,1101,end-b,0,b+offset+extra);
+   }
+   function grad(y,h,colors){const g=c.createLinearGradient(0,y,0,y+h);colors.forEach(([n,col])=>g.addColorStop(n,col));return g;}
+   function rr(x,y,w,h,r,fill,stroke='#83bce7',line=1.5){c.beginPath();c.roundRect(x,y,w,h,Math.min(r,w/2,h/2));c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=line;c.stroke();}}
+   function text(t,x,y,n=22,b=700,color='#102e59',align='left'){font(n,b);c.fillStyle=color;c.textAlign=align;c.fillText(t,x,y);}
+   function lines(a,x,y,step,n,b=700,color='#102e59',align='left'){a.forEach((l,i)=>text(l,x,y+i*step,n,b,color,align));}
+   const light=(y,h)=>grad(y,h,[[0,'#f9fdff'],[1,'#d8edfb']]);
+   const blue=(y,h)=>grad(y,h,[[0,'#62bfff'],[.4,'#1975df'],[1,'#073894']]);
+   function bullet(x,y){c.beginPath();c.arc(x,y,5.5,0,Math.PI*2);c.fillStyle=blue(y-6,12);c.fill();}
+   function iconFor(label,x,y){const i={'HỌ VÀ TÊN':0,'NGÀY SINH':1,'QUỐC TỊCH':2,'SỐ ĐIỆN THOẠI':3,'ĐỊA CHỈ':4,'GIỚI TÍNH':0,'DÂN TỘC':2,'EMAIL':0,'TELEGRAM':0}[label];if(i!==undefined)crop(430,316+i*69,32,36,x,y,24,27);}
+   // Keep the existing portrait mask and original header. Stretch only the central region when needed.
+   slice(0,[475,515],700,personalExtra,0);
+   drawBannerTitle(c,image,upper(v.position));
+   drawPortrait(c,avatar?.naturalWidth&&avatar.naturalHeight?avatar:emptyPortrait,personalExtra,k*scale);
+   rr(417,300,643,351+personalExtra,22,light(300,351+personalExtra),'#b3dbf4',1.5);
+   let y=302;const pad=Math.max(0,(346+personalExtra-personalNeed)/Math.max(1,personal.length));
+   for(const row of personal){const h=row.h+pad;rr(421,y,635,h,17,light(y,h));iconFor(row.label,433,y+(h-27)/2);lines(row.labels,465,y+h/2-(row.labels.length-1)*11.5,23,19,900);lines(row.lines,696,y+h/2-(row.lines.length-1)*13,26,22,800);y+=h+4;}
+   // Education: keep the snow-covered heading and books outside the stretch strip.
+   const ey=personalExtra;slice(700,[793,815],874,eduExtra,ey);
+   rr(37,768+ey,1027,90+eduExtra,19,light(768+ey,90+eduExtra),'#83bce7',1.5);
+   // Restore the original books and bow before painting the clean cards.
+   crop(925,700,143,90,925,700+ey);
+   let yy=793+ey;
+   for(const row of eduRows){for(const [i,item] of row.pair.entries()){const x=43+i*493,w=row.pair.length===1?1015:485;rr(x,yy,w,row.h,15,light(yy,row.h));text(item.label+':',x+15,yy+20,20,900);lines(item.lines,x+15,yy+48,28,23,800);}yy+=row.h+8;}
+   // Work: never scale the original heading or stretch the lower Christmas tree/coral.
+   const jy=personalExtra+eduExtra;slice(874,[970,1020],1146,jobExtra,jy);
+   yy=951+jy;
+   const jobArea=157+jobExtra;
+   rr(59,yy-1,984,jobArea,27,light(yy,jobArea),'#71b8e6',1.7);
+   if(!exp.length){text('Chưa cập nhật kinh nghiệm làm việc',550,yy+53,23,700,'#52759b','center');yy+=120;}
+   if(exp.length){c.beginPath();c.moveTo(81,yy+32);c.lineTo(81,yy+exp.reduce((n,e)=>n+e.h+12,0)-24);c.strokeStyle='#087bdc';c.lineWidth=3;c.stroke();}
+   for(const e of exp){
+     rr(96,yy+5,374,e.h,22,light(yy,e.h));rr(482,yy+5,545,e.h,22,'#f9fdff');bullet(81,yy+35);
+     const [co,dt,po]=e.fields;let ly=yy+24;
+     function gold(f,x,y,max){font(f.size,900);const w=Math.min(max,Math.max(65,...f.lines.map(t=>c.measureText(t).width+22)));rr(x,y,w,f.h,14,grad(y,f.h,[[0,'#fff5aa'],[.55,'#ffdf4f'],[1,'#ffbe21']]),'#fff',1.5);lines(f.lines,x+w/2,y+f.h/2-(f.lines.length-1)*(f.size+5)/2,f.size+5,f.size,900,'#111d45','center');}
+     text(co.label+':',112,ly,19,900);ly+=19;gold(co,112,ly,342);ly+=co.h+7;
+     text(dt.label+':',112,ly+dt.h/2,19,900);lines(dt.lines,264,ly+dt.h/2-(dt.lines.length-1)*(dt.size+5)/2,dt.size+5,dt.size,900);ly+=dt.h+7;
+     text(po.label+':',112,ly+po.h/2,19,900);gold(po,264,ly,189);
+     rr(499,yy+14,284,38,19,blue(yy+14,38),'#b8ecff',1.5);text('MÔ TẢ CÔNG VIỆC:',641,yy+33,22,900,'#fff','center');let ry=yy+72;
+     for(const l of e.lines){bullet(505,ry);lines(l,520,ry,27,22,700);ry+=l.length*27+5;}yy+=e.h+12;
+   }
+   if(skills.length){const sh=skillsH-8;rr(96,yy+5,931,sh,20,light(yy,sh));rr(110,yy+14,446,40,20,blue(yy+14,40),'#d9f4ff');text('KỸ NĂNG & NGOẠI NGỮ',333,yy+34,23,900,'#fff','center');let ry=yy+76;for(const l of skills){bullet(124,ry);lines(l,140,ry,29,23,700);ry+=l.length*29+6;}}
+   crop(0,1146,1101,230,0,1146+jy+jobExtra);
+   const hr=upper(v.introducer);if(hr&&hr!=='FINNIE'){
+     const by=jy+jobExtra+1185;rr(394,by,426,68,25,grad(by,68,[[0,'#d93436'],[.5,'#c51424'],[1,'#930c19']]),null);let n=34;const title='HR HỖ TRỢ '+hr;font(n,900);while(n>10&&c.measureText(title).width>408)font(--n,900);text(title,607,by+34,n,900,'#fff0b1','center');
+   }
+   return {width:canvas.width,height:canvas.height};
  }
  window.FinnieChristmasOriginal={render,preparePortrait};
 })();

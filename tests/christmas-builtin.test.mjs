@@ -71,7 +71,18 @@ test('Christmas theme waits for the approved mask and both pages load only the o
 test('Noel extension never stretches the snow or glint pixels below the portrait',async()=>{
  const {render,calls,photo,background}=await harness();
  render(photo,69,1);
- const rows=calls.filter(a=>a[0]===background&&a[1]===0&&a[5]===0&&a[7]===410&&a[6]>=690&&a[4]<=background.naturalHeight/1376+1e-9);
+ const rows=calls.filter(a=>a[0]===background&&a[1]===0&&a[5]===0&&a[7]===389&&a[6]>=690&&a[4]<=background.naturalHeight/1376+1e-9);
  assert.ok(rows.length>0);
  assert.ok(rows.every(a=>a[8]===1),'Only native-height feather rows are allowed');
+});
+
+test('Noel original lower border stays a continuous full-width strip',async()=>{
+ const {render,calls,photo,background}=await harness();
+ for(const extra of [0,69]){
+  render(photo,extra,1);
+  const strip=calls.find(a=>a[0]===background&&a[1]===0&&Math.abs(a[2]-690*background.naturalHeight/1376)<1e-8&&a[7]===1101&&a[8]===10);
+  assert.ok(strip,'Full-width original border must be preserved');
+  if(!extra)assert.equal(strip[6],690);
+  else assert.ok(strip[6]>690);
+ }
 });

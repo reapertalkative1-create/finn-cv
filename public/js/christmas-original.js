@@ -85,9 +85,9 @@
    function schoolLabel(degree){if(['Đại học','Cao đẳng'].includes(degree))return 'TRƯỜNG HỌC';const m=/^([1-9]|1[0-2])\/12$/.exec(degree);return m?(+m[1]<=5?'TRƯỜNG TIỂU HỌC':+m[1]<=9?'TRƯỜNG THCS':'TRƯỜNG THPT'):'';}
    // Reserve all eight fields up front. A selection updates text, not geometry.
    const personal=[['HỌ VÀ TÊN',upper(v.fullname)||'HỌ VÀ TÊN'],['NGÀY SINH',v.birthdate],['GIỚI TÍNH',v.gender],['QUỐC TỊCH',v.country],['DÂN TỘC',v.folk],['SỐ ĐIỆN THOẠI',v.phone],[s(v.email).startsWith('@')?'TELEGRAM':'EMAIL',v.email],['ĐỊA CHỈ',v.address]].map(([label,val])=>{
-     const labels=wrap(label+':',205,19,900),lines=wrap(s(val)||'—',351,22,800);
+     const labels=wrap(label+':',205,19,900),lines=wrap(s(val)||'—',351,20,800);
      const reserved=label==='HỌ VÀ TÊN'||label==='ĐỊA CHỈ'?2:1;
-     return {label,labels,lines,h:Math.max(39,labels.length*23+10,Math.max(reserved,lines.length)*26+10)};
+     return {label,labels,lines,h:Math.max(36,labels.length*23+8,Math.max(reserved,lines.length)*23+3)};
    });
    const personalNeed=personal.reduce((sum,r)=>sum+r.h+4,0),personalExtra=Math.max(0,personalNeed-346);
    const eduData=[['TRÌNH ĐỘ HỌC VẤN',v.degree||'—']];const school=schoolLabel(v.degree);
@@ -125,30 +125,31 @@
    const blue=(y,h)=>grad(y,h,[[0,'#62bfff'],[.4,'#1975df'],[1,'#073894']]);
    function bullet(x,y){c.beginPath();c.arc(x,y,5.5,0,Math.PI*2);c.fillStyle=blue(y-6,12);c.fill();}
    function iconFor(label,x,y){const i={'HỌ VÀ TÊN':0,'NGÀY SINH':1,'QUỐC TỊCH':2,'SỐ ĐIỆN THOẠI':3,'ĐỊA CHỈ':4,'GIỚI TÍNH':0,'DÂN TỘC':2,'EMAIL':0,'TELEGRAM':0}[label];const sy=[318,389,459,528,598][i];if(sy!==undefined)crop(429,sy,35,34,x,y,26,26);}
-   // The portrait column is invariant: never resize its photo, frame, bow or mascot.
-   // Add only neutral ocean background below it. Grow the right column independently.
+   // Keep the two original frames separate at the dark ocean gutter (x=389),
+   // not through the glowing left edge of the information frame.
+   const gutter=389,join=690;
    crop(0,0,1101,300);
-   crop(0,300,410,390);
+   crop(0,300,gutter,join-300);
    if(personalExtra){
-     // Paint a clean ocean extension instead of stretching a raster row containing
-     // the snow rim and glints. Feather only the two joins at their native scale.
-     const ocean=c.createLinearGradient(0,690,410,690);
-     ocean.addColorStop(0,'#037cca');ocean.addColorStop(.25,'#076ebc');
-     ocean.addColorStop(.68,'#167fc7');ocean.addColorStop(1,'#087bc8');
-     c.fillStyle=ocean;c.fillRect(0,690,410,personalExtra);
-     const fade=Math.min(4,Math.floor(personalExtra/2));
-     c.save();c.beginPath();c.rect(0,690,410,personalExtra);c.clip();
+     // Use soft ocean colors with native-size feathered joins; no stretched ornaments.
+     const ocean=c.createLinearGradient(0,join,gutter,join);
+     ocean.addColorStop(0,'#0578c6');ocean.addColorStop(.45,'#0969ae');
+     ocean.addColorStop(.78,'#086bb6');ocean.addColorStop(1,'#0875be');
+     c.fillStyle=ocean;c.fillRect(0,join,gutter,personalExtra);
+     const fade=Math.min(12,Math.floor(personalExtra/2));
+     c.save();c.beginPath();c.rect(0,join,gutter,personalExtra);c.clip();
      for(let i=0;i<fade;i++){
-       c.globalAlpha=1-i/fade;
-       crop(0,689,410,1,0,690+i,410,1);
-       crop(0,690,410,1,0,690+personalExtra-1-i,410,1);
+       c.globalAlpha=(1-i/fade)**2;
+       crop(0,join-1,gutter,1,0,join+i,gutter,1);
+       crop(0,join,gutter,1,0,join+personalExtra-1-i,gutter,1);
      }
      c.restore();
    }
-   crop(0,690,410,10,0,690+personalExtra);
-   crop(410,300,691,175);
-   crop(410,475,691,40,410,475,691,40+personalExtra);
-   crop(410,515,691,185,410,515+personalExtra);
+   crop(gutter,300,1101-gutter,175);
+   crop(gutter,475,1101-gutter,40,gutter,475,1101-gutter,40+personalExtra);
+   crop(gutter,515,1101-gutter,join-515,gutter,515+personalExtra);
+   // The complete lower strip is moved as one piece, including the snow and glints.
+   crop(0,join,1101,700-join,0,join+personalExtra);
    drawBannerTitle(c,image,upper(v.position));
    drawPortrait(c,avatar?.naturalWidth&&avatar.naturalHeight?avatar:emptyPortrait,0,k*scale);
    // Fully cover the labels baked into the raster, even in gaps between new cards.
@@ -161,7 +162,7 @@
      c.save();c.beginPath();c.rect(465,y+3,205,h-6);c.clip();
      lines(row.labels,465,y+h/2-(row.labels.length-1)*11.5,23,19,900);c.restore();
      c.save();c.beginPath();c.rect(696,y+3,351,h-6);c.clip();
-     lines(row.lines,696,y+h/2-(row.lines.length-1)*13,26,22,800);c.restore();
+     lines(row.lines,696,y+h/2-(row.lines.length-1)*11.5,23,20,800);c.restore();
      y+=h+4;
    }
    // Education: keep the snow-covered heading and books outside the stretch strip.

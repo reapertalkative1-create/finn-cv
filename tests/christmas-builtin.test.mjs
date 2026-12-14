@@ -67,3 +67,11 @@ test('Christmas theme waits for the approved mask and both pages load only the o
   assert.match(html,/js\/christmas-original\.js\?rev=[\w-]+/);
  }
 });
+
+test('Noel extension never stretches the snow or glint pixels below the portrait',async()=>{
+ const {render,calls,photo,background}=await harness();
+ render(photo,69,1);
+ const rows=calls.filter(a=>a[0]===background&&a[1]===0&&a[5]===0&&a[7]===410&&a[6]>=690&&a[4]<=background.naturalHeight/1376+1e-9);
+ assert.ok(rows.length>0);
+ assert.ok(rows.every(a=>a[8]===1),'Only native-height feather rows are allowed');
+});

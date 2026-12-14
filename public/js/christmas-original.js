@@ -129,7 +129,22 @@
    // Add only neutral ocean background below it. Grow the right column independently.
    crop(0,0,1101,300);
    crop(0,300,410,390);
-   if(personalExtra)crop(0,690,410,1,0,690,410,personalExtra);
+   if(personalExtra){
+     // Paint a clean ocean extension instead of stretching a raster row containing
+     // the snow rim and glints. Feather only the two joins at their native scale.
+     const ocean=c.createLinearGradient(0,690,410,690);
+     ocean.addColorStop(0,'#037cca');ocean.addColorStop(.25,'#076ebc');
+     ocean.addColorStop(.68,'#167fc7');ocean.addColorStop(1,'#087bc8');
+     c.fillStyle=ocean;c.fillRect(0,690,410,personalExtra);
+     const fade=Math.min(4,Math.floor(personalExtra/2));
+     c.save();c.beginPath();c.rect(0,690,410,personalExtra);c.clip();
+     for(let i=0;i<fade;i++){
+       c.globalAlpha=1-i/fade;
+       crop(0,689,410,1,0,690+i,410,1);
+       crop(0,690,410,1,0,690+personalExtra-1-i,410,1);
+     }
+     c.restore();
+   }
    crop(0,690,410,10,0,690+personalExtra);
    crop(410,300,691,175);
    crop(410,475,691,40,410,475,691,40+personalExtra);

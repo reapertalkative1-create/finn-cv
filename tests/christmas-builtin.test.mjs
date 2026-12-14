@@ -32,7 +32,7 @@ async function harness(){
  const window={},calls=[],layers=[],requests=[];
  const placeholder={naturalWidth:192,naturalHeight:192},mask={naturalWidth:2048,naturalHeight:2559},photo={naturalWidth:300,naturalHeight:400},background={naturalWidth:2048,naturalHeight:2559};
  class MockImage{set src(url){requests.push(url);Object.assign(this,url.includes('mask.png')?mask:placeholder);this.onload();}}
- const document={createElement(){const canvas={width:0,height:0};const draws=[];const ctx={drawImage(...args){draws.push({mode:this.globalCompositeOperation||'source-over',args});}};canvas.getContext=()=>ctx;layers.push({canvas,draws});return canvas;}};
+ const document={createElement(){const canvas={width:0,height:0};const draws=[];const ctx={drawImage(...args){draws.push({mode:this.globalCompositeOperation||'source-over',args});},getImageData(x,y,w,h){const data=new Uint8ClampedArray(w*h*4);for(let i=0;i<data.length;i+=4){data[i]=12;data[i+1]=110;data[i+2]=185;data[i+3]=255;}return {data,width:w,height:h};},createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4),width:w,height:h};},putImageData(data){canvas.painted=data;}};canvas.getContext=()=>ctx;layers.push({canvas,draws});return canvas;}};
  runInNewContext(source,{window,document,Image:MockImage});
  await window.FinnieChristmasOriginal.preparePortrait();
  assert.deepEqual(requests,['/assets/template/avatar-noel.webp','/assets/template/noel-original-photo-mask.png']);
@@ -68,21 +68,22 @@ test('Christmas theme waits for the approved mask and both pages load only the o
  }
 });
 
-test('Noel extension never stretches the snow or glint pixels below the portrait',async()=>{
- const {render,calls,photo,background}=await harness();
+test('Noel water seam uses original source pixels and preserves the lower border',async()=>{
+ const {render,calls,layers,photo,background}=await harness();
+ render(photo,0,1);
+ assert.ok(calls.some(a=>a[0]===background&&a[5]===0&&a[6]===690&&a[7]===1101&&a[8]===10));
+ assert.equal(layers.filter(l=>l.canvas.painted).length,0);
  render(photo,69,1);
- const rows=calls.filter(a=>a[0]===background&&a[1]===0&&a[5]===0&&a[7]===389&&a[6]>=690&&a[4]<=background.naturalHeight/1376+1e-9);
- assert.ok(rows.length>0);
- assert.ok(rows.every(a=>a[8]===1),'Only native-height feather rows are allowed');
-});
-
-test('Noel original lower border stays a continuous full-width strip',async()=>{
- const {render,calls,photo,background}=await harness();
- for(const extra of [0,69]){
-  render(photo,extra,1);
-  const strip=calls.find(a=>a[0]===background&&a[1]===0&&Math.abs(a[2]-690*background.naturalHeight/1376)<1e-8&&a[7]===1101&&a[8]===10);
-  assert.ok(strip,'Full-width original border must be preserved');
-  if(!extra)assert.equal(strip[6],690);
-  else assert.ok(strip[6]>690);
- }
+ const patch=layers.find(l=>l.canvas.painted);
+ assert.ok(patch,'Expanded area should use a local raster patch');
+ const {data,width,height}=patch.canvas.painted;
+ assert.equal(width,Math.round(389*background.naturalWidth/1101));
+ assert.ok(height>Math.round(20*background.naturalHeight/1376));
+ assert.ok(data.every((v,i)=>v===[12,110,185,255][i%4]),'Uniform water should remain unchanged');
+ assert.equal(patch.draws.length,2);
+ const [native,water]=patch.draws.map(d=>d.args);
+ assert.equal(native[0],background);assert.equal(water[0],background);
+ assert.equal(water[1],225*background.naturalWidth/1101);
+ assert.ok(calls.some(a=>a[0]===patch.canvas&&a[1]===0&&a[2]===680&&a[3]===389&&a[4]>20));
+ assert.ok(calls.some(a=>a[0]===background&&a[5]===389&&a[6]>690&&a[7]===712&&a[8]===10));
 });

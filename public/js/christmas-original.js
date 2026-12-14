@@ -129,27 +129,69 @@
    // not through the glowing left edge of the information frame.
    const gutter=389,join=690;
    crop(0,0,1101,300);
-   crop(0,300,gutter,join-300);
-   if(personalExtra){
-     // Use soft ocean colors with native-size feathered joins; no stretched ornaments.
-     const ocean=c.createLinearGradient(0,join,gutter,join);
-     ocean.addColorStop(0,'#0578c6');ocean.addColorStop(.45,'#0969ae');
-     ocean.addColorStop(.78,'#086bb6');ocean.addColorStop(1,'#0875be');
-     c.fillStyle=ocean;c.fillRect(0,join,gutter,personalExtra);
-     const fade=Math.min(12,Math.floor(personalExtra/2));
-     c.save();c.beginPath();c.rect(0,join,gutter,personalExtra);c.clip();
-     for(let i=0;i<fade;i++){
-       c.globalAlpha=(1-i/fade)**2;
-       crop(0,join-1,gutter,1,0,join+i,gutter,1);
-       crop(0,join,gutter,1,0,join+personalExtra-1-i,gutter,1);
+   // Insert water between the original mascot and the education heading. Keep
+   // the native pixels on both sides of the curved seam, without stretching them.
+   const seamTop=680,seamBottom=700;
+   if(!personalExtra)crop(0,300,gutter,join-300);
+   else {
+     crop(0,300,gutter,seamTop-300);
+     const path=[[0,696],[20,696],[35,697],[50,695],[60,692],[70,690],[80,690],[90,691],[100,693],[120,697],[130,697],[150,695],[160,695],[180,692],[190,691],[210,691],[230,693],[250,693],[330,692],[360,691],[389,690]];
+     const patch=document.createElement('canvas'), pw=Math.round(gutter*sx), ph=Math.round((seamBottom-seamTop)*sy), eh=Math.max(1,Math.round(personalExtra*sy));
+     patch.width=pw;patch.height=ph;
+     const pc=patch.getContext('2d',{willReadFrequently:true});
+     pc.drawImage(image,0,seamTop*sy,gutter*sx,(seamBottom-seamTop)*sy,0,0,pw,ph);
+     const original=pc.getImageData(0,0,pw,ph).data;
+     // Sample a clear area of water from the supplied artwork, never snow or the mascot.
+     const th=16;
+     pc.drawImage(image,225*sx,688*sy,125*sx,9*sy,0,0,pw,th);
+     const water=pc.getImageData(0,0,pw,th).data;
+     patch.height=ph+eh;
+     const out=pc.createImageData(pw,ph+eh),dst=out.data,cuts=new Int32Array(pw),colors=new Float32Array(pw*3);
+     let seg=0;
+     for(let x=0;x<pw;x++){
+       const lx=(x+.5)*gutter/pw;
+       while(seg<path.length-2&&lx>path[seg+1][0])seg++;
+       const [ax,ay]=path[seg],[bx,by]=path[seg+1];
+       const cut=cuts[x]=Math.max(1,Math.min(ph-1,Math.round((ay+(by-ay)*(lx-ax)/(bx-ax)-seamTop)*ph/(seamBottom-seamTop))));
+       let best=Infinity,at=-1;
+       for(let yy=Math.max(0,cut-5);yy<Math.min(ph,cut+5);yy++){
+         const i=(yy*pw+x)*4,r=original[i],g=original[i+1],b=original[i+2];
+         if(b<100||r>100||b<r*1.4)continue;
+         const score=Math.abs(yy-cut)*4+r*.3;
+         if(score<best){best=score;at=i;}
+       }
+       for(let ch=0;ch<3;ch++)colors[x*3+ch]=at<0?water[(Math.floor(th/2)*pw+x)*4+ch]:original[at+ch];
      }
-     c.restore();
+     const sums=new Float64Array((pw+1)*3);
+     for(let x=0;x<pw;x++)for(let ch=0;ch<3;ch++)sums[(x+1)*3+ch]=sums[x*3+ch]+colors[x*3+ch];
+     const radius=Math.max(1,Math.round(18*sx));
+     const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+     for(let x=0;x<pw;x++){
+       const cut=cuts[x],lo=Math.max(0,x-radius),hi=Math.min(pw,x+radius+1),top=((cut-1)*pw+x)*4,bottom=(cut*pw+x)*4;
+       const edgeFade=i=>{let delta=0;for(let ch=0;ch<3;ch++)delta=Math.max(delta,Math.abs(original[i+ch]-(sums[hi*3+ch]-sums[lo*3+ch])/(hi-lo)));return Math.max(1,Math.min(eh/2,(delta>25?1.5:5)*sy));};
+       const fadeTop=edgeFade(top),fadeBottom=edgeFade(bottom);
+       for(let y=0;y<ph+eh;y++){
+         const di=(y*pw+x)*4;
+         if(y<cut||y>=cut+eh){const si=((y<cut?y:y-eh)*pw+x)*4;dst[di]=original[si];dst[di+1]=original[si+1];dst[di+2]=original[si+2];dst[di+3]=original[si+3];continue;}
+         const dy=y-cut, wi=(Math.min(th-1,Math.floor(dy*th/eh))*pw+x)*4;
+         const wt=1-smooth((dy+1)/fadeTop),wb=1-smooth((eh-dy)/fadeBottom);
+         for(let ch=0;ch<3;ch++){
+           const local=(sums[hi*3+ch]-sums[lo*3+ch])/(hi-lo);
+           const texture=.75*local+.25*water[wi+ch];
+           dst[di+ch]=texture*(1-wt-wb)+original[top+ch]*wt+original[bottom+ch]*wb;
+         }
+         dst[di+3]=255;
+       }
+     }
+     pc.putImageData(out,0,0);c.drawImage(patch,0,seamTop,gutter,seamBottom-seamTop+personalExtra);
+     patch.width=patch.height=1;
    }
    crop(gutter,300,1101-gutter,175);
    crop(gutter,475,1101-gutter,40,gutter,475,1101-gutter,40+personalExtra);
    crop(gutter,515,1101-gutter,join-515,gutter,515+personalExtra);
-   // The complete lower strip is moved as one piece, including the snow and glints.
-   crop(0,join,1101,700-join,0,join+personalExtra);
+   // The lower strip retains its original size and alignment on both sides.
+   if(!personalExtra)crop(0,join,1101,700-join,0,join);
+   else crop(gutter,join,1101-gutter,700-join,gutter,join+personalExtra);
    drawBannerTitle(c,image,upper(v.position));
    drawPortrait(c,avatar?.naturalWidth&&avatar.naturalHeight?avatar:emptyPortrait,0,k*scale);
    // Fully cover the labels baked into the raster, even in gaps between new cards.
